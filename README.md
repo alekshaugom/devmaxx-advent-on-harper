@@ -25,6 +25,8 @@ A URL shortener with public, rate-limited link creation and a public live click 
 
 On Fabric, a functional test sent **40 concurrent redirects and verified exactly 40 recorded events**, with live SSE delivery. A browser-created link redirected to its destination and updated the open dashboard without refreshing. Local checks use Harper 5.4.3. These are correctness checks, not throughput benchmarks.
 
+New links use seven random letters/digits directly after the hostname, for example `https://2026.devmaxx-advent.harperfabric.com/aB3k9Xq` (illustrative). Existing longer links remain valid. Codes are checked for collisions under the shared creation lock.
+
 Anyone can create a link using a name and destination URL, with no account or owner key. Shared creation limits are 10/minute, 100/hour, and 500/day, enforced through a locked private Harper record. Over-limit requests return HTTP 429 with Retry-After. Campaign names and destination URLs are public, so never submit confidential links or secrets in query parameters.
 
 ## Status and approach
@@ -62,7 +64,8 @@ Fabric organization and cluster created for this project:
 | `/` | Calendar and project introduction |
 | `/day/1/` | Day 1 application |
 | `/day/1/api/*` | Day 1 APIs and live feeds |
-| `/day/1/r/:id` | Day 1 short links |
+| `/:code` | Seven-character, case-sensitive Day 1 short links |
+| `/day/1/r/:id` | Existing Day 1 links (preserved) |
 | `/day/2/`, etc. | Reserved convention for future builds; not live yet |
 | `/r/:id` | Compatibility redirect for previously created Day 1 links |
 

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validateLink, consumeQuota } from '../examples/day-01-url-shortener/lib/domain.js';
+import { allocateCode, shortPath, validateLink, consumeQuota } from '../examples/day-01-url-shortener/lib/domain.js';
 test('valid campaign URLs retain query parameters and normalize names', () => {
   assert.deepEqual(validateLink({campaign:'  Winter launch  ', destination:'https://example.com/?utm_source=linkedin'}), {campaign:'Winter launch',destination:'https://example.com/?utm_source=linkedin'});
 });
@@ -26,4 +26,12 @@ test('quota admits exactly ten sequential requests without mutating rejected sta
   const snapshot = structuredClone(state);
   assert.equal(consumeQuota(state,1000).allowed,false);
   assert.deepEqual(state,snapshot);
+});
+
+test('short codes retry collisions and reserved routes without overwriting links', async () => {
+  const codes = ['metrics', 'Taken12', 'New1234'];
+  assert.equal(await allocateCode(async id => id === 'Taken12', () => codes.shift()), 'New1234');
+  await assert.rejects(allocateCode(async () => true, () => 'Taken12'), {statusCode:503});
+  assert.equal(shortPath('New1234'), '/New1234');
+  assert.equal(shortPath('a'.repeat(22)), '/day/1/r/' + 'a'.repeat(22));
 });

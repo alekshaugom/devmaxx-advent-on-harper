@@ -47,7 +47,8 @@ Tables are isolated in the `advent_day01` database and are not exported as publi
 | Route | Behavior |
 | --- | --- |
 | `POST /day/1/api/links` | Public creation; shared 10/minute, 100/hour, 500/day caps; HTTP 429 with Retry-After when full |
-| `GET /day/1/r/:id` | Record an event, then return a non-cacheable 302 |
+| `GET /:code` | Seven-character root short link: record an event, then return a non-cacheable 302 |
+| `GET /day/1/r/:id` | Preserved legacy route with identical click behavior |
 | `GET /day/1/api/dashboard` | Public campaign metadata and last-24-hour activity |
 | `GET /day/1/api/click-events` | SSE invalidation signals from native click subscriptions |
 | `GET /day/1/api/link-events` | SSE invalidation signals from native link subscriptions |
@@ -56,7 +57,7 @@ Dashboard data is intentionally public: do not put private destinations, secret 
 
 ## Design decisions
 
-Each redirect adds an event rather than updating a shared counter. Random 128-bit link codes avoid coordinating a global ID sequence. Collision probability is negligible, not mathematically zero; this example does not offer custom aliases or strict collision reservation.
+Each redirect adds an event rather than updating a shared counter. New link codes contain seven cryptographically random, case-sensitive letters/digits (62^7 possible codes). Creation checks for an existing record and retries collisions while holding the shared quota lock through commit, so concurrent creators cannot overwrite a link. Reserved root names are skipped. After 20 failed candidates, creation fails with 503. All writers must use this locked creation path. Codes identify public links; they are not secrets or access tokens.
 
 A click means a GET request handled by this service, not a unique human or confirmed arrival at the destination. Bots, previews, retries, and repeat visits count. Event persistence is on the redirect path: if storage fails, the redirect fails rather than silently discarding analytics. This is a deliberate Day 1 tradeoff.
 
@@ -81,7 +82,7 @@ Restart persistence can be checked by stopping/restarting `npm run dev` and reop
 
 Day 1 is included in the combined `advent-hub` application. Follow the [repository deployment guide](../../README.md#deploy-to-fabric). Use the same cluster and component for every day; do not deploy this folder as an additional root application.
 
-The public demo lives at `/day/1/`, its API and SSE routes at `/day/1/api/*`, and its short links at `/day/1/r/:id`. Existing `/r/:id` links are preserved through a compatibility redirect. Data remains in `advent_day01`; moving the interface does not reset it. No owner secret is used.
+The public demo lives at `/day/1/`, its API and SSE routes at `/day/1/api/*`, and new short links directly at `/:code` through a hub-owned route. Existing `/day/1/r/:id` links continue to work. Existing `/r/:id` links are preserved through a compatibility redirect. Data remains in `advent_day01`; moving the interface does not reset it. No owner secret is used.
 
 ## A 30-second demonstration
 

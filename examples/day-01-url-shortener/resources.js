@@ -1,6 +1,6 @@
 import { Resource, databases, transaction } from 'harper';
-import { randomBytes, randomUUID } from 'node:crypto';
-import { consumeQuota, validateLink, fail } from './lib/domain.js';
+import { randomUUID } from 'node:crypto';
+import { allocateCode, shortPath, consumeQuota, validateLink, fail } from './lib/domain.js';
 const { ShortLink, ClickEvent, CreationQuota } = databases.advent_day01;
 const json = (data) => ({ data, headers: { 'Cache-Control': 'no-store' } });
 
@@ -23,10 +23,10 @@ export class Links extends Resource {
       };
       quota.update(admission.next);
       await quota.save();
-      const id = randomBytes(16).toString('base64url');
+      const id = await allocateCode(id => ShortLink.get(id));
       const link = { id, ...input, createdAt: Date.now() };
       await ShortLink.put(id, link);
-      return json({ ...link, shortPath: `/day/1/r/${id}` });
+      return json({ ...link, shortPath: shortPath(id) });
     });
   }
 }
@@ -65,7 +65,7 @@ export class Dashboard extends Resource {
       if (bucket >= 0 && bucket < 24) buckets[bucket]++;
     }
     return json({ now, since, truncated, count: events.length, buckets,
-      links: links.map(link => ({ ...link, clicks: counts.get(link.id) || 0, shortPath: `/day/1/r/${link.id}` })),
+      links: links.map(link => ({ ...link, clicks: counts.get(link.id) || 0, shortPath: shortPath(link.id) })),
       recent: events.slice(0, 12).map(event => ({ ...event, campaign: links.find(link => link.id === event.linkId)?.campaign || 'Earlier campaign' })) });
   }
 }

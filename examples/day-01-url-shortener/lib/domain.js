@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto';
 export function fail(message, statusCode = 400) {
   throw Object.assign(new Error(message), { statusCode });
 }
@@ -25,4 +26,16 @@ export function consumeQuota(record, now = Date.now()) {
     next[name + 'Count'] = count + 1;
   }
   return { allowed: true, next };
+}
+
+const alphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+const reserved = new Set(['metrics', 'healthz', 'readyz', 'favicon', 'robots', 'sitemap', 'status', 'day']);
+export const shortPath = id => /^[A-Za-z0-9]{7}$/.test(id) ? `/${id}` : `/day/1/r/${id}`;
+// Call while holding the shared creation lock, through the link write/commit.
+export async function allocateCode(exists, generate = () => Array.from({length:7}, () => alphabet[randomInt(62)]).join('')) {
+  for (let attempt = 0; attempt < 20; attempt++) {
+    const code = generate();
+    if (/^[A-Za-z0-9]{7}$/.test(code) && !reserved.has(code.toLowerCase()) && !await exists(code)) return code;
+  }
+  fail('Unable to allocate a short link. Please try again.', 503);
 }

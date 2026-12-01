@@ -14,9 +14,12 @@ assert.equal((await create({campaign:'Unsafe',destination:'javascript:alert(1)'}
 assert.equal((await req('/day/1/r/missing-short-code')).status,404);
 const result = await create({campaign:'Integration verification',destination:'https://example.com/?from=shortwave'});
 assert.ok(result.ok, await result.clone().text());
-const link = await result.json(); assert.match(link.id, /^[\w-]{22}$/);
-assert.equal(link.shortPath, `/day/1/r/${link.id}`);
-const legacy = await req(`/r/${link.id}`); assert.equal(legacy.status,307); assert.equal(legacy.headers.get('location'),link.shortPath);
+const link = await result.json(); assert.match(link.id, /^[A-Za-z0-9]{7}$/);
+assert.equal(link.shortPath, `/${link.id}`);
+const legacy = await req(`/r/${link.id}`); assert.equal(legacy.status,307); assert.equal(legacy.headers.get('location'),`/day/1/r/${link.id}`);
+const oldPath = await req(`/day/1/r/${link.id}`, {method:'HEAD'}); assert.equal(oldPath.status,302);
+assert.equal((await req(link.shortPath, {method:'HEAD'})).status,302);
+for (const old of before.links.filter(item=>item.id.length===22)) assert.equal((await req(`/day/1/r/${old.id}`,{method:'HEAD'})).status,302);
 const control = new AbortController();
 const streamPromise = req('/day/1/api/click-events', {headers:{Accept:'text/event-stream'},signal:control.signal});
 // A stream may not flush headers until its first event; begin reading before the writes.
