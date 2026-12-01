@@ -10,3 +10,14 @@ type ClickEvent @table(database: "advent_day01", audit: true) {
   linkId: ID @indexed
   occurredAt: Float @indexed
 }
+
+# A single private record bounds public creation across workers and cluster nodes.
+type CreationQuota @table(database: "advent_day01") {
+  id: ID @primaryKey
+  minuteStart: Float
+  minuteCount: Int
+  hourStart: Float
+  hourCount: Int
+  dayStart: Float
+  dayCount: Int
+}

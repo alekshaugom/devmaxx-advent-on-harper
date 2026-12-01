@@ -21,11 +21,11 @@ This is not evidence that one runtime replaces every service for every workload.
 
 ## Day 1: Shortwave
 
-A URL shortener with owner-only link creation and a public live click dashboard. Harper serves the frontend, validates and stores campaigns, records each redirect as an independent event, and streams change notifications through native subscriptions. The build uses no separately deployed database, cache, or message broker.
+A URL shortener with public, rate-limited link creation and a public live click dashboard. Harper serves the frontend, validates and stores campaigns, records each redirect as an independent event, and streams change notifications through native subscriptions. The build uses no separately deployed database, cache, or message broker.
 
 On Fabric, a functional test sent **40 concurrent redirects and verified exactly 40 recorded events**, with live SSE delivery. A browser-created link redirected to its destination and updated the open dashboard without refreshing. Local checks use Harper 5.4.3. These are correctness checks, not throughput benchmarks.
 
-Visitors can explore the dashboard and follow existing links. Creating links requires the owner key; the public demo is not an anonymous link-shortening service. Campaign names and destination URLs are public, so never submit confidential links or secrets in query parameters.
+Anyone can create a link using a name and destination URL, with no account or owner key. Shared creation limits are 10/minute, 100/hour, and 500/day, enforced through a locked private Harper record. Over-limit requests return HTTP 429 with Retry-After. Campaign names and destination URLs are public, so never submit confidential links or secrets in query parameters.
 
 ## Status and approach
 
@@ -46,7 +46,7 @@ Node.js 24+ required; Harper is pinned to 5.4.3. The startup command assembles t
 - **Day 1 — Shortwave:** http://localhost:10426/day/1/
 - **Management:** port 10425
 
-Ports are checked before startup. Never use 9925, 9926, or the shared debugger port 9229 for this project. Persistent data and the owner key stay in ignored `.harper/`. Stop and restart `npm run dev` after edits to rebuild the application. Existing Day 1 data is preserved.
+Ports are checked before startup. Never use 9925, 9926, or the shared debugger port 9229 for this project. Persistent data stays in ignored `.harper/`. Stop and restart `npm run dev` after edits to rebuild the application. Existing Day 1 data is preserved.
 
 ## One hostname, one application
 
@@ -70,10 +70,10 @@ Deploy the combined application to the **same cluster and component** as the ser
 
 ## Deploy to Fabric
 
-**Status: Deployed and verified on Fabric on 2026-12-01. The encrypted owner key is scoped to `advent-hub`. Public link creation, redirects, and live dashboard updates passed end-to-end checks.**
+**Status: Deployed and verified on Fabric on 2026-12-01. Link creation is public with shared usage limits. Public link creation, redirects, and live dashboard updates passed end-to-end checks.**
 
 1. Choose a Fabric cluster running compatible Harper Pro (local behavior verified on Harper 5.4.3). This hub owns `/` and `/day/*`, so use a cluster/domain designated for this series. Preserve Fabric’s existing `/status` component.
-2. In Fabric Studio, create an encrypted scoped secret `URL_SHORTENER_ADMIN_KEY`, at least 24 characters (prefer 32 random bytes), granted to **`advent-hub`**. The same key serves Day 1 on each node. The owner key is separate from Fabric/Harper deployment credentials. With no key configured, the calendar and dashboard work, but link creation fails closed.
+2. Enable cluster-wide record locks. Creation uses the private `CreationQuota` table in `advent_day01` to serialize admission and persist shared counters. No owner secret is required. All writers must use this locked path.
 3. Package the complete application:
 
    ```sh
@@ -94,7 +94,7 @@ Deploy the combined application to the **same cluster and component** as the ser
 
 Repeat steps 3–5 for future days using the same component name. A redeploy updates source; application tables persist. Avoid destructive schema changes and keep backups. Any future deploy of this component is a shared release across the whole calendar.
 
-If you previously deployed the standalone `advent-day-01` component, do not run both versions together: retire its routes during migration, preserve the `advent_day01` database, and change the scoped secret grant to `advent-hub`. No standalone Fabric deployment has been made by this project yet.
+If you previously deployed the standalone `advent-day-01` component, do not run both versions together: retire its routes during migration, preserve the `advent_day01` database, and preserve quota data. No standalone Fabric deployment has been made by this project yet.
 
 Reference: [Harper application deployment](https://docs.harper.fast/reference/v5/components/applications), [secrets](https://docs.harper.fast/reference/v5/security/secrets).
 
@@ -125,7 +125,7 @@ npm run test:integration
 npm run package
 ```
 
-Day 1’s test creates real test activity: 40 concurrent redirects, 40 recorded events, live SSE, owner-only creation, validation, missing links, and private raw tables. [Day 1 notes](examples/day-01-url-shortener/README.md) document behavior and limitations. Hub checks cover calendar state, namespaced assets/routes, and preservation of legacy links. The hub is deployed to Fabric; multi-region failover and performance benchmarks have not been performed.
+Day 1’s test creates real test activity: 40 concurrent redirects, 40 recorded events, live SSE, public creation and usage limits, validation, missing links, and private raw tables. [Day 1 notes](examples/day-01-url-shortener/README.md) document behavior and limitations. Hub checks cover calendar state, namespaced assets/routes, and preservation of legacy links. The hub is deployed to Fabric; multi-region failover and performance benchmarks have not been performed.
 
 ## Publishing and attribution
 
@@ -135,6 +135,6 @@ Independent project inspired by [Devmaxx Advent](https://www.devmaxx.dev/advent)
 
 ## Fabric verification · 2026-12-01
 
-Production integration checks passed: 40 concurrent redirects yielded exactly 40 click events, live SSE delivered updates, incorrect owner keys were rejected, unsafe URLs were rejected, and raw tables remained private. A separate browser-created campaign redirected to the Devmaxx Day 1 page and increased the open dashboard to 41 clicks without a refresh. These are functional checks, not a load benchmark or regional failover test.
+Production integration checks passed: 40 concurrent redirects yielded exactly 40 click events, live SSE delivered updates,  unsafe URLs were rejected, and raw tables remained private. A separate browser-created campaign redirected to the Devmaxx Day 1 page and increased the open dashboard to 41 clicks without a refresh. These are functional checks, not a load benchmark or regional failover test.
 
-The public dashboard contains labeled verification campaigns; repeated checks add test clicks. Secrets and local state are excluded from Git and the deployment archive. The Fabric owner key is encrypted and scoped to `advent-hub`.
+The public dashboard contains labeled verification campaigns; repeated checks add test clicks. Secrets and local state are excluded from Git and the deployment archive. The earlier owner-key secret is no longer read by this application.

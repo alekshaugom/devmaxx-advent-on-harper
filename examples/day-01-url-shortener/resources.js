@@ -1,21 +1,33 @@
-import { Resource, databases, secrets } from 'harper';
+import { Resource, databases, transaction } from 'harper';
 import { randomBytes, randomUUID } from 'node:crypto';
-import { authorizeKey, validateLink, fail } from './lib/domain.js';
-const { ShortLink, ClickEvent } = databases.advent_day01;
+import { consumeQuota, validateLink, fail } from './lib/domain.js';
+const { ShortLink, ClickEvent, CreationQuota } = databases.advent_day01;
 const json = (data) => ({ data, headers: { 'Cache-Control': 'no-store' } });
 
 export class Links extends Resource {
   static path = '/day/1/api/links';
-  allowCreate() { return true; } // The handler enforces the separate owner key.
+  allowCreate() { return true; }
   async post(data) {
-    const context = this.getContext();
-    authorizeKey(secrets.URL_SHORTENER_ADMIN_KEY || process.env.URL_SHORTENER_ADMIN_KEY, context.headers.get('x-owner-key'));
     const input = validateLink(await data);
-    // 128 random bits: no shared sequence or cross-region counter.
-    const id = randomBytes(16).toString('base64url');
-    const link = { id, ...input, createdAt: Date.now() };
-    await ShortLink.put(id, link);
-    return json({ ...link, shortPath: `/day/1/r/${id}` });
+    return transaction(async () => {
+      const quota = await CreationQuota.lock('public-demo', { timeout: 3000 });
+      const admission = consumeQuota({
+        minuteStart: quota.minuteStart, minuteCount: quota.minuteCount,
+        hourStart: quota.hourStart, hourCount: quota.hourCount,
+        dayStart: quota.dayStart, dayCount: quota.dayCount
+      });
+      if (!admission.allowed) return {
+        status: 429,
+        headers: { 'Cache-Control': 'no-store', 'Retry-After': String(admission.retryAfter) },
+        data: { title: `This demo has reached its creation limit. Try again in ${Math.ceil(admission.retryAfter / 60)} minute(s).` }
+      };
+      quota.update(admission.next);
+      await quota.save();
+      const id = randomBytes(16).toString('base64url');
+      const link = { id, ...input, createdAt: Date.now() };
+      await ShortLink.put(id, link);
+      return json({ ...link, shortPath: `/day/1/r/${id}` });
+    });
   }
 }
 
@@ -60,7 +72,7 @@ export class Dashboard extends Resource {
 
 // Native table subscriptions work across workers; Pro replicates table changes.
 // Streams are invalidation signals. Clients reload a complete bounded snapshot on
-// open/reconnect, rather than treating event delivery as exactly-once accounting.
+// initial load and periodically, rather than treating event delivery as exactly-once accounting.
 export class ClickFeed extends Resource {
   static path = '/day/1/api/click-events';
   allowRead() { return true; }

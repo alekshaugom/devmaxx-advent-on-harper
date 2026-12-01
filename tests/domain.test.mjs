@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validateLink, authorizeKey } from '../examples/day-01-url-shortener/lib/domain.js';
+import { validateLink, consumeQuota } from '../examples/day-01-url-shortener/lib/domain.js';
 test('valid campaign URLs retain query parameters and normalize names', () => {
   assert.deepEqual(validateLink({campaign:'  Winter launch  ', destination:'https://example.com/?utm_source=linkedin'}), {campaign:'Winter launch',destination:'https://example.com/?utm_source=linkedin'});
 });
@@ -8,9 +8,22 @@ test('unsafe schemes, embedded credentials and invalid campaigns are rejected', 
   for (const destination of ['javascript:alert(1)','data:text/html,hello','ftp://example.com','https://user:password@example.com','not a url']) assert.throws(() => validateLink({campaign:'Launch',destination}), {statusCode:400});
   for (const campaign of ['', 'a'.repeat(81), null]) assert.throws(() => validateLink({campaign,destination:'https://example.com'}), {statusCode:400});
 });
-test('creation fails closed without a configured key and rejects wrong keys', () => {
-  assert.throws(() => authorizeKey('', ''), {statusCode:503});
-  assert.throws(() => authorizeKey('a'.repeat(32), undefined), {statusCode:403});
-  assert.throws(() => authorizeKey('a'.repeat(32), 'b'.repeat(32)), {statusCode:403});
-  authorizeKey('a'.repeat(32), 'a'.repeat(32));
+test('quota enforces each shared window and expires at the boundary', () => {
+  const now = 3600000 + 120000 + 20000;
+  assert.equal(consumeQuota({}, now).allowed, true);
+  for (const [name, duration, limit] of [['minute',60000,10],['hour',3600000,100],['day',86400000,500]]) {
+    const start = Math.floor(now / duration) * duration;
+    const record = {[name+'Start']:start,[name+'Count']:limit};
+    const blocked = consumeQuota(record,now);
+    assert.equal(blocked.allowed,false);
+    assert.equal(blocked.retryAfter,Math.ceil((start+duration-now)/1000));
+    assert.equal(consumeQuota(record,start+duration).allowed,true);
+  }
+});
+test('quota admits exactly ten sequential requests without mutating rejected state', () => {
+  let state = {};
+  for(let i=0;i<10;i++) {const result=consumeQuota(state,1000);assert.equal(result.allowed,true);state=result.next;}
+  const snapshot = structuredClone(state);
+  assert.equal(consumeQuota(state,1000).allowed,false);
+  assert.deepEqual(state,snapshot);
 });

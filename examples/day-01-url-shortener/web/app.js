@@ -10,7 +10,7 @@ async function requestJSON(path, options = {}) {
   }
 }
 const $ = id => document.getElementById(id);
-let refreshing = false, pending = false, timer;
+let refreshing = false, submitting = false, pending = false, timer;
 const streams = new Map();
 const connections = new Map();
 const reconnectTimers = new Set();
@@ -22,14 +22,14 @@ async function copy(value, button) {
 }
 function schedule() { clearTimeout(timer); timer = setTimeout(refresh, 200); }
 async function refresh() {
-  if (refreshing) { pending = true; return; }
-  refreshing = true;
+  if (refreshing || submitting) { pending = true; return; }
+  refreshing = true; stopStreams();
   try {
     const data = await requestJSON('/day/1/api/dashboard', { cache: 'no-store' }); render(data);
     $('error').hidden = !data.truncated;
     $('error').textContent = data.truncated ? 'Showing the latest 10,000 events. Counts are a capped sample of the last 24 hours.' : '';
   } catch (error) { $('error').hidden = false; $('error').textContent = error.message; }
-  finally { refreshing = false; if (pending) { pending = false; schedule(); } }
+  finally { refreshing = false; if (pending) { pending = false; schedule(); } else if (!submitting) connect('/day/1/api/click-events'); }
 }
 function render(data) {
   $('clicks').textContent = number(data.count) + (data.truncated ? '+' : '');
@@ -57,33 +57,37 @@ function render(data) {
   }));
 }
 $('create-form').addEventListener('submit', async event => {
-  event.preventDefault(); $('submit').disabled = true; $('submit').textContent = 'Creating…'; $('form-status').textContent = 'Creating your short link…'; $('created').hidden = true;
+  event.preventDefault(); submitting = true; stopStreams(); $('submit').disabled = true; $('submit').textContent = 'Creating…'; $('form-status').textContent = 'Creating your short link…'; $('created').hidden = true;
   try {
-    const data = await requestJSON('/day/1/api/links', { method:'POST', headers:{ 'Content-Type':'application/json', 'x-owner-key':$('owner-key').value }, body:JSON.stringify({ campaign:$('campaign').value, destination:$('destination').value }) });
+    const data = await requestJSON('/day/1/api/links', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ campaign:$('campaign').value, destination:$('destination').value }) });
     const url = new URL(data.shortPath, location.origin).href; $('created').hidden = false; $('created-link').href = url; $('created-link').textContent = url;
-    $('copy-created').onclick = () => copy(url, $('copy-created')); $('campaign').value = ''; $('destination').value = ''; $('form-status').textContent = 'Your short link is ready. Copy it or open it to test.'; void refresh();
+    $('copy-created').onclick = () => copy(url, $('copy-created')); $('campaign').value = ''; $('destination').value = ''; $('form-status').textContent = 'Your short link is ready. Copy it or open it to test.';
   } catch(error) { $('form-status').textContent = error.message; }
-  finally { $('submit').disabled = false; $('submit').textContent = 'Create short link'; }
+  finally { submitting = false; $('submit').disabled = false; $('submit').textContent = 'Create short link'; await refresh(); }
 });
+// Release persistent connections before a write so HTTP/1.1 browser limits cannot starve it.
+function stopStreams() {
+  for (const connection of connections.values()) connection.close();
+  connections.clear(); streams.clear();
+  for (const retry of reconnectTimers) clearTimeout(retry);
+  reconnectTimers.clear();
+}
 function connect(path) {
-  if (document.hidden || connections.has(path)) return;
+  if (document.hidden || submitting || refreshing || connections.has(path)) return;
   const stream = new EventSource(path); connections.set(path, stream); streams.set(path, false);
   const status = () => { const live = [...streams.values()].every(Boolean); $('connection').textContent = live ? 'Live updates connected' : 'Reconnecting · refresh available'; $('connection').className = 'connection' + (live ? ' live' : ''); };
-  stream.onopen = () => { streams.set(path, true); status(); refresh(); };
-  stream.onmessage = schedule;
+  stream.onopen = () => { streams.set(path, true); status(); };
+  stream.onmessage = event => { try { if (JSON.parse(event.data).changed) schedule(); } catch { /* Ignore non-data keepalives. */ } };
   stream.onerror = () => { streams.set(path, false); status(); if (stream.readyState === EventSource.CLOSED) { stream.close(); connections.delete(path); const retry = setTimeout(() => { reconnectTimers.delete(retry); connect(path); }, 5000); reconnectTimers.add(retry); } };
 }
 $('refresh').onclick = refresh;
-refresh(); connect('/day/1/api/click-events'); connect('/day/1/api/link-events');
+refresh();
 // Reconcile rolling-window expiry and any missed signals; SSE is the primary path.
-setInterval(refresh, 30000);
+setInterval(() => { if (!document.hidden) void refresh(); }, 30000);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
-    for (const connection of connections.values()) connection.close();
-    connections.clear(); streams.clear();
-    for (const retry of reconnectTimers) clearTimeout(retry);
-    reconnectTimers.clear();
+    stopStreams();
   } else {
-    refresh(); connect('/day/1/api/click-events'); connect('/day/1/api/link-events');
+    refresh();
   }
 });

@@ -7,8 +7,3 @@ static:
   files: web/**
   urlPath: 'day/1'
   index: true
-
-env:
-  URL_SHORTENER_ADMIN_KEY:
-    required: false
-    description: Owner credential for creating campaign links
