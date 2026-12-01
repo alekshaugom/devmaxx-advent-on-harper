@@ -1,0 +1,164 @@
+[
+  {
+    "day": 1,
+    "title": "URL shortener",
+    "status": "published",
+    "example": "day-01-url-shortener",
+    "summary": "Campaign links, persistent click events, and a dashboard that updates live.",
+    "capabilities": [
+      "Application runtime",
+      "Database",
+      "Live subscriptions"
+    ]
+  },
+  {
+    "day": 2,
+    "title": "Rate limiter",
+    "status": "planned"
+  },
+  {
+    "day": 3,
+    "title": "Caching strategies",
+    "status": "planned"
+  },
+  {
+    "day": 4,
+    "title": "Pastebin",
+    "status": "planned"
+  },
+  {
+    "day": 5,
+    "title": "URL shortener launch day",
+    "status": "planned"
+  },
+  {
+    "day": 6,
+    "title": "Social news feed",
+    "status": "planned"
+  },
+  {
+    "day": 7,
+    "title": "Chat messaging",
+    "status": "planned"
+  },
+  {
+    "day": 8,
+    "title": "Notifications",
+    "status": "planned"
+  },
+  {
+    "day": 9,
+    "title": "Ticket flash sale",
+    "status": "planned"
+  },
+  {
+    "day": 10,
+    "title": "Search autocomplete",
+    "status": "planned"
+  },
+  {
+    "day": 11,
+    "title": "Unique IDs",
+    "status": "planned"
+  },
+  {
+    "day": 12,
+    "title": "Video streaming",
+    "status": "planned"
+  },
+  {
+    "day": 13,
+    "title": "Ride sharing",
+    "status": "planned"
+  },
+  {
+    "day": 14,
+    "title": "Web crawler",
+    "status": "planned"
+  },
+  {
+    "day": 15,
+    "title": "Payments",
+    "status": "planned"
+  },
+  {
+    "day": 16,
+    "title": "Metrics pipeline",
+    "status": "planned"
+  },
+  {
+    "day": 17,
+    "title": "Sharding",
+    "status": "planned"
+  },
+  {
+    "day": 18,
+    "title": "Collaborative docs",
+    "status": "planned"
+  },
+  {
+    "day": 19,
+    "title": "Game leaderboard",
+    "status": "planned"
+  },
+  {
+    "day": 20,
+    "title": "Multi-region",
+    "status": "planned"
+  },
+  {
+    "day": 21,
+    "title": "Job scheduler",
+    "status": "planned"
+  },
+  {
+    "day": 22,
+    "title": "File sync",
+    "status": "planned"
+  },
+  {
+    "day": 23,
+    "title": "Holiday checkout",
+    "status": "planned"
+  },
+  {
+    "day": 24,
+    "title": "Package tracking",
+    "status": "planned"
+  },
+  {
+    "day": 25,
+    "title": "Famous outages",
+    "status": "planned"
+  },
+  {
+    "day": 26,
+    "title": "Hotel booking",
+    "status": "planned"
+  },
+  {
+    "day": 27,
+    "title": "Live stream chat",
+    "status": "planned"
+  },
+  {
+    "day": 28,
+    "title": "Serving an AI app",
+    "status": "planned"
+  },
+  {
+    "day": 29,
+    "title": "Order matching",
+    "status": "planned"
+  },
+  {
+    "day": 30,
+    "title": "Design review",
+    "status": "planned"
+  },
+  {
+    "day": 31,
+    "title": "New Year\u2019s countdown",
+    "status": "planned"
+  }
+]

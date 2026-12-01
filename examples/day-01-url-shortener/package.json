@@ -1,0 +1,1 @@
+{"name":"harper-advent-day-01","version":"0.1.0","private":true,"type":"module","files":["config.yaml","schema.graphql","resources.js","lib","web","README.md"],"engines":{"node":">=24"}}

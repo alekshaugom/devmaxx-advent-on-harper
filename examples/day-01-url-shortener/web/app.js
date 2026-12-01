@@ -1,0 +1,69 @@
+const $ = id => document.getElementById(id);
+let refreshing = false, pending = false, timer;
+const streams = new Map();
+const number = n => new Intl.NumberFormat().format(n);
+const text = (tag, value, className) => { const el = document.createElement(tag); el.textContent = value; if (className) el.className = className; return el; };
+async function copy(value, button) {
+  try { await navigator.clipboard.writeText(value); button.textContent = 'Copied'; setTimeout(() => button.textContent = 'Copy link', 1800); }
+  catch { $('error').hidden = false; $('error').textContent = 'Clipboard unavailable. Select and copy the displayed link.'; }
+}
+function schedule() { clearTimeout(timer); timer = setTimeout(refresh, 200); }
+async function refresh() {
+  if (refreshing) { pending = true; return; }
+  refreshing = true;
+  try {
+    const response = await fetch('/day/1/api/dashboard', { cache: 'no-store' });
+    if (!response.ok) throw new Error('Could not load activity. Use Refresh to try again.');
+    const data = await response.json(); render(data);
+    $('error').hidden = !data.truncated;
+    $('error').textContent = data.truncated ? 'Showing the latest 10,000 events. Counts are a capped sample of the last 24 hours.' : '';
+  } catch (error) { $('error').hidden = false; $('error').textContent = error.message; }
+  finally { refreshing = false; if (pending) { pending = false; schedule(); } }
+}
+function render(data) {
+  $('clicks').textContent = number(data.count) + (data.truncated ? '+' : '');
+  $('campaigns').textContent = data.links.length;
+  const top = data.links.reduce((best, link) => link.clicks > (best?.clicks || 0) ? link : best, null);
+  $('top').textContent = top?.campaign || 'No clicks yet';
+  $('top-detail').textContent = top ? `${number(top.clicks)} recorded clicks` : 'Your next campaign starts here';
+  $('updated').textContent = 'Updated ' + new Date(data.now).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+  const max = Math.max(1, ...data.buckets);
+  $('chart').replaceChildren(...data.buckets.map((count, i) => { const bar = text('div', '', 'bar' + (!count ? ' zero' : '')); bar.style.height = `${Math.max(2, count / max * 100)}%`; bar.title = `${24-i} hours ago: ${count} recorded clicks`; return bar; }));
+  $('chart').setAttribute('aria-label', `Last 24 hours, oldest to newest: ${data.buckets.join(', ')} recorded clicks per hour.`);
+  $('recent-count').textContent = `${data.recent.length} latest events`;
+  $('recent').replaceChildren(...data.recent.map(event => {
+    const row = text('div', '', 'event'); const time = text('time', new Date(event.occurredAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})); time.dateTime = new Date(event.occurredAt).toISOString();
+    row.append(text('span', '↗', 'event-icon'), text('span', event.campaign, 'event-name'), time); return row;
+  }));
+  if (!data.recent.length) $('recent').append(text('p', 'The first click starts the story.', 'empty'));
+  $('links-empty').hidden = data.links.length > 0;
+  $('links').replaceChildren(...data.links.map(link => {
+    const row = document.createElement('tr'), name = document.createElement('td'), short = document.createElement('td'), actions = document.createElement('td');
+    name.append(text('strong', link.campaign), text('small', link.destination));
+    const a = text('a', link.shortPath, 'short'); a.href = link.shortPath; a.target = '_blank'; a.rel = 'noreferrer'; short.append(a);
+    const button = text('button', 'Copy link', 'secondary'); button.type = 'button'; button.addEventListener('click', () => copy(new URL(link.shortPath, location.origin).href, button)); actions.append(button);
+    row.append(name, short, text('td', number(link.clicks)), actions); return row;
+  }));
+}
+$('create-form').addEventListener('submit', async event => {
+  event.preventDefault(); $('submit').disabled = true; $('form-status').textContent = '';
+  try {
+    const response = await fetch('/day/1/api/links', { method:'POST', headers:{ 'Content-Type':'application/json', 'x-owner-key':$('owner-key').value }, body:JSON.stringify({ campaign:$('campaign').value, destination:$('destination').value }) });
+    const data = await response.json(); if (!response.ok) throw new Error(data.title || data.message || data.error || `Creation failed (${response.status}).`);
+    const url = new URL(data.shortPath, location.origin).href; $('created').hidden = false; $('created-link').href = url; $('created-link').textContent = url;
+    $('copy-created').onclick = () => copy(url, $('copy-created')); $('campaign').value = ''; $('destination').value = ''; $('form-status').textContent = 'Campaign created.'; await refresh();
+  } catch(error) { $('form-status').textContent = error.message; }
+  finally { $('submit').disabled = false; }
+});
+function connect(path) {
+  const stream = new EventSource(path); streams.set(path, false);
+  const status = () => { const live = [...streams.values()].every(Boolean); $('connection').textContent = live ? 'Live updates connected' : 'Reconnecting · refresh available'; $('connection').className = 'connection' + (live ? ' live' : ''); };
+  stream.onopen = () => { streams.set(path, true); status(); refresh(); };
+  stream.onmessage = schedule;
+  stream.onerror = () => { streams.set(path, false); status(); if (stream.readyState === EventSource.CLOSED) { stream.close(); setTimeout(() => connect(path), 5000); } };
+}
+$('refresh').onclick = refresh;
+refresh(); connect('/day/1/api/click-events'); connect('/day/1/api/link-events');
+// Reconcile rolling-window expiry and any missed signals; SSE is the primary path.
+setInterval(refresh, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });

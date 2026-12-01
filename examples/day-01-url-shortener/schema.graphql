@@ -1,0 +1,12 @@
+type ShortLink @table(database: "advent_day01") {
+  id: ID @primaryKey
+  destination: String
+  campaign: String
+  createdAt: Float @indexed
+}
+
+type ClickEvent @table(database: "advent_day01", audit: true) {
+  id: ID @primaryKey
+  linkId: ID @indexed
+  occurredAt: Float @indexed
+}

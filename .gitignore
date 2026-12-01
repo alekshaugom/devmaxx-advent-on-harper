@@ -1,0 +1,14 @@
+node_modules/
+.harper/
+.env
+.env.*
+!.env.example
+dist/
+*.log
+.DS_Store
+
+# Local browser captures can contain account details; keep them off GitHub.
+docs/*.jpg
+docs/*.png
+*.pem
+*.key

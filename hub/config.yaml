@@ -1,0 +1,15 @@
+rest: true
+graphqlSchema:
+  files: days/*/schema.graphql
+jsResource:
+  files:
+    - resources.js
+    - days/*/resources.js
+static:
+  files: web/**
+  urlPath: ''
+  index: true
+env:
+  URL_SHORTENER_ADMIN_KEY:
+    required: false
+    description: Owner key for Day 1 link creation

@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import { readFile, writeFile } from 'node:fs/promises';
+const base = process.env.TEST_BASE_URL || 'http://localhost:10426';
+const key = process.env.URL_SHORTENER_ADMIN_KEY || (await readFile(new URL('../.harper/owner-key', import.meta.url), 'utf8')).trim();
+const req = (path, options={}) => fetch(base + path, { ...options, redirect:'manual', signal:options.signal || AbortSignal.timeout(10000) });
+const create = (data, owner=key) => req('/day/1/api/links', {method:'POST',headers:{'content-type':'application/json','x-owner-key':owner},body:JSON.stringify(data)});
+const hub = await req('/'); assert.equal(hub.status,200); assert.match(await hub.text(), /One <em>Fabric/);
+const days = await (await req('/days.json')).json();
+assert.equal(days.length,31); assert.equal(days[0].href,'/day/1/');
+assert.ok(days.slice(1).every(day => day.status === 'planned' && day.href === null));
+for (const path of ['/day/1/', '/day/1/style.css', '/day/1/app.js']) assert.equal((await req(path)).status,200);
+const before = await (await req('/day/1/api/dashboard')).json();
+assert.ok(Array.isArray(before.links));
+assert.equal((await create({campaign:'Unauthorized',destination:'https://example.com'}, 'wrong')).status,403);
+assert.equal((await create({campaign:'Unsafe',destination:'javascript:alert(1)'})).status,400);
+assert.equal((await req('/day/1/r/missing-short-code')).status,404);
+const result = await create({campaign:'Integration verification',destination:'https://example.com/?from=shortwave'});
+assert.ok(result.ok, await result.clone().text());
+const link = await result.json(); assert.match(link.id, /^[\w-]{22}$/);
+assert.equal(link.shortPath, `/day/1/r/${link.id}`);
+const legacy = await req(`/r/${link.id}`); assert.equal(legacy.status,307); assert.equal(legacy.headers.get('location'),link.shortPath);
+const control = new AbortController();
+const streamPromise = req('/day/1/api/click-events', {headers:{Accept:'text/event-stream'},signal:control.signal});
+// A stream may not flush headers until its first event; begin reading before the writes.
+const eventPromise = (async () => {
+ const response = await streamPromise; assert.equal(response.status,200);
+ const reader = response.body.getReader(); const decoder = new TextDecoder(); let body='';
+ while (!body.includes('changed')) { const {value,done} = await reader.read(); if(done) throw new Error('SSE ended before a click'); body += decoder.decode(value); }
+ return true;
+})();
+const timeout = setTimeout(() => control.abort(), 15000);
+await new Promise(resolve => setTimeout(resolve, 500));
+const responses = await Promise.all(Array.from({length:40}, () => req(link.shortPath)));
+for (const response of responses) { assert.equal(response.status,302); assert.equal(response.headers.get('location'),'https://example.com/?from=shortwave'); assert.equal(response.headers.get('cache-control'),'no-store'); }
+assert.equal(await eventPromise,true); clearTimeout(timeout); control.abort();
+const after = await (await req('/day/1/api/dashboard')).json();
+assert.equal(after.links.find(item => item.id === link.id)?.clicks,40);
+assert.equal(after.count-before.count,40);
+for (const path of ['/ShortLink/', '/ClickEvent/']) assert.ok([401,403,404].includes((await req(path)).status), `${path} should not expose raw tables`);
+await writeFile(new URL('../.harper/verified-link.json', import.meta.url),JSON.stringify(link));
+console.log('PASS: hub calendar, namespaced routes/assets, legacy links, owner-only creation, URL validation, unknown link, 40 concurrent redirects, exact recorded count, live SSE, private raw tables.');
