@@ -1,6 +1,19 @@
+async function requestJSON(path, options = {}) {
+  try {
+    const response = await fetch(path, { ...options, signal: AbortSignal.timeout(12000) });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.title || data.message || `Request failed (${response.status}).`);
+    return data;
+  } catch (error) {
+    if (error.name === 'TimeoutError' || error.name === 'AbortError') throw new Error('The request timed out. Check the links below before trying again—it may have completed.');
+    throw error;
+  }
+}
 const $ = id => document.getElementById(id);
 let refreshing = false, pending = false, timer;
 const streams = new Map();
+const connections = new Map();
+const reconnectTimers = new Set();
 const number = n => new Intl.NumberFormat().format(n);
 const text = (tag, value, className) => { const el = document.createElement(tag); el.textContent = value; if (className) el.className = className; return el; };
 async function copy(value, button) {
@@ -12,9 +25,7 @@ async function refresh() {
   if (refreshing) { pending = true; return; }
   refreshing = true;
   try {
-    const response = await fetch('/day/1/api/dashboard', { cache: 'no-store' });
-    if (!response.ok) throw new Error('Could not load activity. Use Refresh to try again.');
-    const data = await response.json(); render(data);
+    const data = await requestJSON('/day/1/api/dashboard', { cache: 'no-store' }); render(data);
     $('error').hidden = !data.truncated;
     $('error').textContent = data.truncated ? 'Showing the latest 10,000 events. Counts are a capped sample of the last 24 hours.' : '';
   } catch (error) { $('error').hidden = false; $('error').textContent = error.message; }
@@ -46,24 +57,33 @@ function render(data) {
   }));
 }
 $('create-form').addEventListener('submit', async event => {
-  event.preventDefault(); $('submit').disabled = true; $('form-status').textContent = '';
+  event.preventDefault(); $('submit').disabled = true; $('submit').textContent = 'Creating…'; $('form-status').textContent = 'Creating your short link…'; $('created').hidden = true;
   try {
-    const response = await fetch('/day/1/api/links', { method:'POST', headers:{ 'Content-Type':'application/json', 'x-owner-key':$('owner-key').value }, body:JSON.stringify({ campaign:$('campaign').value, destination:$('destination').value }) });
-    const data = await response.json(); if (!response.ok) throw new Error(data.title || data.message || data.error || `Creation failed (${response.status}).`);
+    const data = await requestJSON('/day/1/api/links', { method:'POST', headers:{ 'Content-Type':'application/json', 'x-owner-key':$('owner-key').value }, body:JSON.stringify({ campaign:$('campaign').value, destination:$('destination').value }) });
     const url = new URL(data.shortPath, location.origin).href; $('created').hidden = false; $('created-link').href = url; $('created-link').textContent = url;
-    $('copy-created').onclick = () => copy(url, $('copy-created')); $('campaign').value = ''; $('destination').value = ''; $('form-status').textContent = 'Campaign created.'; await refresh();
+    $('copy-created').onclick = () => copy(url, $('copy-created')); $('campaign').value = ''; $('destination').value = ''; $('form-status').textContent = 'Your short link is ready. Copy it or open it to test.'; void refresh();
   } catch(error) { $('form-status').textContent = error.message; }
-  finally { $('submit').disabled = false; }
+  finally { $('submit').disabled = false; $('submit').textContent = 'Create short link'; }
 });
 function connect(path) {
-  const stream = new EventSource(path); streams.set(path, false);
+  if (document.hidden || connections.has(path)) return;
+  const stream = new EventSource(path); connections.set(path, stream); streams.set(path, false);
   const status = () => { const live = [...streams.values()].every(Boolean); $('connection').textContent = live ? 'Live updates connected' : 'Reconnecting · refresh available'; $('connection').className = 'connection' + (live ? ' live' : ''); };
   stream.onopen = () => { streams.set(path, true); status(); refresh(); };
   stream.onmessage = schedule;
-  stream.onerror = () => { streams.set(path, false); status(); if (stream.readyState === EventSource.CLOSED) { stream.close(); setTimeout(() => connect(path), 5000); } };
+  stream.onerror = () => { streams.set(path, false); status(); if (stream.readyState === EventSource.CLOSED) { stream.close(); connections.delete(path); const retry = setTimeout(() => { reconnectTimers.delete(retry); connect(path); }, 5000); reconnectTimers.add(retry); } };
 }
 $('refresh').onclick = refresh;
 refresh(); connect('/day/1/api/click-events'); connect('/day/1/api/link-events');
 // Reconcile rolling-window expiry and any missed signals; SSE is the primary path.
 setInterval(refresh, 30000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    for (const connection of connections.values()) connection.close();
+    connections.clear(); streams.clear();
+    for (const retry of reconnectTimers) clearTimeout(retry);
+    reconnectTimers.clear();
+  } else {
+    refresh(); connect('/day/1/api/click-events'); connect('/day/1/api/link-events');
+  }
+});
