@@ -25,4 +25,5 @@ jobs:
           tail -40 .harper/ci.log
           exit 1
       - run: npm run test:integration
+      - run: npm run test:security
       - run: npm run package

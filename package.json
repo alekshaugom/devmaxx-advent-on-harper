@@ -9,7 +9,8 @@
     "test": "node --test tests/*.test.mjs",
     "test:integration": "node scripts/integration.mjs",
     "package:day1": "node scripts/package.mjs",
-    "package": "node scripts/package.mjs"
+    "package": "node scripts/package.mjs",
+    "test:security": "node scripts/security.mjs"
   },
   "devDependencies": {
     "harper": "5.4.3"

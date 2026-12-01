@@ -1,4 +1,8 @@
-import { Resource } from 'harper';
+import { Resource, server, databases } from 'harper';
+import { installSecurity } from './security.js';
+installSecurity(server);
+import { auditRuntime } from './runtime-audit.js';
+void auditRuntime({clickExpirationMS:databases.advent_day01.ClickEvent.expirationMS,linkExpirationMS:databases.advent_day01.ShortLink.expirationMS});
 // Preserve already-shared Day 1 links after moving the dashboard under /day/1/.
 export class LegacyShortLink extends Resource {
   static path = '/r/:id';

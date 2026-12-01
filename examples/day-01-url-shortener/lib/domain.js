@@ -10,6 +10,7 @@ export function validateLink(input) {
   let url;
   try { url = new URL(input.destination); } catch { fail('Enter a complete http:// or https:// URL.'); }
   if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) fail('Use an HTTP(S) URL without embedded credentials.');
+  assertDestination(url);
   return { campaign, destination: url.href };
 }
 // Fixed UTC-aligned windows; the caller must serialize this read/update under a record lock.
@@ -38,4 +39,17 @@ export async function allocateCode(exists, generate = () => Array.from({length:7
     if (/^[A-Za-z0-9]{7}$/.test(code) && !reserved.has(code.toLowerCase()) && !await exists(code)) return code;
   }
   fail('Unable to allocate a short link. Please try again.', 503);
+}
+
+export function assertDestination(url) {
+  const allowed = new Set(['example.com', 'devmaxx.dev', 'www.devmaxx.dev', 'harper.fast', 'www.harper.fast', 'docs.harper.fast', 'github.com']);
+  if(url.protocol !== 'https:' || url.port || !allowed.has(url.hostname.toLowerCase())) fail('For this public demo, use an HTTPS link to example.com, Devmaxx, Harper, or github.com.');
+}
+export function consumeUsage(record, limits, now=Date.now()) {
+  const next={};
+  for(const [name,duration,limit] of limits){const start=Math.floor(now/duration)*duration;const count=record[name+'Start']===start?(record[name+'Count']||0):0;
+    if(count>=limit)return {allowed:false,retryAfter:Math.max(1,Math.ceil((start+duration-now)/1000))};
+    next[name+'Start']=start;next[name+'Count']=count+1;
+  }
+  return {allowed:true,next};
 }

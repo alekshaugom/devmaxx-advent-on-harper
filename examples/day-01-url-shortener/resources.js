@@ -1,14 +1,16 @@
 import { Resource, databases, transaction } from 'harper';
 import { randomUUID } from 'node:crypto';
-import { allocateCode, shortPath, consumeQuota, validateLink, fail } from './lib/domain.js';
-const { ShortLink, ClickEvent, CreationQuota } = databases.advent_day01;
+import { assertDestination, consumeUsage, allocateCode, shortPath, consumeQuota, validateLink, fail } from './lib/domain.js';
+const { ShortLink, ClickEvent, CreationQuota, UsageQuota } = databases.advent_day01;
 const json = (data) => ({ data, headers: { 'Cache-Control': 'no-store' } });
 
 export class Links extends Resource {
   static path = '/day/1/api/links';
   allowCreate() { return true; }
   async post(data) {
-    const input = validateLink(await data);
+    let parsed;
+    try { parsed=await data; } catch(error) { if(error instanceof SyntaxError || error.name==='SyntaxError')fail('Provide valid JSON.');throw error; }
+    const input = validateLink(parsed);
     return transaction(async () => {
       const quota = await CreationQuota.lock('public-demo', { timeout: 3000 });
       const admission = consumeQuota({
@@ -35,10 +37,12 @@ export class Redirect extends Resource {
   static path = '/day/1/r/:id';
   allowRead() { return true; }
   async get() {
+    const limited=await admitUsage('redirect',600,20000);if(limited)return limited;
     const context = this.getContext();
     const target = { id: this.getId() };
     const link = await ShortLink.get(target.id);
     if (!link) fail('This short link does not exist.', 404);
+    assertDestination(new URL(link.destination));
     // HEAD/link inspection does not add a click. GET previews and bots can.
     if (context.method !== 'HEAD') {
       const id = randomUUID();
@@ -52,6 +56,7 @@ export class Dashboard extends Resource {
   static path = '/day/1/api/dashboard';
   allowRead() { return true; }
   async get() {
+    const limited=await admitUsage('dashboard',600,50000);if(limited)return limited;
     const now = Date.now(), since = now - 86400000;
     const links = [], events = [];
     for await (const link of ShortLink.search({ sort: { attribute: 'createdAt', descending: true }, limit: 100 })) links.push(link);
@@ -70,24 +75,39 @@ export class Dashboard extends Resource {
   }
 }
 
-// Native table subscriptions work across workers; Pro replicates table changes.
-// Streams are invalidation signals. Clients reload a complete bounded snapshot on
-// initial load and periodically, rather than treating event delivery as exactly-once accounting.
+
+async function admitUsage(key, perMinute, perDay) {
+  return transaction(async()=>{
+    const record=await UsageQuota.lock(key,{timeout:3000});
+    const result=consumeUsage({minuteStart:record.minuteStart,minuteCount:record.minuteCount,dayStart:record.dayStart,dayCount:record.dayCount},[['minute',60000,perMinute],['day',86400000,perDay]]);
+    if(!result.allowed)return {status:429,headers:{'Cache-Control':'no-store','Retry-After':String(result.retryAfter)},data:{title:'Demo usage limit reached. Please try again later.'}};
+    record.update(result.next);await record.save();
+  });
+}
+// Per-worker connection ceiling plus finite lifetime; HTTP middleware also limits reconnect requests.
+let activeStreams=0;
+function feed(table, context) {
+  if(activeStreams>=32)fail('Too many live connections. Please retry shortly.',429);
+  activeStreams++;
+  return (async function*(){
+  let subscription,iterator,timer;
+  const close=()=>iterator?.return?.();
+  try {
+    subscription=await table.subscribe();
+    iterator=subscription[Symbol.asyncIterator]();
+    timer=setTimeout(close,60000);timer.unref?.();context.signal?.addEventListener('abort',close,{once:true});
+    yield {data:{ready:true}};
+    while(true){const event=await iterator.next();if(event.done)break;yield {data:{changed:true}};}
+  } finally {clearTimeout(timer);context.signal?.removeEventListener('abort',close);await close();activeStreams--;}
+  })();
+}
 export class ClickFeed extends Resource {
-  static path = '/day/1/api/click-events';
-  allowRead() { return true; }
-  async *connect() {
-    const subscription = await ClickEvent.subscribe();
-    try { yield { data: { ready: true } }; for await (const event of subscription) yield { data: { changed: true } }; }
-    finally { await subscription.return?.(); }
-  }
+  static path='/day/1/api/click-events';
+  allowRead(){return true;}
+  connect(){return feed(ClickEvent,this.getContext());}
 }
 export class LinkFeed extends Resource {
-  static path = '/day/1/api/link-events';
-  allowRead() { return true; }
-  async *connect() {
-    const subscription = await ShortLink.subscribe();
-    try { yield { data: { ready: true } }; for await (const event of subscription) yield { data: { changed: true } }; }
-    finally { await subscription.return?.(); }
-  }
+  static path='/day/1/api/link-events';
+  allowRead(){return true;}
+  connect(){return feed(ShortLink,this.getContext());}
 }

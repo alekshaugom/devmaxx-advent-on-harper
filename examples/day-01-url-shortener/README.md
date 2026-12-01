@@ -1,6 +1,6 @@
 # Day 01 — Shortwave
 
-A campaign URL shortener with a live click dashboard, built on Harper. Create an public demo link, follow it, and watch recorded activity arrive in another browser.
+A campaign URL shortener with a live click dashboard, built on Harper. Create a public demo link, follow it, and watch recorded activity arrive in another browser.
 
 **Deployment status:** [live on Fabric](https://2026.devmaxx-advent.harperfabric.com/day/1/), verified on 2026-12-01.
 
@@ -10,7 +10,7 @@ Harper hosts the interface, executes redirect/application logic, persists links 
 
 ```mermaid
 flowchart LR
-  Owner[Owner creates link] --> API[Harper resources]
+  Owner[Visitor creates link] --> API[Harper resources]
   Visitor[Visitor follows short link] --> API
   API --> DB[(Harper tables)]
   API --> Destination[302 destination redirect]
@@ -35,7 +35,7 @@ Open http://localhost:10426/day/1/. The calendar lives at http://localhost:10426
 
 The local bootstrap includes a guarded workaround for Harper 5.4.3 detecting another global installation: it initializes only an empty repository-local database directory, using the pinned installer. It never resets an existing database.
 
-Create a campaign pointing to a public HTTP(S) URL, copy its short link, and follow that link from a second browser. The dashboard will update from SSE signals. The browser uses one click-event stream, releases it during requests, and pauses it in background tabs. Other visitors’ new links appear on the next dashboard refresh. Reloads fetch a full bounded snapshot; a 30-second reconciliation handles the rolling time window and missed signals.
+Create a campaign pointing to an allowed public HTTPS URL, copy its short link, and follow that link from a second browser. The dashboard will update from SSE signals. The browser uses one click-event stream, releases it during requests, and pauses it in background tabs. Other visitors’ new links appear on the next dashboard refresh. Reloads fetch a full bounded snapshot; a 30-second reconciliation handles the rolling time window and missed signals.
 
 ## Data and endpoints
 
@@ -53,7 +53,7 @@ Tables are isolated in the `advent_day01` database and are not exported as publi
 | `GET /day/1/api/click-events` | SSE invalidation signals from native click subscriptions |
 | `GET /day/1/api/link-events` | SSE invalidation signals from native link subscriptions |
 
-Dashboard data is intentionally public: do not put private destinations, secret URL parameters, or confidential campaign names into this demo. Only HTTP(S) URLs without embedded credentials are accepted. Destination content is not fetched or assessed by the server.
+Dashboard data is intentionally public: do not put private destinations, secret URL parameters, or confidential campaign names into this demo. Only HTTPS URLs without embedded credentials, using standard ports and the exact demo host allowlist, are accepted. Destination content is not fetched or assessed by the server.
 
 ## Design decisions
 
@@ -61,7 +61,7 @@ Each redirect adds an event rather than updating a shared counter. New link code
 
 A click means a GET request handled by this service, not a unique human or confirmed arrival at the destination. Bots, previews, retries, and repeat visits count. Event persistence is on the redirect path: if storage fails, the redirect fails rather than silently discarding analytics. This is a deliberate Day 1 tradeoff.
 
-The dashboard shows the newest 100 campaigns and at most 10,000 click events from the past 24 hours, with an explicit capped-data message. Events are retained until removed by the operator; the 24-hour display window is not a retention policy. At higher volume, add retention, aggregated time buckets, pagination, and broader abuse controls. No load or scale claims are made by this demo.
+The dashboard shows the newest 100 campaigns and at most 10,000 click events from the past 24 hours, with an explicit capped-data message. Click events expire after seven days and links after 30 days; the 24-hour display window is separate. Native table expiration does not control audit logs or backups. At higher volume, consider aggregated time buckets, pagination, and broader abuse controls. No load or scale claims are made by this demo.
 
 ## Verify
 
@@ -70,6 +70,7 @@ With the local server running:
 ```sh
 npm test
 npm run test:integration
+npm run test:security
 ```
 
 Verified locally on 2026-12-01 with Node.js 24.20.0, Harper 5.4.3, RocksDB, two worker threads: authorization/validation tests and the complete integration check passed (40 simultaneous requests, 40 recorded clicks, SSE delivery). Link and event persistence across a restart and HEAD requests without added clicks also passed. This is a correctness check, not a throughput benchmark.
@@ -98,8 +99,8 @@ Independent companion build for [Devmaxx Advent of System Design](https://www.de
 
 ## Public demo limits
 
-Creation is open to everyone. A transaction takes a lock on the single private `CreationQuota` record, checks fixed UTC-aligned minute/hour/day counters, and writes quota usage with the new link. Limits are 10/minute, 100/hour, 500/day across the entire demo, not per visitor. Requests can burst around window boundaries; this is not a sliding-window limiter. No IP address or browser identifier is stored for limiting.
+Creation is open to everyone. A transaction takes a lock on the single private `CreationQuota` record, checks fixed UTC-aligned minute/hour/day counters, and writes quota usage with the new link. Limits are 10/minute, 100/hour, 500/day across the entire demo, not per visitor. Requests can burst around window boundaries; this is not a sliding-window limiter. Persistent quota records contain no IP address or browser identifier. The separate per-worker HTTP guard retains ephemeral salted address hashes for one minute.
 
-An invalid URL does not consume quota. Lock contention or storage errors fail closed. Fabric cluster-wide locks must remain enabled. A local concurrent check admitted nine additional creations after an earlier successful request and rejected three with HTTP 429 and a positive Retry-After. These shared limits bound new-link volume; they do not prevent someone from exhausting the shared allowance or bound redirect traffic, storage growth, and SSE connections. Destinations are not screened for harmful content.
+An invalid URL does not consume quota. Lock contention or storage errors fail closed. Fabric cluster-wide locks must remain enabled. A local concurrent check admitted nine additional creations after an earlier successful request and rejected three with HTTP 429 and a positive Retry-After. Additional redirect/dashboard budgets, per-worker HTTP/SSE ceilings, body size/deadline limits, security headers, and native retention help bound demo usage. See [SECURITY.md](../../SECURITY.md) for responsible reporting and limitations. These controls do not prevent someone from exhausting a shared allowance. Allowed destination hosts are not a guarantee of safe content.
 
 Public creation was verified on Fabric on 2026-12-01: a 12-request concurrent burst admitted 10 and rejected two with HTTP 429 and Retry-After. The public integration suite also passed.

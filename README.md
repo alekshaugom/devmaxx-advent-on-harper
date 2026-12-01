@@ -25,9 +25,11 @@ A URL shortener with public, rate-limited link creation and a public live click 
 
 On Fabric, a functional test sent **40 concurrent redirects and verified exactly 40 recorded events**, with live SSE delivery. A browser-created link redirected to its destination and updated the open dashboard without refreshing. Local checks use Harper 5.4.3. These are correctness checks, not throughput benchmarks.
 
-New links use seven random letters/digits directly after the hostname, for example `https://2026.devmaxx-advent.harperfabric.com/aB3k9Xq` (illustrative). Existing longer links remain valid. Codes are checked for collisions under the shared creation lock.
+New links use seven random letters/digits directly after the hostname, for example `https://2026.devmaxx-advent.harperfabric.com/aB3k9Xq` (illustrative). Existing longer links retain their routes, subject to expiration and the current destination policy. Codes are checked for collisions under the shared creation lock.
 
 Anyone can create a link using a name and destination URL, with no account or owner key. Shared creation limits are 10/minute, 100/hour, and 500/day, enforced through a locked private Harper record. Over-limit requests return HTTP 429 with Retry-After. Campaign names and destination URLs are public, so never submit confidential links or secrets in query parameters.
+
+The public demo accepts HTTPS destinations on example.com, Devmaxx, Harper, and github.com (exact hosts are listed in the form). Links expire after 30 days and clicks after seven days. Redirect/dashboard quotas, connection ceilings, request limits, and security headers reduce abuse. See [SECURITY.md](SECURITY.md) for responsible reporting and demo limitations.
 
 ## Status and approach
 
@@ -105,7 +107,7 @@ Reference: [Harper application deployment](https://docs.harper.fast/reference/v5
 
 1. Create `examples/day-02-rate-limiter/` with `schema.graphql`, `resources.js`, `lib/`, `web/index.html`, and `README.md`.
 2. Put every route and asset under `/day/2/`; use `advent_day02` for tables. Keep shared secrets declarations in `hub/config.yaml`. Daily `config.yaml` is for standalone use and is **not** merged into the hub automatically. Add any new plugin/dependency to the hub explicitly.
-3. Implement and verify the example. Update the Day 2 entry in `hub/days.json` with `example: "day-02-rate-limiter"` and `status: "published"`.
+3. Adapt the shared POST validation and destination/security policy in `hub/security.js` for the new day explicitly; currently it accepts only Day 1’s two-field JSON schema. Implement and verify the example. Update the Day 2 entry in `hub/days.json` with `example: "day-02-rate-limiter"` and `status: "published"`.
 4. Run checks, rebuild, then redeploy `advent-hub` to the same cluster. The packager includes published examples and the calendar automatically links them.
 
 Publication is explicit, never time-based. A planned day displays a topic tile without a dead demo link. Days are project themes, not copies of Devmaxx questions or answers.
@@ -125,6 +127,7 @@ Publication is explicit, never time-based. A planned day displays a topic tile w
 npm test
 # With npm run dev running:
 npm run test:integration
+npm run test:security
 npm run package
 ```
 

@@ -1,11 +1,11 @@
-type ShortLink @table(database: "advent_day01") {
+type ShortLink @table(database: "advent_day01", expiration: 2592000) {
   id: ID @primaryKey
   destination: String
   campaign: String
   createdAt: Float @indexed
 }
 
-type ClickEvent @table(database: "advent_day01", audit: true) {
+type ClickEvent @table(database: "advent_day01", audit: true, expiration: 604800) {
   id: ID @primaryKey
   linkId: ID @indexed
   occurredAt: Float @indexed
@@ -18,6 +18,14 @@ type CreationQuota @table(database: "advent_day01") {
   minuteCount: Int
   hourStart: Float
   hourCount: Int
+  dayStart: Float
+  dayCount: Int
+}
+
+type UsageQuota @table(database: "advent_day01") {
+  id: ID @primaryKey
+  minuteStart: Float
+  minuteCount: Int
   dayStart: Float
   dayCount: Int
 }
