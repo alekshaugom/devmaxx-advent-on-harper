@@ -27,5 +27,6 @@ jobs:
       - run: npm run test:integration
       - run: node scripts/live-totals-check.mjs
       - run: node scripts/day02-integration.mjs
+      - run: node scripts/day02-playground-check.mjs
       - run: npm run test:security
       - run: npm run package

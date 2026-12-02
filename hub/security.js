@@ -61,7 +61,7 @@ export function installSecurity(server) {
     const header=name=>request.headers?.get?.(name) ?? request.headers?.[name];
     const path=request.pathname ?? new URL(request.url,'http://localhost').pathname;
     const origins=new Set(['https://2026.devmaxx-advent.harperfabric.com','https://1ir-us-central1-a-1.2026.devmaxx-advent.harperfabric.com','https://4hw-us-west4-a-1.2026.devmaxx-advent.harperfabric.com','http://localhost:10426','http://127.0.0.1:10426']);
-    if(path==='/day/1/api/live-totals' && origins.has(header('origin')) && !header('sec-websocket-protocol') && upgradeLimit(request.ip))return next(request,socket,head);
+    if(['/day/1/api/live-totals','/day/2/api/alerts'].includes(path) && origins.has(header('origin')) && !header('sec-websocket-protocol') && upgradeLimit(request.ip))return next(request,socket,head);
     socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\nContent-Length: 0\r\n\r\n');
   },{name:'advent-readonly-totals-websocket',runFirst:true});
   server.http(async(request,next)=>{
@@ -87,15 +87,19 @@ export function installSecurity(server) {
           const bytes=await boundedBody(original);
           let parsed;try {parsed=JSON.parse(bytes.toString('utf8'));}catch{return reply(400,'Provide valid JSON.');}
           let clean;
-          if(['/day/2/api/session','/day/2/api/request','/day/2/api/state'].includes(path)) {
+          if(['/day/2/api/session','/day/2/api/request','/day/2/api/state','/day/2/api/configure'].includes(path)) {
             if(!parsed || typeof parsed!=='object' || Array.isArray(parsed))return reply(400,'Send a JSON object.');
             if(path==='/day/2/api/session')clean={};
             else {
               if(typeof parsed.session!=='string'||! /^[a-f0-9]{48}$/.test(parsed.session))return reply(400,'Start a demo session first.');
               clean={session:parsed.session};
-              if(path==='/day/2/api/request'){
+              if(['/day/2/api/request','/day/2/api/configure'].includes(path)){
                 if(!['free','paid','scraper'].includes(parsed.key))return reply(400,'Choose a demo API key.');
                 clean.key=parsed.key;
+                if(path==='/day/2/api/configure'){
+                  if(!Number.isInteger(parsed.capacity)||parsed.capacity<1||parsed.capacity>100||!Number.isInteger(parsed.rate)||parsed.rate<1||parsed.rate>20)return reply(400,'Choose 1–100 tokens and 1–20 tokens per second.');
+                  clean.capacity=parsed.capacity;clean.rate=parsed.rate;
+                }
               }
             }
           } else {

@@ -29,3 +29,13 @@ Fabric must enable cluster record locks and a lock home map for `advent_day02`. 
 [Harper cluster record-lock documentation](https://docs.harper.fast/reference/v5/replication/overview)
 
 Deploy the combined `advent-hub` package using `npm run package`. This day stays under `/day/2/` and uses the separate `advent_day02` database.
+
+## Visual traffic playground
+
+Choose a client, set a burst allowance of 1–100 tokens and a refill rate of 1–20 tokens/second, then apply. This deliberately refills that key’s bucket while preserving totals. Settings are validated on the server and changed under the same record lock as admission. Other clients keep their policies. Custom bursts contain 1–100 real requests with at most 20 in flight; animation pacing means tokens can refill during a large burst.
+
+Circles approach the limiter, then pass or bounce according to the actual HTTP response. Amber means a transport/service error, not an admission. Reduced-motion preferences skip the travel animation. The three refill meters remain estimates between authoritative snapshots.
+
+`POST /day/2/api/configure` accepts `{session,key,capacity,rate}`. Five denials in a fixed ten-second window (starting with that key’s first request in the window) write a pressure marker on its private bucket. This is a demo threshold, not a production monitoring claim. `/day/2/api/alerts` authenticates with the session in the first WebSocket message, never in its URL; it streams only that sandbox’s new pressure alerts from Harper table subscriptions. Streams expire after a minute and reconnect; events missed while disconnected are not replayed. No email, Slack message, or external notification is sent. The server limits live connections, handshake time, and connection attempts; normal public ingress protections still apply independently of adjustable bucket settings.
+
+Run `node scripts/day02-playground-check.mjs` to verify bounded settings, preserved totals, independent policies, WebSocket delivery, and isolation between visitors. Set `TEST_BASE_URL` and `TEST_SECOND_NODE` to test events between Fabric nodes.

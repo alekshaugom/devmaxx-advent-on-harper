@@ -16,3 +16,10 @@ export function validate(data,needsKey=false){
  if(needsKey&&!Object.hasOwn(policies,data.key))throw Object.assign(Error('Choose a demo API key.'),{statusCode:400});
  return data;
 }
+
+export function policyFor(record,key){return {...policies[key],capacity:record.capacity??policies[key].capacity,rate:record.rate??policies[key].rate};}
+export function validateSettings(data){
+ validate(data,true);
+ if(!Number.isInteger(data.capacity)||data.capacity<1||data.capacity>100||!Number.isInteger(data.rate)||data.rate<1||data.rate>20)throw Object.assign(Error('Choose 1–100 tokens and 1–20 tokens per second.'),{statusCode:400});
+ return data;
+}
