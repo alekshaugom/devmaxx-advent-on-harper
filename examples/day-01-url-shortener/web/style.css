@@ -5,3 +5,5 @@
 #countries{max-height:240px;overflow:auto}.country-row{position:relative;display:flex;justify-content:space-between;gap:16px;padding:14px 0 11px;font-size:13px}.country-row strong{font:12px var(--mono);color:var(--mint)}.country-bar{position:absolute;bottom:0;left:0;height:2px;background:linear-gradient(90deg,#66ffcc,#7a85d7)}.country-note{font:10px/1.7 var(--mono);color:var(--muted);margin-top:14px}.country-note a{text-decoration:underline;text-underline-offset:3px}
 
 .notice{background:linear-gradient(120deg,#713760,#312556);border:1px solid #c77a9c;border-left:4px solid #ed7fa7;padding:22px 26px;color:#fff;line-height:1.8;font-size:14px}
+
+.links td time{white-space:nowrap;font:11px var(--mono);color:var(--muted)}

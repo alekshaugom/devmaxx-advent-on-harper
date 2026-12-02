@@ -1,9 +1,11 @@
 import { Resource, databases, transaction } from 'harper';
 import { countryForRequest, countryCounts } from './lib/country.js';
+import { clickAccounting, campaignOrder } from './lib/campaigns.js';
 import { sharedSnapshot } from './lib/snapshot.js';
 import { randomUUID } from 'node:crypto';
 import { assertDestination, consumeUsage, allocateCode, shortPath, consumeQuota, validateLink, fail } from './lib/domain.js';
-const { ShortLink, ClickEvent, CreationQuota, UsageQuota } = databases.advent_day01;
+const { ShortLink, ClickEvent, ClickTotal, CreationQuota, UsageQuota } = databases.advent_day01;
+const accounting = clickAccounting({ totals: ClickTotal, events: ClickEvent, transaction });
 const json = (data) => ({ data, headers: { 'Cache-Control': 'no-store' } });
 
 export class Links extends Resource {
@@ -30,6 +32,7 @@ export class Links extends Resource {
       const id = await allocateCode(id => ShortLink.get(id));
       const link = { id, ...input, createdAt: Date.now() };
       await ShortLink.put(id, link);
+      await ClickTotal.put(id, { id, total: 0 });
       dashboardSnapshot.clear();
       return json({ ...link, shortPath: shortPath(id) });
     });
@@ -49,7 +52,7 @@ export class Redirect extends Resource {
     // HEAD/link inspection does not add a click. GET previews and bots can.
     if (context.method !== 'HEAD') {
       const id = randomUUID();
-      await ClickEvent.put(id, { id, linkId: link.id, occurredAt: Date.now(), country: countryForRequest(context) });
+      await accounting.record({ id, linkId: link.id, occurredAt: Date.now(), country: countryForRequest(context) });
     }
     return { status: 302, headers: { Location: link.destination, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' }, body: '' };
   }
@@ -83,8 +86,11 @@ const dashboardSnapshot = sharedSnapshot(async () => {
       const bucket = Math.floor((event.occurredAt - since) / 3600000);
       if (bucket >= 0 && bucket < 24) buckets[bucket]++;
     }
+    const totals = new Map();
+    for (const link of links) totals.set(link.id, await accounting.total(link.id));
+    links.sort(campaignOrder);
     return { now, since, truncated, count: events.length, buckets, countries: countryCounts(events),
-      links: links.map(link => ({ id: link.id, campaign: link.campaign, destination: link.destination, createdAt: link.createdAt, clicks: counts.get(link.id) || 0, shortPath: shortPath(link.id) })),
+      links: links.map(link => ({ id: link.id, campaign: link.campaign, destination: link.destination, createdAt: link.createdAt, totalClicks: totals.get(link.id), clicks: counts.get(link.id) || 0, shortPath: shortPath(link.id) })),
       recent: events.slice(0, 12).map(event => ({ id: event.id, occurredAt: event.occurredAt, campaign: visible.get(event.linkId).campaign })) };
 }, 5000);
 

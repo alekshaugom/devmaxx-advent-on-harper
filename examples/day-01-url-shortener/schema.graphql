@@ -31,3 +31,9 @@ type UsageQuota @table(database: "advent_day01") {
   dayStart: Float
   dayCount: Int
 }
+
+# Cumulative counts survive the seven-day raw click retention window.
+type ClickTotal @table(database: "advent_day01", expiration: 2678400) {
+  id: ID @primaryKey
+  total: Float
+}

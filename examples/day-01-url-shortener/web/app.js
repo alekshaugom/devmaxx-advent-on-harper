@@ -72,7 +72,11 @@ function render(data) {
     name.append(text('strong', link.campaign), text('small', link.destination));
     const a = text('a', link.shortPath, 'short'); a.href = link.shortPath; a.target = '_blank'; a.rel = 'noreferrer'; short.append(a);
     const button = text('button', 'Copy link', 'secondary'); button.type = 'button'; button.addEventListener('click', () => copy(new URL(link.shortPath, location.origin).href, button)); actions.append(button);
-    row.append(name, short, text('td', number(link.clicks)), actions); return row;
+    const created = document.createElement('td');
+    const date = new Date(link.createdAt);
+    const stamp = text('time', new Intl.DateTimeFormat('en-US', { month:'short', day:'numeric', year:'numeric' }).format(date));
+    stamp.dateTime = date.toISOString(); stamp.title = date.toLocaleString(); created.append(stamp);
+    row.append(name, short, text('td', number(link.totalClicks)), created, actions); return row;
   }));
 }
 $('create-form').addEventListener('submit', async event => {

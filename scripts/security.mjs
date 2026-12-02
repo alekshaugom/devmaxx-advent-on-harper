@@ -13,7 +13,7 @@ assert.equal((await post('{}',{'content-type':'text/plain'})).status,415);
 assert.equal((await post('x'.repeat(8193))).status,413);
 assert.equal((await req('/day/1/api/links',{method:'POST',headers:{'content-type':'application/json'},body:Readable.from(['x'.repeat(4096),'y'.repeat(4098)]),duplex:'half'})).status,413);
 for(const destination of ['https://evil.test','https://example.com.evil.test','http://example.com','https://127.0.0.1','https://example.com:8443'])assert.equal((await post(JSON.stringify({campaign:'Rejected security input',destination}))).status,400);
-for(const path of ['/ShortLink/','/ClickEvent/','/CreationQuota/','/UsageQuota/','/.env','/resources.js','/security.js','/runtime-audit.js'])assert.ok([401,403,404].includes((await req(path)).status),path);
+for(const path of ['/ShortLink/','/ClickEvent/','/ClickTotal/','/CreationQuota/','/UsageQuota/','/.env','/resources.js','/security.js','/runtime-audit.js'])assert.ok([401,403,404].includes((await req(path)).status),path);
 for(const path of ['//day/1/api/links','/day/%31/api/links','/unknown'])assert.equal((await req(path,{method:'POST',headers:{'content-type':'application/json'},body:'{'})).status,400,path);
 assert.equal((await req('/day/1/api/links',{method:'DELETE'})).status,405);
 console.log('PASS: security headers, malformed JSON 400, content types, declared/chunked 8 KB body limit, destination allowlist, private tables/source.');
