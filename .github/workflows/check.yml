@@ -1,5 +1,9 @@
 name: Verify examples
-on: [push, pull_request]
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+  workflow_call:
 permissions:
   contents: read
 jobs:
@@ -30,3 +34,11 @@ jobs:
       - run: node scripts/day02-playground-check.mjs
       - run: npm run test:security
       - run: npm run package
+      - name: Save verified Fabric package
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: advent-hub
+          path: dist/advent-hub.tar.gz
+          if-no-files-found: error
+          retention-days: 7

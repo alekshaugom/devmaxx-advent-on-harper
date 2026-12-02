@@ -1,0 +1,49 @@
+name: Deploy Advent to Fabric
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: advent-fabric-production
+  cancel-in-progress: false
+jobs:
+  verify:
+    uses: ./.github/workflows/check.yml
+  deploy:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && vars.HARPER_CLI_TARGET != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: https://2026.devmaxx-advent.harperfabric.com/
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Download the verified application
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: advent-hub
+          path: artifact
+      - name: Unpack the allowlisted application
+        run: |
+          mkdir -p app
+          tar -xzf artifact/advent-hub.tar.gz -C app
+      - name: Roll out to the existing Fabric cluster
+        uses: HarperFast/deploy-action@a4a8af4e47add946657310b546f9e483d44b5cc5 # v1
+        with:
+          target: ${{ vars.HARPER_CLI_TARGET }}
+          app: advent-hub
+          path: app
+          by_ref: 'false'
+          restart: rolling
+          harper_version: '5.4.3'
+          args: replicated=true
+      - name: Check public pages after rollout
+        run: |
+          curl --fail --silent --show-error https://2026.devmaxx-advent.harperfabric.com/ > /dev/null
+          curl --fail --silent --show-error https://2026.devmaxx-advent.harperfabric.com/day/1/ > /dev/null
+          curl --fail --silent --show-error https://2026.devmaxx-advent.harperfabric.com/day/2/ | grep -q 'A public demo, with a safety net.'

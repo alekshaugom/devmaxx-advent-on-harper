@@ -82,7 +82,15 @@ Fabric organization and cluster created for this project:
 
 Deploy the combined application to the **same cluster and component** as the series grows. No new cluster or hostname per day. Each example uses a distinct database (`advent_day01`, `advent_day02`, etc.) and path prefix. These namespaces prevent accidental naming collisions, not resource or security isolation: all days share cluster capacity and the component deployment lifecycle.
 
-## Deploy to Fabric
+## Automatic deployment from GitHub
+
+`.github/workflows/deploy.yaml` runs on every push to `main` (and manually on `main`). It calls the reusable verification workflow, runs unit/integration/security checks against an isolated local Harper, and packages only the allowlisted hub. A separate production job downloads that exact artifact and uses Harper’s official deploy action to update `advent-hub` with a rolling deployment. Pull requests run checks without deployment permission. No Harper password is stored in GitHub.
+
+One-time setup: in Fabric, open **advent-hub → Application → Deploy from GitHub**. Select this repository, branch `main`, environment `production`, and workflow `.github/workflows/deploy.yaml`. Review and enable the deployment trust, then set the GitHub repository variable `HARPER_CLI_TARGET` to the exact target shown by Fabric. The trust must pin this repository ID, workflow, branch, and environment. The generated deployment identity is deployment-only but can deploy components across this cluster; protect who can merge to `main`.
+
+The production job has short-lived OIDC access; the build/test job does not. The deploy job never checks out or executes repository build scripts. Subsequent days use this same workflow and cluster. See [Harper’s CI/CD guide](https://docs.harper.fast/learn/developers/deploying-from-ci).
+
+## Manual deployment fallback
 
 **Status: Deployed and verified on Fabric on 2026-12-01. Link creation is public with shared usage limits. Public link creation, redirects, and live dashboard updates passed end-to-end checks.**
 
