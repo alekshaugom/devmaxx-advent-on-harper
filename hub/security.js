@@ -1,4 +1,5 @@
 import { createHmac, randomBytes } from 'node:crypto';
+import { busyDetails, busyResponse } from './busy.js';
 import { Readable } from 'node:stream';
 
 export const securityHeaders = {
@@ -14,14 +15,17 @@ export function reply(status, title, extra = {}) {
 // Short-lived, bounded, keyed hashes. No raw client addresses are retained or logged.
 export function createLimiter({clientLimit=120,totalLimit=600,maxClients=2000}={}) {
   const salt=randomBytes(32); let window=-1,total=0; const clients=new Map();
-  return (ip, now=Date.now()) => {
+  const admit = (ip, now=Date.now()) => {
     const current=Math.floor(now/60000);
     if(current!==window){window=current;total=0;clients.clear();}
     const key=createHmac('sha256',salt).update(ip||'unknown').digest('hex');
     const count=clients.get(key)||0;
-    if(total>=totalLimit || count>=clientLimit || (!clients.has(key)&&clients.size>=maxClients))return false;
+    const reason=total>=totalLimit?'server':count>=clientLimit?'connection':(!clients.has(key)&&clients.size>=maxClients)?'tracking':null;
+    admit.rejection=reason?busyDetails(reason,reason==='server'?totalLimit:reason==='connection'?clientLimit:maxClients,(current+1)*60000,now):null;
+    if(reason)return false;
     total++; clients.set(key,count+1); return true;
   };
+  return admit;
 }
 export async function boundedBody(body, maxBytes=8192, timeoutMs=5000) {
   let timer; const iterator=body[Symbol.asyncIterator]();
@@ -46,7 +50,8 @@ export function installSecurity(server) {
     const path=request.pathname;
     if(request.isOperationsServer || path==='/status')return next(request);
     if(!['GET','HEAD','POST','OPTIONS'].includes(request.method))return reply(405,'Method not supported by this demo.');
-    if(!admit(request.ip)||inFlight>=64)return reply(429,'Demo is busy. Try again shortly.',{'Retry-After':String(60-Math.floor(Date.now()/1000)%60)});
+    if(!admit(request.ip))return busyResponse(request,admit.rejection,securityHeaders);
+    if(inFlight>=64)return busyResponse(request,busyDetails('capacity',64,Date.now()+60000),securityHeaders);
     inFlight++;
     try {
       if(request.method==='POST') {

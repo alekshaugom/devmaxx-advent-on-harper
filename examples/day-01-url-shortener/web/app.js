@@ -2,7 +2,14 @@ async function requestJSON(path, options = {}) {
   try {
     const response = await fetch(path, { ...options, signal: AbortSignal.timeout(12000) });
     const data = await response.json();
-    if (!response.ok) throw new Error(data.title || data.message || `Request failed (${response.status}).`);
+    if (!response.ok) {
+      const error = new Error(data.message || data.title || `Request failed (${response.status}).`);
+      if (response.status === 429) {
+        cooldownUntil = Date.now() + Math.max(60, Number(response.headers.get('retry-after')) || 60) * 1000;
+        error.message += ` Next check: ${new Date(cooldownUntil).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})}.`;
+      }
+      throw error;
+    }
     return data;
   } catch (error) {
     if (error.name === 'TimeoutError' || error.name === 'AbortError') throw new Error('The request timed out. Check the links below before trying again—it may have completed.');
@@ -10,7 +17,7 @@ async function requestJSON(path, options = {}) {
   }
 }
 const $ = id => document.getElementById(id);
-let refreshing = false, submitting = false, pending = false, timer;
+let refreshing = false, submitting = false, pending = false, timer, lastRefresh = 0, cooldownUntil = 0;
 const streams = new Map();
 const connections = new Map();
 const reconnectTimers = new Set();
@@ -20,15 +27,16 @@ async function copy(value, button) {
   try { await navigator.clipboard.writeText(value); button.textContent = 'Copied'; setTimeout(() => button.textContent = 'Copy link', 1800); }
   catch { $('error').hidden = false; $('error').textContent = 'Clipboard unavailable. Select and copy the displayed link.'; }
 }
-function schedule() { clearTimeout(timer); timer = setTimeout(refresh, 200); }
+function schedule() { clearTimeout(timer); timer = setTimeout(refresh, Math.max(200, lastRefresh + 60000 - Date.now(), cooldownUntil - Date.now())); }
 async function refresh() {
+  if (Date.now() < cooldownUntil) { schedule(); return; }
   if (refreshing || submitting) { pending = true; return; }
-  refreshing = true; stopStreams();
+  refreshing = true; lastRefresh = Date.now();
   try {
     const data = await requestJSON('/day/1/api/dashboard', { cache: 'no-store' }); render(data);
     $('error').hidden = !data.truncated;
     $('error').textContent = data.truncated ? 'Showing the latest 10,000 events. Counts are a capped sample of the last 24 hours.' : '';
-  } catch (error) { $('error').hidden = false; $('error').textContent = error.message; }
+  } catch (error) { $('error').hidden = false; $('error').textContent = error.message; if (Date.now()<cooldownUntil) { stopStreams(); $('connection').textContent='Updates paused · retrying after the reset'; schedule(); } }
   finally { refreshing = false; if (pending) { pending = false; schedule(); } else if (!submitting) connect('/day/1/api/click-events'); }
 }
 function render(data) {
@@ -67,7 +75,9 @@ function render(data) {
   }));
 }
 $('create-form').addEventListener('submit', async event => {
-  event.preventDefault(); submitting = true; stopStreams(); $('submit').disabled = true; $('submit').textContent = 'Creating…'; $('form-status').textContent = 'Creating your short link…'; $('created').hidden = true;
+  event.preventDefault();
+  if (Date.now() < cooldownUntil) { $('form-status').textContent = `Requests are paused. Try again after ${new Date(cooldownUntil).toLocaleTimeString()}.`; return; }
+  submitting = true; stopStreams(); $('submit').disabled = true; $('submit').textContent = 'Creating…'; $('form-status').textContent = 'Creating your short link…'; $('created').hidden = true;
   try {
     const data = await requestJSON('/day/1/api/links', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ campaign:$('campaign').value, destination:$('destination').value }) });
     const url = new URL(data.shortPath, location.origin).href; $('created').hidden = false; $('created-link').href = url; $('created-link').textContent = url;
@@ -83,21 +93,25 @@ function stopStreams() {
   reconnectTimers.clear();
 }
 function connect(path) {
-  if (document.hidden || submitting || refreshing || connections.has(path)) return;
+  if (document.hidden || submitting || refreshing || Date.now() < cooldownUntil || connections.has(path)) return;
   const stream = new EventSource(path); connections.set(path, stream); streams.set(path, false);
   const status = () => { const live = [...streams.values()].every(Boolean); $('connection').textContent = live ? 'Live updates connected' : 'Reconnecting · refresh available'; $('connection').className = 'connection' + (live ? ' live' : ''); };
   stream.onopen = () => { streams.set(path, true); status(); };
   stream.onmessage = event => { try { if (JSON.parse(event.data).changed) schedule(); } catch { /* Ignore non-data keepalives. */ } };
-  stream.onerror = () => { streams.set(path, false); status(); if (stream.readyState === EventSource.CLOSED) { stream.close(); connections.delete(path); const retry = setTimeout(() => { reconnectTimers.delete(retry); connect(path); }, 5000); reconnectTimers.add(retry); } };
+  stream.onerror = () => {
+    stream.close(); connections.delete(path); streams.set(path, false); status();
+    const retry = setTimeout(() => { reconnectTimers.delete(retry); connect(path); }, Math.max(60000, cooldownUntil-Date.now()));
+    reconnectTimers.add(retry);
+  };
 }
 $('refresh').onclick = refresh;
 refresh();
 // Reconcile rolling-window expiry and any missed signals; SSE is the primary path.
-setInterval(() => { if (!document.hidden) void refresh(); }, 30000);
+setInterval(() => { if (!document.hidden) void refresh(); }, 60000);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     stopStreams();
   } else {
-    refresh();
+    if (Date.now()-lastRefresh>=60000) refresh(); else connect('/day/1/api/click-events');
   }
 });

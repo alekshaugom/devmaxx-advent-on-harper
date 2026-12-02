@@ -8,7 +8,7 @@ export async function assembleHub({ archive = false } = {}) {
   if (days.length !== 31 || days.some((day, i) => day.day !== i + 1 || !['published','planned'].includes(day.status))) throw new Error('Calendar must contain 31 ordered days with valid publication states.');
   await rm(dest, { recursive: true, force: true });
   await mkdir(dest, { recursive: true });
-  for (const file of ['package.json', 'package-lock.json', 'config.yaml', 'resources.js', 'security.js', 'runtime-audit.js']) await copyFile(resolve(root, 'hub', file), resolve(dest, file));
+  for (const file of ['package.json', 'package-lock.json', 'config.yaml', 'resources.js', 'security.js', 'busy.js', 'runtime-audit.js']) await copyFile(resolve(root, 'hub', file), resolve(dest, file));
   await copyFile(resolve(root, 'README.md'), resolve(dest, 'README.md'));
   await cp(resolve(root, 'hub/web'), resolve(dest, 'web'), { recursive: true });
   for (const day of days.filter(day => day.status === 'published')) {
