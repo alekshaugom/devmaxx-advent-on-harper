@@ -31,6 +31,8 @@ Anyone can create a link using a name and destination URL, with no account or ow
 
 The public demo accepts HTTPS destinations on example.com, Devmaxx, Harper, and github.com (exact hosts are listed in the form). Links expire after 30 days and clicks after seven days. Redirect/dashboard quotas, connection ceilings, request limits, and security headers reduce abuse. See [SECURITY.md](SECURITY.md) for responsible reporting and demo limitations.
 
+The calendar uses the **Build Season** design: Harper’s original logo, purple and pink surfaces, mint accents, and prominent links to the original Devmaxx challenge. Its live-build count, featured build, and tiles follow the publication manifest. Harper logo assets retain their existing ownership.
+
 ## Status and approach
 
 Day 1 is live. The other 30 calendar tiles are planned. Each day will include source, a runnable demo when ready, design decisions, verification steps, and limitations. AI helps implement and review the work; tests and visible outcomes are the evidence behind the claims.
