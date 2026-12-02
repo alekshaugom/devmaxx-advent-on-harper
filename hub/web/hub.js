@@ -15,6 +15,12 @@ function element(tag, text, className) {
 }
 function render() {
   grid.replaceChildren();
+  $('.weekdays').hidden = filter !== 'all';
+  if (filter === 'all') {
+    const blank = element('div', 'DECEMBER', 'blank');
+    blank.setAttribute('aria-hidden', 'true');
+    grid.append(blank); // December 1, 2026 falls on Tuesday in the Monday-first grid.
+  }
   for (const day of days.filter(day => filter === 'all' || day.status === 'published')) {
     const live = day.status === 'published';
     const tile = element(live ? 'a' : 'article', '', 'day' + (live ? ' live-day' : ''));
