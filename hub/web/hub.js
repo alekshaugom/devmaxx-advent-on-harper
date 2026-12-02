@@ -59,7 +59,7 @@ fetch('/days.json', {cache: 'no-store'}).then(response => {
     if (latest.day !== 1) {
       $('#feature-title').textContent = latest.title;
       $('#feature-description').textContent = latest.summary || 'Explore the latest working build in the collection.';
-      $('#feature-link').replaceChildren(document.createTextNode(`Open Day ${latest.day} `));
+      $('#feature-label').replaceChildren(document.createTextNode(`Open Day ${latest.day} `));
       $('.tags').replaceChildren(...(latest.capabilities || []).map(value => element('span', value)));
     }
   } else { $('.feature').hidden = true; $('#latest-cta').hidden = true; }
