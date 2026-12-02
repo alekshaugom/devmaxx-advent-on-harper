@@ -37,3 +37,11 @@ test('persistent usage counters enforce minute and day budgets',()=>{
  assert.equal(consumeUsage({dayStart:0,dayCount:3},[['day',86400000,3]],60000).allowed,false);
  assert.equal(consumeUsage({minuteStart:0,minuteCount:2},[['minute',60000,2]],60000).allowed,true);
 });
+test('WebSocket upgrade permits only the read-only totals route and trusted origins',()=>{
+ let upgrade;installSecurity({http(){},upgrade(fn){upgrade=fn;}});
+ const request=(pathname,origin,protocol)=>({pathname,ip:'test',headers:new Headers({origin,...(protocol?{'sec-websocket-protocol':protocol}:{})})});
+ for(const [path,origin,protocol] of [['/ShortLink/','http://localhost:10426'],['/day/1/api/live-totals','https://evil.test'],['/day/1/api/live-totals','http://localhost:10426','mqtt']]){
+  let rejected=false;upgrade(request(path,origin,protocol),{end(value){rejected=value.includes('403');}},null,()=>assert.fail('must reject'));assert.ok(rejected);
+ }
+ let allowed=false;upgrade(request('/day/1/api/live-totals','http://localhost:10426'),{end(){assert.fail('must allow');}},null,()=>{allowed=true;});assert.ok(allowed);
+});

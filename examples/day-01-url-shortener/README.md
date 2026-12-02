@@ -35,7 +35,7 @@ Open http://localhost:10426/day/1/. The calendar lives at http://localhost:10426
 
 The local bootstrap includes a guarded workaround for Harper 5.4.3 detecting another global installation: it initializes only an empty repository-local database directory, using the pinned installer. It never resets an existing database.
 
-Create a campaign pointing to an allowed public HTTPS URL, copy its short link, and follow that link from a second browser. The dashboard will update from SSE signals. The browser uses one click-event stream, releases it during requests, and pauses it in background tabs. Other visitors’ new links appear on the next dashboard refresh. Reloads fetch a full bounded snapshot; a 30-second reconciliation handles the rolling time window and missed signals.
+Create a campaign pointing to an allowed public HTTPS URL, copy its short link, and follow that link from a second browser. Campaign totals update through a read-only WebSocket; charts use a separate SSE signal and refresh once a minute. Both streams pause in background tabs. Other visitors’ new links appear on the next dashboard refresh. Returning to the tab immediately reconciles lifetime totals.
 
 ## Data and endpoints
 
@@ -113,7 +113,7 @@ Database attribution, release and update instructions are in `lib/geo/NOTICE.txt
 
 Operators may set a ShortLink's private `archived` field to true using the authenticated Operations API. Archived campaigns and their clicks disappear from public dashboard totals and lists; redirects keep working. Set it back to false to restore visibility. Archive verification campaigns after live checks. Do not run the bulk integration suite against a public demo while visitors are using it; use the isolated local instance.
 
-The dashboard batches automatic refreshes to once a minute, retains its live event connection between refreshes, and backs off for at least a minute after connection failures or rate limits. Manual refresh and successful creation can refresh sooner. Navigation throttling returns a self-contained Build Season page with the limiting budget and local reset time; API clients retain JSON and Retry-After. The retry page checks once a minute, without submitting forms again.
+The chart batches automatic refreshes to once a minute, retains its live event connection between refreshes, and backs off for at least a minute after connection failures or rate limits. Manual refresh and successful creation can refresh sooner. Navigation throttling returns a self-contained Build Season page with the limiting budget and local reset time; API clients retain JSON and Retry-After. The retry page checks once a minute, without submitting forms again.
 
 ### Traffic budgets
 
@@ -124,3 +124,7 @@ Static delivery, reads and writes do not share a concurrency pool. Dashboard agg
 Alex’s picks are personal demonstration campaigns entered through the public form, not independent visitor endorsements. Verification clicks are real redirect requests; no visitor identities or locations are fabricated. The existing campaign table includes these alongside visitor-created links.
 
 Campaign rows show cumulative clicks for the lifetime of the link, plus the actual creation date in the viewer’s timezone. A private ClickTotal counter is updated with an atomic CRDT increment in the same transaction as each new click; it outlives the raw seven-day event window and expires after 31 days of inactivity. Existing links are migrated once from retained events (all 120 demonstration links were created within that window). The chart, countries, and headline metrics remain a 24-hour view. Rows use a stable mixed order with Harper destinations last; creation timestamps are never rewritten for presentation.
+
+Campaign totals use a dedicated read-only WebSocket at `/day/1/api/live-totals`. Harper subscriptions deliver absolute totals after native CRDT increments, including replicated updates. Only the campaign ID and total are sent; archived links are excluded. The handshake allows known demo origins only and has its own rate limit; streams share the existing per-worker connection cap and 60-second lifetime. Incoming messages are not commands and close the subscription. The chart continues using minute-batched SSE refreshes.
+
+Returning to the tab reconciles totals immediately through uncached `/day/1/api/totals`, then again after two seconds for replication. A ten-second lightweight fallback catches missed signals; rate-limit backoff is respected. Delayed snapshots cannot decrease a displayed lifetime total. Creation timestamps remain the actual timestamps.

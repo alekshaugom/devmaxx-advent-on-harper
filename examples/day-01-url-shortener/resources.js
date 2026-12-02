@@ -130,3 +130,47 @@ export class LinkFeed extends Resource {
   allowRead(){return true;}
   connect(){return feed(ShortLink,this.getContext());}
 }
+
+// Lightweight, uncached reconciliation for focus/reconnect; no chart scans.
+export class Totals extends Resource {
+  static path='/day/1/api/totals';
+  allowRead(){return true;}
+  async get(){
+    const totals=[];
+    for await(const link of ShortLink.search({sort:{attribute:'createdAt',descending:true},limit:1000})) {
+      if(!link.archived) totals.push({id:link.id,totalClicks:await accounting.total(link.id)});
+      if(totals.length>=200)break;
+    }
+    return json({totals});
+  }
+}
+export class LiveTotals extends Resource {
+  static path='/day/1/api/live-totals';
+  allowRead(){return true;}
+  connect(incomingMessages){
+    if(activeStreams>=32)fail('Too many live connections. Please retry shortly.',429);
+    const context=this.getContext();
+    const origin=context.headers?.get?.('origin') ?? context.headers?.origin;
+    const permitted=new Set(['https://2026.devmaxx-advent.harperfabric.com','https://1ir-us-central1-a-1.2026.devmaxx-advent.harperfabric.com','https://4hw-us-west4-a-1.2026.devmaxx-advent.harperfabric.com','http://localhost:10426','http://127.0.0.1:10426']);
+    if(!permitted.has(origin))fail('Origin not permitted.',403);
+    activeStreams++;
+    return (async function*(){
+      let subscription,iterator,timer;
+      const close=()=>iterator?.return?.();
+      try {
+        subscription=await ClickTotal.subscribe({omitCurrent:true});
+        iterator=subscription[Symbol.asyncIterator]();
+        incomingMessages?.on?.('data',close);
+        timer=setTimeout(close,60000);timer.unref?.();context.signal?.addEventListener('abort',close,{once:true});
+        yield {ready:true};
+        while(true){
+          const event=await iterator.next();if(event.done)break;
+          const id=event.value.id;
+          const link=await ShortLink.get(id);if(!link||link.archived)continue;
+          const counter=await ClickTotal.get(id);
+          if(Number.isSafeInteger(counter?.total))yield {id,totalClicks:counter.total};
+        }
+      }finally{incomingMessages?.off?.('data',close);clearTimeout(timer);context.signal?.removeEventListener('abort',close);await close();activeStreams--;}
+    })();
+  }
+}

@@ -19,6 +19,36 @@ async function requestJSON(path, options = {}) {
 }
 const $ = id => document.getElementById(id);
 let refreshing = false, submitting = false, pending = false, timer, lastRefresh = 0, cooldownUntil = 0, submissionCooldownUntil = 0;
+const liveTotals = new Map();
+let totalsSocket, totalsRetry, totalsPending=false, totalsAgain=false, returnRetry;
+function applyTotal(id, value) {
+  if(!Number.isSafeInteger(value)||value<0)return;
+  const total=Math.max(liveTotals.get(id)||0,value);liveTotals.set(id,total);
+  const cell=document.getElementById('total-'+id);if(cell)cell.textContent=number(total);
+}
+async function refreshTotals(){
+  if(document.hidden||Date.now()<cooldownUntil)return;
+  if(totalsPending){totalsAgain=true;return;}
+  totalsPending=true;
+  try{const data=await requestJSON('/day/1/api/totals',{cache:'no-store'});for(const item of data.totals)applyTotal(item.id,item.totalClicks);}
+  catch{/* Chart refresh still reports errors; retry through reconnect/focus/fallback. */}
+  finally{totalsPending=false;if(totalsAgain){totalsAgain=false;void refreshTotals();}}
+}
+function connectTotals(){
+  if(document.hidden||totalsSocket||Date.now()<cooldownUntil)return;
+  clearTimeout(totalsRetry);
+  const url=new URL('/day/1/api/live-totals',location.href);url.protocol=location.protocol==='https:'?'wss:':'ws:';
+  const socket=new WebSocket(url);totalsSocket=socket;
+  socket.onopen=()=>void refreshTotals();
+  socket.onmessage=event=>{try{const data=JSON.parse(event.data);if(data.id)applyTotal(data.id,data.totalClicks);}catch{}};
+  socket.onerror=()=>socket.close();
+  socket.onclose=()=>{if(totalsSocket!==socket)return;totalsSocket=null;totalsRetry=setTimeout(connectTotals,Math.max(2000,cooldownUntil-Date.now()));};
+}
+function resumeTotals(){
+  if(document.hidden)return;
+  connectTotals();void refreshTotals();
+  clearTimeout(returnRetry);returnRetry=setTimeout(refreshTotals,2000);
+}
 const streams = new Map();
 const connections = new Map();
 const reconnectTimers = new Set();
@@ -76,7 +106,9 @@ function render(data) {
     const date = new Date(link.createdAt);
     const stamp = text('time', new Intl.DateTimeFormat('en-US', { month:'short', day:'numeric', year:'numeric' }).format(date));
     stamp.dateTime = date.toISOString(); stamp.title = date.toLocaleString(); created.append(stamp);
-    row.append(name, short, text('td', number(link.totalClicks)), created, actions); return row;
+    applyTotal(link.id,link.totalClicks);
+    const total=text('td',number(liveTotals.get(link.id)||0));total.id='total-'+link.id;
+    row.append(name, short, total, created, actions); return row;
   }));
 }
 $('create-form').addEventListener('submit', async event => {
@@ -109,14 +141,21 @@ function connect(path) {
     reconnectTimers.add(retry);
   };
 }
-$('refresh').onclick = refresh;
+$('refresh').onclick = () => {void refresh();resumeTotals();};
 refresh();
 // Reconcile rolling-window expiry and any missed signals; SSE is the primary path.
 setInterval(() => { if (!document.hidden) void refresh(); }, 60000);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
-    stopStreams();
+    stopStreams();clearTimeout(totalsRetry);clearTimeout(returnRetry);const socket=totalsSocket;totalsSocket=null;socket?.close();
   } else {
+    resumeTotals();
     if (Date.now()-lastRefresh>=60000) refresh(); else connect('/day/1/api/click-events');
   }
 });
+
+resumeTotals();
+window.addEventListener('focus',resumeTotals);
+window.addEventListener('pageshow',resumeTotals);
+// Reconcile lost notifications without re-running the chart aggregation.
+setInterval(()=>void refreshTotals(),10000);

@@ -25,5 +25,6 @@ jobs:
           tail -40 .harper/ci.log
           exit 1
       - run: npm run test:integration
+      - run: node scripts/live-totals-check.mjs
       - run: npm run test:security
       - run: npm run package

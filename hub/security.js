@@ -41,7 +41,7 @@ const staticPaths = new Set(['/', '/day/1', '/day/1/', '/hub.css', '/hub.js', '/
 export function requestClass(request) {
   if (request.method === 'POST') return 'write';
   if (['GET','HEAD'].includes(request.method) && staticPaths.has(request.pathname)) return 'static';
-  if (['GET','HEAD'].includes(request.method) && /^\/day\/1\/api\/(dashboard|click-events|link-events)$/.test(request.pathname)) return 'read';
+  if (['GET','HEAD'].includes(request.method) && /^\/day\/1\/api\/(dashboard|totals|live-totals|click-events|link-events)$/.test(request.pathname)) return 'read';
   return 'action';
 }
 export function installSecurity(server) {
@@ -51,11 +51,16 @@ export function installSecurity(server) {
     read: {admit:createLimiter({clientLimit:600,totalLimit:6000,maxClients:10000}), active:0, concurrent:128, label:'dashboard requests'},
     action: {admit:createLimiter({clientLimit:300,totalLimit:3000,maxClients:10000}), active:0, concurrent:64, label:'redirect and other requests'}
   };
-  // This demo uses SSE only. Reject upgrades before allocating a WebSocket.
+  // Only this read-only resource accepts WebSockets; raw table access stays closed.
+  const upgradeLimit=createLimiter({clientLimit:30,totalLimit:300});
   server.upgrade?.((request,socket,head,next)=>{
     if(request.isOperationsServer)return next(request,socket,head);
+    const header=name=>request.headers?.get?.(name) ?? request.headers?.[name];
+    const path=request.pathname ?? new URL(request.url,'http://localhost').pathname;
+    const origins=new Set(['https://2026.devmaxx-advent.harperfabric.com','https://1ir-us-central1-a-1.2026.devmaxx-advent.harperfabric.com','https://4hw-us-west4-a-1.2026.devmaxx-advent.harperfabric.com','http://localhost:10426','http://127.0.0.1:10426']);
+    if(path==='/day/1/api/live-totals' && origins.has(header('origin')) && !header('sec-websocket-protocol') && upgradeLimit(request.ip))return next(request,socket,head);
     socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\nContent-Length: 0\r\n\r\n');
-  },{name:'advent-no-websockets',runFirst:true});
+  },{name:'advent-readonly-totals-websocket',runFirst:true});
   server.http(async(request,next)=>{
     // This root-mounted hub owns the public interface; include unknown/encoded paths
     // so alternate URL spellings cannot bypass admission. Keep Fabric status/ops intact.
