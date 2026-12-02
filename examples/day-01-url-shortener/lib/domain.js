@@ -44,7 +44,7 @@ export async function allocateCode(exists, generate = () => Array.from({length:7
 
 export function assertDestination(url) {
   const allowed = new Set(['example.com', 'devmaxx.dev', 'www.devmaxx.dev', 'harper.fast', 'www.harper.fast', 'docs.harper.fast', 'github.com']);
-  if(url.protocol !== 'https:' || url.port || (!allowed.has(url.hostname.toLowerCase()) && !alexPickDestinations.has(url.href))) fail('Use an HTTPS link to example.com, Devmaxx, Harper, GitHub, or an exact destination already listed in Alex\'s picks.');
+  if(url.protocol !== 'https:' || url.port || (!allowed.has(url.hostname.toLowerCase()) && !alexPickDestinations.has(url.href))) fail('Use an HTTPS link to example.com, Devmaxx, Harper, GitHub, or an approved destination already listed in the campaign table.');
 }
 export function consumeUsage(record, limits, now=Date.now()) {
   const next={};
