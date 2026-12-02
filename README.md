@@ -6,7 +6,7 @@ I'm Aleks Haugom, and I work at Harper. This is my build-in-public experiment: t
 
 My aim is to test that proposition, including where it needs additional components or more engineering. A running demo is the starting point; correctness, operational behavior, and performance each need their own evidence. This repository records what we have tested and what remains unproven.
 
-**[Explore the calendar](https://2026.devmaxx-advent.harperfabric.com/)** · **[Try Day 1](https://2026.devmaxx-advent.harperfabric.com/day/1/)** · **[Day 1 design notes](examples/day-01-url-shortener/README.md)**
+**[Explore the calendar](https://2026.devmaxx-advent.harperfabric.com/)** · **[Try Day 1](https://2026.devmaxx-advent.harperfabric.com/day/1/)** · **[Try Day 2](https://2026.devmaxx-advent.harperfabric.com/day/2/)**
 
 ## What I’m attempting to validate
 
@@ -29,9 +29,9 @@ New links use seven random letters/digits directly after the hostname, for examp
 
 Anyone can create a link using a name and destination URL, with no account or owner key. Shared creation limits are 120/minute, 2,000/hour, and 10,000/day, enforced through a locked private Harper record. Over-limit requests return HTTP 429 with Retry-After. Campaign names and destination URLs are public, so never submit confidential links or secrets in query parameters.
 
-The public demo accepts HTTPS destinations on example.com, Devmaxx, Harper, and github.com, plus the exact reviewed URLs used in Alex’s picks. Links expire after 30 days and clicks after seven days. Redirect/dashboard quotas, connection ceilings, request limits, and security headers reduce abuse. See [SECURITY.md](SECURITY.md) for responsible reporting and demo limitations.
+The public demo accepts HTTPS destinations on example.com, Devmaxx, Harper, and github.com, plus the exact reviewed URLs used in Alex’s picks. Links expire after 30 days and raw click events after seven days. Campaign counters retain cumulative clicks beyond that event window. Redirect/dashboard quotas, connection ceilings, request limits, and security headers reduce abuse. See [SECURITY.md](SECURITY.md) for responsible reporting and demo limitations.
 
-The calendar uses the **Build Season** design with links to the DevMax Challenge. Its live-build count, featured build, and tiles follow the publication manifest. Harper logo assets retain their existing ownership.
+The calendar uses the light **Field Notes** styling, while daily demos retain **Build Season** styling with links to the DevMax Challenge. Its live-build count, featured build, and tiles follow the publication manifest. Harper logo assets retain their existing ownership.
 
 ## Day 2 — Rate limiter
 
@@ -77,7 +77,9 @@ Fabric organization and cluster created for this project:
 | `/day/1/api/*` | Day 1 APIs and live feeds |
 | `/:code` | Seven-character, case-sensitive Day 1 short links |
 | `/day/1/r/:id` | Existing Day 1 links (preserved) |
-| `/day/2/`, etc. | Reserved convention for future builds; not live yet |
+| `/day/2/` | Day 2 rate-limiter playground |
+| `/day/2/api/*` | Session, policy, admission, state, and WebSocket alerts |
+| `/day/3/` onward | Reserved for unpublished builds |
 | `/r/:id` | Compatibility redirect for previously created Day 1 links |
 
 Deploy the combined application to the **same cluster and component** as the series grows. No new cluster or hostname per day. Each example uses a distinct database (`advent_day01`, `advent_day02`, etc.) and path prefix. These namespaces prevent accidental naming collisions, not resource or security isolation: all days share cluster capacity and the component deployment lifecycle.
@@ -92,7 +94,7 @@ The production job has short-lived OIDC access; the build/test job does not. The
 
 ## Manual deployment fallback
 
-**Status: Deployed and verified on Fabric on 2026-12-01. Link creation is public with shared usage limits. Public link creation, redirects, and live dashboard updates passed end-to-end checks.**
+Days 1 and 2 are deployed together. GitHub deployment is the preferred release path; use this fallback only when needed.
 
 1. Choose a Fabric cluster running compatible Harper Pro (local behavior verified on Harper 5.4.3). This hub owns `/` and `/day/*`, so use a cluster/domain designated for this series. Preserve Fabric’s existing `/status` component.
 2. Enable cluster-wide record locks. Creation uses the private `CreationQuota` table in `advent_day01` to serialize admission and persist shared counters. No owner secret is required. All writers must use this locked path.
@@ -112,20 +114,18 @@ The production job has short-lived OIDC access; the build/test job does not. The
 
    Omitting `package` uploads the current directory. **Do not deploy the repository root.** The allowlisted assembly excludes credentials, local databases, test data, node_modules, and Git history. `dist/advent-hub.tar.gz` is also produced for review/transport.
 
-5. Visit `/`, navigate to Day 1, create a campaign, follow its link, and verify live activity in a second browser. Verify cluster region behavior separately before making regional reliability claims.
+5. Visit `/` and both daily pages. Verify a Day 1 redirect and live total, then a Day 2 queue with admitted and limited receipts. Archive any verification campaigns afterward. Verify regional reliability separately before making failover claims.
 
 Repeat steps 3–5 for future days using the same component name. A redeploy updates source; application tables persist. Avoid destructive schema changes and keep backups. Any future deploy of this component is a shared release across the whole calendar.
-
-If you previously deployed the standalone `advent-day-01` component, do not run both versions together: retire its routes during migration, preserve the `advent_day01` database, and preserve quota data. No standalone Fabric deployment has been made by this project yet.
 
 Reference: [Harper application deployment](https://docs.harper.fast/reference/v5/components/applications), [secrets](https://docs.harper.fast/reference/v5/security/secrets).
 
 ## Add tomorrow’s build
 
-1. Create `examples/day-02-rate-limiter/` with `schema.graphql`, `resources.js`, `lib/`, `web/index.html`, and `README.md`.
-2. Put every route and asset under `/day/2/`; use `advent_day02` for tables. Keep shared secrets declarations in `hub/config.yaml`. Daily `config.yaml` is for standalone use and is **not** merged into the hub automatically. Add any new plugin/dependency to the hub explicitly.
-3. Adapt the shared POST validation and destination/security policy in `hub/security.js` for the new day explicitly; currently it accepts only Day 1’s two-field JSON schema. Implement and verify the example. Update the Day 2 entry in `hub/days.json` with `example: "day-02-rate-limiter"` and `status: "published"`.
-4. Run checks, rebuild, then redeploy `advent-hub` to the same cluster. The packager includes published examples and the calendar automatically links them.
+1. Create `examples/day-NN-topic/` with `schema.graphql`, `resources.js`, `lib/`, `web/index.html`, and `README.md`.
+2. Put routes and assets under `/day/N/` and use a distinct `advent_dayNN` database. Daily `config.yaml` is not merged automatically: add required configuration and pinned dependencies to the hub explicitly.
+3. Extend the explicit route, input, and traffic policies in `hub/security.js`; keep underlying tables private. Implement and verify the example, then set its `hub/days.json` entry to the matching `example` directory and `status: "published"`.
+4. Run checks and review the assembled package. Push to `main` to deploy the combined `advent-hub` through GitHub. The packager includes published days and the calendar links them automatically.
 
 Publication is explicit, never time-based. A planned day displays a topic tile without a dead demo link. Days are project themes, not copies of Devmaxx questions or answers.
 
@@ -136,7 +136,7 @@ Publication is explicit, never time-based. A planned day displays a topic tile w
 - `scripts/`: isolated local startup, allowlisted packaging, integration verification.
 - `tests/`: domain checks.
 - `dist/advent-hub/`: generated deployable application (ignored).
-- `docs/`: review records and supporting material; local screenshots are excluded from Git.
+- `.github/workflows/`: verification, code scanning, and Fabric deployment.
 
 ## Verification
 
@@ -145,10 +145,13 @@ npm test
 # With npm run dev running:
 npm run test:integration
 npm run test:security
+node scripts/live-totals-check.mjs
+node scripts/day02-integration.mjs
+node scripts/day02-playground-check.mjs
 npm run package
 ```
 
-Day 1’s test creates real test activity: 40 concurrent redirects, 40 recorded events, live SSE, public creation and usage limits, validation, missing links, and private raw tables. [Day 1 notes](examples/day-01-url-shortener/README.md) document behavior and limitations. Hub checks cover calendar state, namespaced assets/routes, and preservation of legacy links. The hub is deployed to Fabric; multi-region failover and performance benchmarks have not been performed.
+Run integration checks against the isolated local instance, not the public demo. Day 1’s test creates real test activity: 40 concurrent redirects, 40 recorded events, live SSE, public creation and usage limits, validation, missing links, and private raw tables. [Day 1 notes](examples/day-01-url-shortener/README.md) document behavior and limitations. Hub checks cover calendar state, namespaced assets/routes, and preservation of legacy links. The hub is deployed to Fabric; multi-region failover and performance benchmarks have not been performed.
 
 ## Publishing and attribution
 
@@ -156,14 +159,8 @@ One repository for the entire series: [alekshaugom/devmaxx-advent-on-harper](htt
 
 Independent project inspired by [Devmaxx Advent](https://www.devmaxx.dev/advent), not affiliated with Devmaxx. No quiz questions, answers, or simulator solutions are reproduced.
 
-## Fabric verification · 2026-12-01
+## Demonstration data and privacy
 
-Production integration checks passed: 40 concurrent redirects yielded exactly 40 click events, live SSE delivered updates,  unsafe URLs were rejected, and raw tables remained private. A separate browser-created campaign redirected to the Devmaxx Day 1 page and increased the open dashboard to 41 clicks without a refresh. These are functional checks, not a load benchmark or regional failover test.
+The campaign table includes personal demonstration links alongside visitor-created links. Verification clicks are actual redirect requests, not evidence of independent visitors. Clicks do not represent unique people, and country estimates can be affected by proxies and VPNs. Campaign names and destinations are public; never submit private URLs or credentials.
 
-The public dashboard contains labeled verification campaigns; repeated checks add test clicks. Secrets and local state are excluded from Git and the deployment archive. The earlier owner-key secret is no longer read by this application.
-
-Alex’s picks are personal demonstration campaigns entered through the public form, not independent visitor endorsements. Verification clicks are real redirect requests; no visitor identities or locations are fabricated. The existing campaign table includes these alongside visitor-created links.
-
-## Day 2 — Headroom
-
-[Try the rate limiter](https://2026.devmaxx-advent.harperfabric.com/day/2/) · [Implementation and tradeoffs](examples/day-02-rate-limiter/README.md). A per-key token-bucket playground with real HTTP 429 responses, persistent private records, and record-locked admission.
+Local state, credentials, private engineering assessments, and generated deployment files are excluded from Git. The package allowlist excludes local state and Git history. See [SECURITY.md](SECURITY.md) for private reporting and demo boundaries.

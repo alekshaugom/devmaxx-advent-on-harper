@@ -14,7 +14,7 @@ flowchart LR
   Visitor[Visitor follows short link] --> API
   API --> DB[(Harper tables)]
   API --> Destination[302 destination redirect]
-  DB --> SSE[Native subscriptions / SSE]
+  DB --> SSE[Native subscriptions / SSE and WebSocket]
   SSE --> Dashboard[Live dashboard]
 ```
 
@@ -42,7 +42,8 @@ Create a campaign pointing to an allowed public HTTPS URL, copy its short link, 
 Tables are isolated in the `advent_day01` database and are not exported as public CRUD endpoints.
 
 - `ShortLink`: code, campaign, destination, creation time.
-- `ClickEvent`: random event ID, link ID, time. No IP address, user agent, or referrer is stored by application code. Infrastructure access logs are a separate concern.
+- `ClickTotal`: private cumulative CRDT click counter.
+- `ClickEvent`: random event ID, link ID, time, approximate country. No IP address, user agent, or referrer is stored by application code. Infrastructure access logs are a separate concern.
 
 | Route | Behavior |
 | --- | --- |
@@ -51,13 +52,15 @@ Tables are isolated in the `advent_day01` database and are not exported as publi
 | `GET /day/1/r/:id` | Preserved legacy route with identical click behavior |
 | `GET /day/1/api/dashboard` | Public campaign metadata and last-24-hour activity |
 | `GET /day/1/api/click-events` | SSE invalidation signals from native click subscriptions |
+| `GET /day/1/api/totals` | Uncached lifetime totals for reconciliation |
+| `/day/1/api/live-totals` | Read-only WebSocket updates to lifetime totals |
 | `GET /day/1/api/link-events` | SSE invalidation signals from native link subscriptions |
 
 Dashboard data is intentionally public: do not put private destinations, secret URL parameters, or confidential campaign names into this demo. Only HTTPS URLs without embedded credentials, using standard ports and the demo host allowlist or exact reviewed Alex’s picks destinations, are accepted. Destination content is not fetched or assessed by the server.
 
 ## Design decisions
 
-Each redirect adds an event rather than updating a shared counter. New link codes contain seven cryptographically random, case-sensitive letters/digits (62^7 possible codes). Creation checks for an existing record and retries collisions while holding the shared quota lock through commit, so concurrent creators cannot overwrite a link. Reserved root names are skipped. After 20 failed candidates, creation fails with 503. All writers must use this locked creation path. Codes identify public links; they are not secrets or access tokens.
+Each redirect writes an independent event and atomically increments a private CRDT lifetime counter in the same transaction. New link codes contain seven cryptographically random, case-sensitive letters/digits (62^7 possible codes). Creation checks for an existing record and retries collisions while holding the shared quota lock through commit, so concurrent creators cannot overwrite a link. Reserved root names are skipped. After 20 failed candidates, creation fails with 503. All writers must use this locked creation path. Codes identify public links; they are not secrets or access tokens.
 
 A click means a GET request handled by this service, not a unique human or confirmed arrival at the destination. Bots, previews, retries, and repeat visits count. Event persistence is on the redirect path: if storage fails, the redirect fails rather than silently discarding analytics. This is a deliberate Day 1 tradeoff.
 
@@ -81,16 +84,16 @@ Restart persistence can be checked by stopping/restarting `npm run dev` and reop
 
 ## Deploy to Fabric
 
-Day 1 is included in the combined `advent-hub` application. Follow the [repository deployment guide](../../README.md#deploy-to-fabric). Use the same cluster and component for every day; do not deploy this folder as an additional root application.
+Day 1 is included in the combined `advent-hub` application. Follow the [repository deployment guide](../../README.md#automatic-deployment-from-github). Use the same cluster and component for every day; do not deploy this folder as an additional root application.
 
 The public demo lives at `/day/1/`, its API and SSE routes at `/day/1/api/*`, and new short links directly at `/:code` through a hub-owned route. Existing `/day/1/r/:id` links continue to work. Existing `/r/:id` links are preserved through a compatibility redirect. Data remains in `advent_day01`; moving the interface does not reset it. No owner secret is used.
 
 ## A 30-second demonstration
 
-1. Show the empty dashboard and create a campaign.
+1. Show the dashboard and create a campaign.
 2. Copy the generated short link and open it in another browser.
 3. Return to the dashboard: show the live event and updated count.
-4. Explain that each click is an independent record; there is no shared counter to race.
+4. Explain that each click is an independent record; the lifetime counter uses an atomic CRDT increment.
 5. Link to this example and state the test conditions, without extrapolating to untested traffic.
 
 ## Inspiration
@@ -101,9 +104,7 @@ Independent companion build for [Devmaxx Advent of System Design](https://www.de
 
 Creation is open to everyone. A transaction takes a lock on the single private `CreationQuota` record, checks fixed UTC-aligned minute/hour/day counters, and writes quota usage with the new link. Limits are 120/minute, 2,000/hour, 10,000/day across the entire demo, not per visitor. Requests can burst around window boundaries; this is not a sliding-window limiter. Persistent quota records contain no IP address or browser identifier. The separate per-worker HTTP guard retains ephemeral salted address hashes for one minute.
 
-An invalid URL does not consume quota. Lock contention or storage errors fail closed. Fabric cluster-wide locks must remain enabled. A local concurrent check admitted nine additional creations after an earlier successful request and rejected three with HTTP 429 and a positive Retry-After. Additional redirect/dashboard budgets, per-worker HTTP/SSE ceilings, body size/deadline limits, security headers, and native retention help bound demo usage. See [SECURITY.md](../../SECURITY.md) for responsible reporting and limitations. These controls do not prevent someone from exhausting a shared allowance. Allowed destination hosts are not a guarantee of safe content.
-
-Public creation was verified on Fabric on 2026-12-01: a 12-request concurrent burst admitted 10 and rejected two with HTTP 429 and Retry-After. The public integration suite also passed.
+An invalid URL does not consume quota. Lock contention or storage errors fail closed. Fabric cluster-wide locks must remain enabled. Additional redirect/dashboard budgets, per-worker HTTP/SSE ceilings, body size/deadline limits, security headers, and native retention help bound demo usage. See [SECURITY.md](../../SECURITY.md) for responsible reporting and limitations. These controls do not prevent someone from exhausting a shared allowance. Allowed destination hosts are not a guarantee of safe content.
 
 ### Country activity
 
