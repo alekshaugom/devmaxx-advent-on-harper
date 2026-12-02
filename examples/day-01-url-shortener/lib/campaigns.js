@@ -20,18 +20,15 @@ export function clickAccounting({ totals, events, transaction }) {
     async total(linkId) {
       const current = await totals.get(linkId);
       if (Number.isSafeInteger(current?.total)) return current.total;
-      return transaction(async () => {
-        const record = await totals.lock(linkId, { timeout: 3000 });
-        const total = await seed(record, linkId);
-        record.update({ total }); await record.save(); return total;
-      });
+      // Dashboard reads never acquire write locks or mutate records.
+      return seed({}, linkId);
     },
     async record(event) {
       return transaction(async () => {
-        const record = await totals.lock(event.linkId, { timeout: 3000 });
-        const total = await seed(record, event.linkId);
+        const record = await totals.update(event.linkId);
+        // Merge an atomic delta across nodes instead of replacing a read value.
+        record.addTo('total', 1); await record.save();
         await events.put(event.id, event);
-        record.update({ total: total + 1 }); await record.save();
       });
     }
   };

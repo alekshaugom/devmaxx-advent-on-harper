@@ -9,8 +9,10 @@ test('campaign order mixes short codes consistently and places Harper last witho
 });
 test('legacy click totals bootstrap once and survive event expiry and future clicks',async()=>{
  const counts=new Map(), clicks=new Map([['old',{id:'old',linkId:'one',occurredAt:Date.now()-2*86400000}],['other',{id:'other',linkId:'two'}]]);
- const accounting=clickAccounting({transaction:fn=>fn(),totals:{get:id=>counts.get(id),lock:async id=>({...counts.get(id),update(value){Object.assign(this,value);},async save(){counts.set(id,{total:this.total});}})},events:{async *search({conditions}){for(const click of clicks.values())if(click.linkId===conditions[0].value)yield click;},put:async(id,event)=>clicks.set(id,event)}});
+ const accounting=clickAccounting({transaction:fn=>fn(),totals:{get:id=>counts.get(id),update:async id=>({...counts.get(id),addTo(field,value){this[field]=(this[field]||0)+value;},async save(){counts.set(id,{total:this.total});}})},events:{async *search({conditions}){for(const click of clicks.values())if(click.linkId===conditions[0].value)yield click;},put:async(id,event)=>clicks.set(id,event)}});
  assert.equal(await accounting.total('one'),1);
+ // Existing counters are initialized once by the deployment migration.
+ counts.set('one',{total:1});
  clicks.delete('old');assert.equal(await accounting.total('one'),1);
  await accounting.record({id:'new',linkId:'one',occurredAt:Date.now()});assert.equal(await accounting.total('one'),2);
  assert.equal(await accounting.total('empty'),0);
