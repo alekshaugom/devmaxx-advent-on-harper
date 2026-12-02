@@ -1,0 +1,16 @@
+# Private, short-lived sandbox records. No REST or GraphQL table export.
+type Bucket @table(database: "advent_day02", expiration: 3600) {
+ id: ID @primaryKey
+ tokens: Float
+ updatedAt: Float
+ accepted: Int
+ rejected: Int
+ expiresAt: Float
+}
+type DemoQuota @table(database: "advent_day02") {
+ id: ID @primaryKey
+ minute: Float
+ count: Int
+ day: Float
+ daily: Int
+}

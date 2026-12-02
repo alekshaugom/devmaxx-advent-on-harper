@@ -37,8 +37,10 @@ export async function boundedBody(body, maxBytes=8192, timeoutMs=5000) {
     })(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Object.assign(new Error('Request body timed out.'),{statusCode:408})),timeoutMs);})]);
   } finally {clearTimeout(timer);}
 }
-const staticPaths = new Set(['/', '/day/1', '/day/1/', '/hub.css', '/hub.js', '/days.json', '/assets/harper-white.svg', '/assets/harper-black.svg', '/day/1/style.css', '/day/1/app.js', '/day/1/assets/harper-white.svg']);
+const staticPaths = new Set(['/', '/day/1', '/day/1/', '/hub.css', '/hub.js', '/days.json', '/assets/harper-white.svg', '/assets/harper-black.svg', '/day/1/style.css', '/day/1/app.js', '/day/1/assets/harper-white.svg', '/day/2', '/day/2/', '/day/2/style.css', '/day/2/app.js']);
 export function requestClass(request) {
+  if (request.pathname === '/day/2/api/state' && request.method === 'POST') return 'read';
+  if (request.pathname === '/day/2/api/request' && request.method === 'POST') return 'demo';
   if (request.method === 'POST') return 'write';
   if (['GET','HEAD'].includes(request.method) && staticPaths.has(request.pathname)) return 'static';
   if (['GET','HEAD'].includes(request.method) && /^\/day\/1\/api\/(dashboard|totals|live-totals|click-events|link-events)$/.test(request.pathname)) return 'read';
@@ -47,6 +49,7 @@ export function requestClass(request) {
 export function installSecurity(server) {
   // Separate counters and concurrency pools: browsing cannot consume write capacity.
   const policies = {
+    demo: {admit:createLimiter({clientLimit:300,totalLimit:3000}),active:0,concurrent:48,label:'rate-limiter demo requests'},
     write: {admit:createLimiter({clientLimit:120,totalLimit:600}), active:0, concurrent:32, label:'link-submission requests'},
     read: {admit:createLimiter({clientLimit:600,totalLimit:6000,maxClients:10000}), active:0, concurrent:128, label:'dashboard requests'},
     action: {admit:createLimiter({clientLimit:300,totalLimit:3000,maxClients:10000}), active:0, concurrent:64, label:'redirect and other requests'}
@@ -83,11 +86,24 @@ export function installSecurity(server) {
         try {
           const bytes=await boundedBody(original);
           let parsed;try {parsed=JSON.parse(bytes.toString('utf8'));}catch{return reply(400,'Provide valid JSON.');}
-          if(!parsed || typeof parsed.campaign!=='string' || typeof parsed.destination!=='string')return reply(400,'Provide a link name and destination URL.');
-          if(parsed.campaign.length>80 || parsed.destination.length>2048)return reply(400,'Link name or destination URL is too long.');
-          // Only two bounded strings reach Harper's downstream deserializer. Drop
-          // nested/unknown keys before any streaming JSON assembler handles input.
-          const sanitized=Buffer.from(JSON.stringify({campaign:parsed.campaign,destination:parsed.destination}));
+          let clean;
+          if(['/day/2/api/session','/day/2/api/request','/day/2/api/state'].includes(path)) {
+            if(!parsed || typeof parsed!=='object' || Array.isArray(parsed))return reply(400,'Send a JSON object.');
+            if(path==='/day/2/api/session')clean={};
+            else {
+              if(typeof parsed.session!=='string'||! /^[a-f0-9]{48}$/.test(parsed.session))return reply(400,'Start a demo session first.');
+              clean={session:parsed.session};
+              if(path==='/day/2/api/request'){
+                if(!['free','paid','scraper'].includes(parsed.key))return reply(400,'Choose a demo API key.');
+                clean.key=parsed.key;
+              }
+            }
+          } else {
+            if(!parsed || typeof parsed.campaign!=='string' || typeof parsed.destination!=='string')return reply(400,'Provide a link name and destination URL.');
+            if(parsed.campaign.length>80 || parsed.destination.length>2048)return reply(400,'Link name or destination URL is too long.');
+            clean={campaign:parsed.campaign,destination:parsed.destination};
+          }
+          const sanitized=Buffer.from(JSON.stringify(clean));
           Object.defineProperty(request,'body',{value:Readable.from([sanitized]),configurable:true});
         } catch(error) {
           original.afterResponse?.(()=>original.destroy?.());

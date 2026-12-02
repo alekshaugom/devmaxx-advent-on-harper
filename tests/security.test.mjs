@@ -45,3 +45,11 @@ test('WebSocket upgrade permits only the read-only totals route and trusted orig
  }
  let allowed=false;upgrade(request('/day/1/api/live-totals','http://localhost:10426'),{end(){assert.fail('must allow');}},null,()=>{allowed=true;});assert.ok(allowed);
 });
+test('Day 2 traffic is isolated and its bodies are sanitized without link-only validation',async()=>{
+ let handler;installSecurity({http(fn){handler=fn;}});
+ const req=(path,body)=>({pathname:path,method:'POST',ip:'day2',headers:new Headers({'content-type':'application/json'}),body:Readable.from([JSON.stringify(body)])});
+ const cleaned=await handler(req('/day/2/api/request',{session:'a'.repeat(48),key:'paid',tokens:999,nested:{x:1}}),async r=>({body:(await boundedBody(r.body)).toString()}));
+ assert.deepEqual(JSON.parse(cleaned.body),{session:'a'.repeat(48),key:'paid'});
+ assert.equal((await handler(req('/day/2/api/request',{session:'a'.repeat(48),key:'admin'}),()=>{})).status,400);
+ const response=await handler(req('/day/2/api/session',{}),async r=>({body:(await boundedBody(r.body)).toString()}));assert.equal(response.body,'{}');
+});

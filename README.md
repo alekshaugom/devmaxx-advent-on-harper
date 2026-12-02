@@ -148,3 +148,7 @@ Production integration checks passed: 40 concurrent redirects yielded exactly 40
 The public dashboard contains labeled verification campaigns; repeated checks add test clicks. Secrets and local state are excluded from Git and the deployment archive. The earlier owner-key secret is no longer read by this application.
 
 Alex’s picks are personal demonstration campaigns entered through the public form, not independent visitor endorsements. Verification clicks are real redirect requests; no visitor identities or locations are fabricated. The existing campaign table includes these alongside visitor-created links.
+
+## Day 2 — Headroom
+
+[Try the rate limiter](https://2026.devmaxx-advent.harperfabric.com/day/2/) · [Implementation and tradeoffs](examples/day-02-rate-limiter/README.md). A per-key token-bucket playground with real HTTP 429 responses, persistent private records, and record-locked admission.

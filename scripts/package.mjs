@@ -11,7 +11,7 @@ export async function assembleHub({ archive = false } = {}) {
   for (const file of ['package.json', 'package-lock.json', 'config.yaml', 'resources.js', 'security.js', 'busy.js', 'runtime-audit.js']) await copyFile(resolve(root, 'hub', file), resolve(dest, file));
   await copyFile(resolve(root, 'README.md'), resolve(dest, 'README.md'));
   await cp(resolve(root, 'hub/web'), resolve(dest, 'web'), { recursive: true });
-  for (const day of days.filter(day => day.status === 'published')) {
+  for (const day of days.filter(day => day.status === 'published' || (process.env.INCLUDE_DRAFTS === '1' && day.example))) {
     if (!/^day-\d{2}-[a-z0-9-]+$/.test(day.example || '')) throw new Error(`Invalid source directory for day ${day.day}`);
     const source = resolve(root, 'examples', day.example), target = resolve(dest, 'days', String(day.day));
     await mkdir(target, { recursive: true });

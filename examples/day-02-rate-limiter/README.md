@@ -1,0 +1,31 @@
+# Day 2 — Headroom: a per-key rate limiter
+
+[DevMax challenge](https://www.devmaxx.dev/advent/day/2) · [Live playground](https://2026.devmaxx-advent.harperfabric.com/day/2/)
+
+The challenge: scrapers are hammering a public API, and paying customers should retain their own allowance. Headroom lets you send real requests, trigger HTTP 429, watch tokens replenish, and compare three independent demo API keys. The lunch rush sends 18 scraper, 6 everyday, and 6 paid requests concurrently.
+
+## What this validates on Harper
+
+One application serves the interface, stores private per-key bucket records, and makes the admission decision. No separate cache, database service, or gateway is used. Each attempt takes `Bucket.lock(id)` inside a transaction, refills using elapsed server time, spends one token if available, and persists the result. This deliberately uses a record lock, not a CRDT counter: concurrent admission needs a serialized read/decide/write operation.
+
+Everyday and scraper keys have capacity 5 and refill 1 token/second. Paid keys have capacity 10 and refill 2/second. These are demonstrative policies, not performance claims. A request costs one token. Responses include `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and, for 429, `Retry-After` in whole seconds. The interface estimates refill between server snapshots every five seconds; receipts reflect actual responses.
+
+## Run and test
+
+From the repository root, `npm run dev` uses application port **10426** and operations port **10425**. Run `npm test`, `npm run test:integration`, and `node scripts/day02-integration.mjs`. Set `TEST_BASE_URL` and `TEST_SECOND_NODE` to test concurrent admission through two Fabric nodes. The integration check permits only the initial capacity plus elapsed refill, verifies durable totals, key isolation, refill, malformed input, and private table access.
+
+## API and boundaries
+
+- `POST /day/2/api/session` with `{}` creates a one-hour sandbox and returns a random 192-bit session capability.
+- `POST /day/2/api/request` with `{session,key}` exercises a bucket (`free`, `paid`, or `scraper`).
+- `POST /day/2/api/state` with `{session}` returns those three bucket snapshots; it never spends tokens.
+
+The capability is kept in tab session storage and sent in JSON bodies, not URLs. No real API credentials, IPs, or visitor identities are stored. Tables are private and expire after one hour of inactivity; an explicit expiration also caps each sandbox's lifetime at one hour. Session creation has a shared locked quota (60/minute, 1,000/day), in addition to ingress guards. Requests are limited at ingress separately from page loads. UI traffic is bounded to 30 requests per action; receipts retain only 60 entries. The public test endpoint runs no costly downstream operation.
+
+## Distributed tradeoffs
+
+Fabric must enable cluster record locks and a lock home map for `advent_day02`. For this deployment the new database initially returned `LOCK_UNAVAILABLE`; an administrator applied a home map containing both existing nodes using `record_lock_apply_homes`. If the operation returns `staged`, wait its full `retryAfterMs`, then repeat the same generation with `drained: true`. Never bypass that safety drain. On a replicated table, this serializes admission for one key across nodes; different keys do not share that lock. Failure to acquire the lock fails closed, with an error rather than an admission. Do not silently fall back to a node-local lock. A regional partition can reduce availability. A single hot key is deliberately serialized and may incur a cross-region round trip. Server clock skew can affect refill timing; backwards movement is clamped, but this is not a clock-synchronization solution. This is not a global capacity limiter, production API-key authentication system, or a DDoS service.
+
+[Harper cluster record-lock documentation](https://docs.harper.fast/reference/v5/replication/overview)
+
+Deploy the combined `advent-hub` package using `npm run package`. This day stays under `/day/2/` and uses the separate `advent_day02` database.

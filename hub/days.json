@@ -14,7 +14,14 @@
   {
     "day": 2,
     "title": "Rate limiter",
-    "status": "planned"
+    "status": "published",
+    "example": "day-02-rate-limiter",
+    "summary": "Per-key token buckets, real 429 responses, and a live traffic playground.",
+    "capabilities": [
+      "Record locks",
+      "Persistent state",
+      "Application runtime"
+    ]
   },
   {
     "day": 3,

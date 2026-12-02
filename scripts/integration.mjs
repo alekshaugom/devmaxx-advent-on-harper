@@ -6,7 +6,9 @@ const create = (data) => req('/day/1/api/links', {method:'POST',headers:{'conten
 const hub = await req('/'); assert.equal(hub.status,200); assert.match(await hub.text(), /One <em>runtime/);
 const days = await (await req('/days.json')).json();
 assert.equal(days.length,31); assert.equal(days[0].href,'/day/1/');
-assert.ok(days.slice(1).every(day => day.status === 'planned' && day.href === null));
+assert.equal(days[1].href,'/day/2/');
+assert.ok(days.slice(0,2).every(day => day.status === 'published'));
+assert.ok(days.slice(2).every(day => day.status === 'planned' && day.href === null));
 for (const path of ['/day/1/', '/day/1/style.css', '/day/1/app.js', '/assets/harper-white.svg', '/assets/harper-black.svg']) assert.equal((await req(path)).status,200);
 // Simulate repeated landing-page loads on one connection without spending write capacity.
 if (base.includes('localhost') || base.includes('127.0.0.1')) {
