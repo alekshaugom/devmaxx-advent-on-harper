@@ -104,3 +104,11 @@ Creation is open to everyone. A transaction takes a lock on the single private `
 An invalid URL does not consume quota. Lock contention or storage errors fail closed. Fabric cluster-wide locks must remain enabled. A local concurrent check admitted nine additional creations after an earlier successful request and rejected three with HTTP 429 and a positive Retry-After. Additional redirect/dashboard budgets, per-worker HTTP/SSE ceilings, body size/deadline limits, security headers, and native retention help bound demo usage. See [SECURITY.md](../../SECURITY.md) for responsible reporting and limitations. These controls do not prevent someone from exhausting a shared allowance. Allowed destination hosts are not a guarantee of safe content.
 
 Public creation was verified on Fabric on 2026-12-01: a 12-request concurrent burst admitted 10 and rejected two with HTTP 429 and Retry-After. The public integration suite also passed.
+
+### Country activity
+
+The live dashboard groups recorded clicks by approximate country. Harper looks up its transport client address in the bundled DB-IP Country Lite database, locally; no visitor IP is stored or sent to a geolocation API. Only the country code is retained on click events. Public recent events do not expose country per click. Unknown and historical locations remain Unknown. VPNs and proxies can affect the estimate; this is not a count of unique visitors.
+
+Database attribution, release and update instructions are in `lib/geo/NOTICE.txt`. The database is packaged as private application data, never as a web asset. The deployed `mmdb-lib` dependency is pinned with a lockfile.
+
+Operators may set a ShortLink's private `archived` field to true using the authenticated Operations API. Archived campaigns and their clicks disappear from public dashboard totals and lists; redirects keep working. Set it back to false to restore visibility. Archive verification campaigns after live checks. Do not run the bulk integration suite against a public demo while visitors are using it; use the isolated local instance.

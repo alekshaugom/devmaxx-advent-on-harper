@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import { assembleHub } from './package.mjs';
 import { mkdir, writeFile, readFile, readdir } from 'node:fs/promises';
 import { randomBytes } from 'node:crypto';
@@ -37,6 +37,7 @@ if (!(await readdir(resolve(state, 'database'))).length) {
   if (code !== 0) process.exit(code || 1);
 }
 const application = await assembleHub();
+execFileSync('npm', ['ci', '--omit=dev', '--ignore-scripts'], { cwd: application, stdio: 'inherit' });
 console.log('Advent hub: http://localhost:10426/');
 console.log('Day 1: http://localhost:10426/day/1/');
 const child = spawn(resolve(root, 'node_modules/.bin/harper'), ['run', application], {

@@ -1,4 +1,5 @@
 import { Resource, databases, transaction } from 'harper';
+import { countryForRequest, countryCounts } from './lib/country.js';
 import { randomUUID } from 'node:crypto';
 import { assertDestination, consumeUsage, allocateCode, shortPath, consumeQuota, validateLink, fail } from './lib/domain.js';
 const { ShortLink, ClickEvent, CreationQuota, UsageQuota } = databases.advent_day01;
@@ -46,7 +47,7 @@ export class Redirect extends Resource {
     // HEAD/link inspection does not add a click. GET previews and bots can.
     if (context.method !== 'HEAD') {
       const id = randomUUID();
-      await ClickEvent.put(id, { id, linkId: link.id, occurredAt: Date.now() });
+      await ClickEvent.put(id, { id, linkId: link.id, occurredAt: Date.now(), country: countryForRequest(context) });
     }
     return { status: 302, headers: { Location: link.destination, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' }, body: '' };
   }
@@ -59,19 +60,27 @@ export class Dashboard extends Resource {
     const limited=await admitUsage('dashboard',600,50000);if(limited)return limited;
     const now = Date.now(), since = now - 86400000;
     const links = [], events = [];
-    for await (const link of ShortLink.search({ sort: { attribute: 'createdAt', descending: true }, limit: 100 })) links.push(link);
+    for await (const link of ShortLink.search({ sort: { attribute: 'createdAt', descending: true }, limit: 1000 })) { if (!link.archived && links.length < 100) links.push(link); }
     for await (const click of ClickEvent.search({ conditions: [{ attribute: 'occurredAt', comparator: 'greater_than_equal', value: since }], sort: { attribute: 'occurredAt', descending: true }, limit: 10001 })) events.push(click);
+    // Archived campaigns remain usable as redirects, but never appear in public activity.
+    const visible = new Map();
+    for (const id of new Set(events.map(event => event.linkId))) {
+      const link = await ShortLink.get(id);
+      visible.set(id, link && !link.archived ? link : null);
+    }
+    const visibleEvents = events.filter(event => visible.get(event.linkId));
     const truncated = events.length > 10000;
-    if (truncated) events.length = 10000;
+    events.splice(0, events.length, ...visibleEvents);
+    if (events.length > 10000) events.length = 10000;
     const counts = new Map(), buckets = Array(24).fill(0);
     for (const event of events) {
       counts.set(event.linkId, (counts.get(event.linkId) || 0) + 1);
       const bucket = Math.floor((event.occurredAt - since) / 3600000);
       if (bucket >= 0 && bucket < 24) buckets[bucket]++;
     }
-    return json({ now, since, truncated, count: events.length, buckets,
-      links: links.map(link => ({ ...link, clicks: counts.get(link.id) || 0, shortPath: shortPath(link.id) })),
-      recent: events.slice(0, 12).map(event => ({ ...event, campaign: links.find(link => link.id === event.linkId)?.campaign || 'Earlier campaign' })) });
+    return json({ now, since, truncated, count: events.length, buckets, countries: countryCounts(events),
+      links: links.map(link => ({ id: link.id, campaign: link.campaign, destination: link.destination, createdAt: link.createdAt, clicks: counts.get(link.id) || 0, shortPath: shortPath(link.id) })),
+      recent: events.slice(0, 12).map(event => ({ id: event.id, occurredAt: event.occurredAt, campaign: visible.get(event.linkId).campaign })) });
   }
 }
 

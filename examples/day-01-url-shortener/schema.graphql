@@ -3,11 +3,13 @@ type ShortLink @table(database: "advent_day01", expiration: 2592000) {
   destination: String
   campaign: String
   createdAt: Float @indexed
+  archived: Boolean
 }
 
 type ClickEvent @table(database: "advent_day01", audit: true, expiration: 604800) {
   id: ID @primaryKey
   linkId: ID @indexed
+  country: String
   occurredAt: Float @indexed
 }
 

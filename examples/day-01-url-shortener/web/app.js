@@ -41,6 +41,16 @@ function render(data) {
   const max = Math.max(1, ...data.buckets);
   $('chart').replaceChildren(...data.buckets.map((count, i) => { const bar = text('div', '', 'bar' + (!count ? ' zero' : '')); bar.style.height = `${Math.max(2, count / max * 100)}%`; bar.title = `${24-i} hours ago: ${count} recorded clicks`; return bar; }));
   $('chart').setAttribute('aria-label', `Last 24 hours, oldest to newest: ${data.buckets.join(', ')} recorded clicks per hour.`);
+  const regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
+  $('countries').replaceChildren(...(data.countries || []).map(({country, clicks}) => {
+    const row = text('div', '', 'country-row');
+    let name = 'Unknown';
+    if (country !== 'Unknown') { try { name = regionNames.of(country); } catch { name = country; } }
+    row.append(text('span', name), text('strong', number(clicks)));
+    const bar = text('div', '', 'country-bar'); bar.style.width = `${Math.max(1, clicks / Math.max(1, data.count) * 100)}%`;
+    row.append(bar); return row;
+  }));
+  if (!data.countries?.length) $('countries').append(text('p', 'Countries appear as links are opened.', 'empty'));
   $('recent-count').textContent = `${data.recent.length} latest events`;
   $('recent').replaceChildren(...data.recent.map(event => {
     const row = text('div', '', 'event'); const time = text('time', new Date(event.occurredAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})); time.dateTime = new Date(event.occurredAt).toISOString();

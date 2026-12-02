@@ -1,0 +1,10 @@
+IP to Country Lite database, December 2026, by DB-IP.com.
+Source: https://download.db-ip.com/free/dbip-country-lite-2026-12.mmdb.gz
+License: Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+Attribution: https://db-ip.com/
+Unmodified database, stored gzip-compressed. Uncompressed SHA1:
+4b021e5c70e810a04ef3eee0eafe85b4b232dd9c
+Refresh from https://db-ip.com/db/download/ip-to-country-lite monthly;
+verify the release checksum and run the country tests before deployment.
+Country estimates can be unavailable or inaccurate, including VPN traffic.
