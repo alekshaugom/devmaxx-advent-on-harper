@@ -23,12 +23,12 @@ function render() {
       tile.setAttribute('aria-label', `Day ${day.day}: ${day.title} — try the live build`);
     }
     const top = element('div', '', 'day-top');
-    top.append(element('span', String(day.day).padStart(2, '0'), 'day-num'), element('span', live ? '● Live' : 'Planned', 'day-state'));
+    top.append(element('span', String(day.day).padStart(2, '0'), 'day-num'), element('span', live ? 'Live' : 'Planned', 'day-state'));
     const art = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     art.setAttribute('viewBox', '0 0 66 32'); art.setAttribute('fill', 'none'); art.setAttribute('aria-hidden', 'true');
     // Fixed, local illustration strings only; never insert calendar text as markup.
     art.innerHTML = diagrams[(day.day - 1) % diagrams.length];
-    tile.append(top, element('h3', day.title), art, element('span', live ? 'Explore the build ↗' : 'Coming to the collection', 'day-bottom'));
+    tile.append(top, element('h3', day.title), art, element('span', live ? 'Explore the build' : 'Coming to the collection', 'day-bottom'));
     grid.append(tile);
   }
 }
@@ -53,13 +53,13 @@ fetch('/days.json', {cache: 'no-store'}).then(response => {
   for (const day of days) { const segment = document.createElement('i'); if (day.status === 'published') segment.className = 'built'; track.append(segment); }
   const latest = liveDays.at(-1);
   if (latest) {
-    $('#latest-cta').href = `/day/${latest.day}/`; $('#latest-cta').replaceChildren(document.createTextNode(`Try Day ${latest.day} `), element('span', '↗'));
+    $('#latest-cta').href = `/day/${latest.day}/`; $('#latest-cta').replaceChildren(document.createTextNode(`Try Day ${latest.day} `));
     $('#feature-day').textContent = String(latest.day).padStart(2, '0');
     $('#feature-link').href = `/day/${latest.day}/`;
     if (latest.day !== 1) {
       $('#feature-title').textContent = latest.title;
       $('#feature-description').textContent = latest.summary || 'Explore the latest working build in the collection.';
-      $('#feature-link').replaceChildren(document.createTextNode(`Open Day ${latest.day} `), element('span', '↗'));
+      $('#feature-link').replaceChildren(document.createTextNode(`Open Day ${latest.day} `));
       $('.tags').replaceChildren(...(latest.capabilities || []).map(value => element('span', value)));
     }
   } else { $('.feature').hidden = true; $('#latest-cta').hidden = true; }

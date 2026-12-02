@@ -44,7 +44,7 @@ function render(data) {
   $('recent-count').textContent = `${data.recent.length} latest events`;
   $('recent').replaceChildren(...data.recent.map(event => {
     const row = text('div', '', 'event'); const time = text('time', new Date(event.occurredAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})); time.dateTime = new Date(event.occurredAt).toISOString();
-    row.append(text('span', '↗', 'event-icon'), text('span', event.campaign, 'event-name'), time); return row;
+    row.append(text('span', event.campaign, 'event-name'), time); return row;
   }));
   if (!data.recent.length) $('recent').append(text('p', 'The first click starts the story.', 'empty'));
   $('links-empty').hidden = data.links.length > 0;
