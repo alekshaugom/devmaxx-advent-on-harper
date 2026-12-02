@@ -2,7 +2,7 @@
 
 [DevMax challenge](https://www.devmaxx.dev/advent/day/2) · [Live playground](https://2026.devmaxx-advent.harperfabric.com/day/2/)
 
-The challenge: scrapers are hammering a public API, and paying customers should retain their own allowance. Headroom lets you send real requests, trigger HTTP 429, watch tokens replenish, and compare three independent demo API keys. The lunch rush sends 18 scraper, 6 everyday, and 6 paid requests concurrently.
+The challenge: scrapers are hammering a public API, and paying customers should retain their own allowance. Headroom lets you send real requests, trigger HTTP 429, watch tokens replenish, and compare three independent demo API keys. Choose a client and set its request queue, capacity, and refill rate directly in the visual.
 
 ## What this validates on Harper
 
