@@ -36,3 +36,5 @@ body[data-theme=poster] .branch .tree-lines{stroke:#a197b0}
 @media(min-width:1101px){body[data-theme=poster] .calendar,body[data-theme=poster] .weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}body[data-theme=poster] .blank{display:grid}body[data-theme=poster] .day{min-height:156px;padding:14px}body[data-theme=poster] .day-num{font-size:22px}body[data-theme=poster] .day h3{font-size:13px}}
 
 .day .day-sketch{display:block;width:90px;height:72px;max-width:100%;object-fit:contain;margin-top:auto;align-self:flex-end;opacity:1}
+
+header nav .code-link{display:inline-flex;align-items:center;gap:8px;padding:9px 11px;margin:-9px -11px;border-radius:4px;white-space:nowrap;transition:background-color .15s,color .15s}header nav .code-link .github-icon{display:block;flex:none}header nav .code-link:hover,header nav .code-link:focus-visible{color:var(--ink);background:#3125560d}header nav .code-link:hover span,header nav .code-link:focus-visible span{text-decoration:underline;text-underline-offset:4px}@media(prefers-reduced-motion:reduce){header nav .code-link{transition:none}}

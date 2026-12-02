@@ -7,3 +7,5 @@
 .notice{background:linear-gradient(120deg,#713760,#312556);border:1px solid #c77a9c;border-left:4px solid #ed7fa7;padding:22px 26px;color:#fff;line-height:1.8;font-size:14px}
 
 .links td time{white-space:nowrap;font:11px var(--mono);color:var(--muted)}
+
+header nav .code-link{display:inline-flex;align-items:center;gap:8px;padding:9px 11px;margin:-9px -11px;border-radius:4px;white-space:nowrap;transition:background-color .15s,color .15s}header nav .code-link .github-icon{display:block;flex:none}header nav .code-link:hover,header nav .code-link:focus-visible{color:var(--ink);background:#66ffcc14}header nav .code-link:hover span,header nav .code-link:focus-visible span{text-decoration:underline;text-underline-offset:4px}@media(prefers-reduced-motion:reduce){header nav .code-link{transition:none}}
