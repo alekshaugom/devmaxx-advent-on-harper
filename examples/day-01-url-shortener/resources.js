@@ -65,7 +65,7 @@ export class Dashboard extends Resource {
 const dashboardSnapshot = sharedSnapshot(async () => {
     const now = Date.now(), since = now - 86400000;
     const links = [], events = [];
-    for await (const link of ShortLink.search({ sort: { attribute: 'createdAt', descending: true }, limit: 1000 })) { if (!link.archived && links.length < 100) links.push(link); }
+    for await (const link of ShortLink.search({ sort: { attribute: 'createdAt', descending: true }, limit: 1000 })) { if (!link.archived && links.length < 200) links.push(link); }
     for await (const click of ClickEvent.search({ conditions: [{ attribute: 'occurredAt', comparator: 'greater_than_equal', value: since }], sort: { attribute: 'occurredAt', descending: true }, limit: 10001 })) events.push(click);
     // Archived campaigns remain usable as redirects, but never appear in public activity.
     const visible = new Map();

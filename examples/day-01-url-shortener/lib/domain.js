@@ -1,3 +1,4 @@
+import { alexPickDestinations } from './alex-picks.js';
 import { randomInt } from 'node:crypto';
 export function fail(message, statusCode = 400) {
   throw Object.assign(new Error(message), { statusCode });
@@ -43,7 +44,7 @@ export async function allocateCode(exists, generate = () => Array.from({length:7
 
 export function assertDestination(url) {
   const allowed = new Set(['example.com', 'devmaxx.dev', 'www.devmaxx.dev', 'harper.fast', 'www.harper.fast', 'docs.harper.fast', 'github.com']);
-  if(url.protocol !== 'https:' || url.port || !allowed.has(url.hostname.toLowerCase())) fail('For this public demo, use an HTTPS link to example.com, Devmaxx, Harper, or github.com.');
+  if(url.protocol !== 'https:' || url.port || (!allowed.has(url.hostname.toLowerCase()) && !alexPickDestinations.has(url.href))) fail('Use an HTTPS link to example.com, Devmaxx, Harper, GitHub, or an exact destination already listed in Alex\'s picks.');
 }
 export function consumeUsage(record, limits, now=Date.now()) {
   const next={};

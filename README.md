@@ -29,7 +29,7 @@ New links use seven random letters/digits directly after the hostname, for examp
 
 Anyone can create a link using a name and destination URL, with no account or owner key. Shared creation limits are 120/minute, 2,000/hour, and 10,000/day, enforced through a locked private Harper record. Over-limit requests return HTTP 429 with Retry-After. Campaign names and destination URLs are public, so never submit confidential links or secrets in query parameters.
 
-The public demo accepts HTTPS destinations on example.com, Devmaxx, Harper, and github.com (exact hosts are listed in the form). Links expire after 30 days and clicks after seven days. Redirect/dashboard quotas, connection ceilings, request limits, and security headers reduce abuse. See [SECURITY.md](SECURITY.md) for responsible reporting and demo limitations.
+The public demo accepts HTTPS destinations on example.com, Devmaxx, Harper, and github.com, plus the exact reviewed URLs used in Alex’s picks. Links expire after 30 days and clicks after seven days. Redirect/dashboard quotas, connection ceilings, request limits, and security headers reduce abuse. See [SECURITY.md](SECURITY.md) for responsible reporting and demo limitations.
 
 The calendar uses the **Build Season** design: Harper’s original logo, purple and pink surfaces, mint accents, and prominent links to the original Devmaxx challenge. Its live-build count, featured build, and tiles follow the publication manifest. Harper logo assets retain their existing ownership.
 
@@ -146,3 +146,5 @@ Independent project inspired by [Devmaxx Advent](https://www.devmaxx.dev/advent)
 Production integration checks passed: 40 concurrent redirects yielded exactly 40 click events, live SSE delivered updates,  unsafe URLs were rejected, and raw tables remained private. A separate browser-created campaign redirected to the Devmaxx Day 1 page and increased the open dashboard to 41 clicks without a refresh. These are functional checks, not a load benchmark or regional failover test.
 
 The public dashboard contains labeled verification campaigns; repeated checks add test clicks. Secrets and local state are excluded from Git and the deployment archive. The earlier owner-key secret is no longer read by this application.
+
+Alex’s picks are personal demonstration campaigns entered through the public form, not independent visitor endorsements. Verification clicks are real redirect requests; no visitor identities or locations are fabricated. The existing campaign table includes these alongside visitor-created links.

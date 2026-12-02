@@ -35,3 +35,8 @@ test('short codes retry collisions and reserved routes without overwriting links
   assert.equal(shortPath('New1234'), '/New1234');
   assert.equal(shortPath('a'.repeat(22)), '/day/1/r/' + 'a'.repeat(22));
 });
+
+test('reviewed picks permit exact destinations without opening hosts or query redirects', () => {
+  assert.equal(validateLink({campaign:"Alex's picks: Iowa",destination:'https://www.traveliowa.com/'}).destination,'https://www.traveliowa.com/');
+  for (const destination of ['https://www.traveliowa.com/?redirect=https://evil.test','https://www.traveliowa.com/unreviewed','https://www.traveliowa.com.evil.test/','http://www.traveliowa.com/','https://user:pass@www.traveliowa.com/']) assert.throws(()=>validateLink({campaign:'Blocked',destination}),{statusCode:400});
+});

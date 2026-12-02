@@ -53,7 +53,7 @@ Tables are isolated in the `advent_day01` database and are not exported as publi
 | `GET /day/1/api/click-events` | SSE invalidation signals from native click subscriptions |
 | `GET /day/1/api/link-events` | SSE invalidation signals from native link subscriptions |
 
-Dashboard data is intentionally public: do not put private destinations, secret URL parameters, or confidential campaign names into this demo. Only HTTPS URLs without embedded credentials, using standard ports and the exact demo host allowlist, are accepted. Destination content is not fetched or assessed by the server.
+Dashboard data is intentionally public: do not put private destinations, secret URL parameters, or confidential campaign names into this demo. Only HTTPS URLs without embedded credentials, using standard ports and the demo host allowlist or exact reviewed Alex’s picks destinations, are accepted. Destination content is not fetched or assessed by the server.
 
 ## Design decisions
 
@@ -61,7 +61,7 @@ Each redirect adds an event rather than updating a shared counter. New link code
 
 A click means a GET request handled by this service, not a unique human or confirmed arrival at the destination. Bots, previews, retries, and repeat visits count. Event persistence is on the redirect path: if storage fails, the redirect fails rather than silently discarding analytics. This is a deliberate Day 1 tradeoff.
 
-The dashboard shows the newest 100 campaigns and at most 10,000 click events from the past 24 hours, with an explicit capped-data message. Click events expire after seven days and links after 30 days; the 24-hour display window is separate. Native table expiration does not control audit logs or backups. At higher volume, consider aggregated time buckets, pagination, and broader abuse controls. No load or scale claims are made by this demo.
+The dashboard shows the newest 200 campaigns and at most 10,000 click events from the past 24 hours, with an explicit capped-data message. Click events expire after seven days and links after 30 days; the 24-hour display window is separate. Native table expiration does not control audit logs or backups. At higher volume, consider aggregated time buckets, pagination, and broader abuse controls. No load or scale claims are made by this demo.
 
 ## Verify
 
@@ -120,3 +120,5 @@ The dashboard batches automatic refreshes to once a minute, retains its live eve
 Known pages, scripts, styles and logo assets do not consume the application's action rate limits. Unknown paths remain guarded. POST requests have a separate per-worker allowance of 120 attempts per connection/minute and 600 total/minute; successful creations additionally share the persistent cluster-wide creation limits above. Dashboard and event reads have their own 600/connection/minute and 6,000/worker/minute allowance. Redirects and other requests have 300/connection/minute and 3,000/worker/minute, plus a persistent redirect budget of 3,000/minute and 100,000/day across the cluster. These are abuse-protection settings, not measured capacity guarantees.
 
 Static delivery, reads and writes do not share a concurrency pool. Dashboard aggregations are coalesced and cached in each worker for five seconds; reads no longer write a quota record. Successful local creation invalidates that worker's cache. Other workers and click changes converge within five seconds. Event streams retain their independent connection cap and the frontend falls back to minute refreshes. Country and archived-campaign filtering also apply to cached results.
+
+Alex’s picks are personal demonstration campaigns entered through the public form, not independent visitor endorsements. Verification clicks are real redirect requests; no visitor identities or locations are fabricated. The existing campaign table includes these alongside visitor-created links.
