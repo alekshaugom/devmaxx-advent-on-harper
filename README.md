@@ -31,11 +31,17 @@ Anyone can create a link using a name and destination URL, with no account or ow
 
 The public demo accepts HTTPS destinations on example.com, Devmaxx, Harper, and github.com, plus the exact reviewed URLs used in Alex’s picks. Links expire after 30 days and clicks after seven days. Redirect/dashboard quotas, connection ceilings, request limits, and security headers reduce abuse. See [SECURITY.md](SECURITY.md) for responsible reporting and demo limitations.
 
-The calendar uses the **Build Season** design: Harper’s original logo, purple and pink surfaces, mint accents, and prominent links to the original Devmaxx challenge. Its live-build count, featured build, and tiles follow the publication manifest. Harper logo assets retain their existing ownership.
+The calendar uses the **Build Season** design with links to the DevMax Challenge. Its live-build count, featured build, and tiles follow the publication manifest. Harper logo assets retain their existing ownership.
+
+## Day 2 — Rate limiter
+
+[Open the playground](https://2026.devmaxx-advent.harperfabric.com/day/2/) · [Implementation notes](examples/day-02-rate-limiter/README.md)
+
+Build a request queue, choose burst or paced delivery, and tune a token bucket’s capacity and refill rate. Real Harper responses drive the animation; native WebSocket subscriptions deliver pressure alerts. The interface distinguishes bucket rejections from separate public-demo safeguards, with a reason and countdown when those safeguards pause a run.
 
 ## Status and approach
 
-Day 1 is live. The other 30 calendar tiles are planned. Each day will include source, a runnable demo when ready, design decisions, verification steps, and limitations. AI helps implement and review the work; tests and visible outcomes are the evidence behind the claims.
+Days 1 and 2 are live. The other 29 calendar tiles are planned. Each day will include source, a runnable demo when ready, design decisions, verification steps, and limitations. AI helps implement and review the work; tests and visible outcomes are the evidence behind the claims.
 
 Devmaxx’s quiz and simulator are separate activities. This repository is an independent companion, not an official submission or a copy of their questions, answers, or simulator solutions.
 
@@ -50,6 +56,7 @@ Node.js 24+ required; Harper is pinned to 5.4.3. The startup command assembles t
 
 - **Calendar:** http://localhost:10426/
 - **Day 1 — Shortwave:** http://localhost:10426/day/1/
+- **Day 2 — Rate limiter:** http://localhost:10426/day/2/
 - **Management:** port 10425
 
 Ports are checked before startup. Never use 9925, 9926, or the shared debugger port 9229 for this project. Persistent data stays in ignored `.harper/`. Stop and restart `npm run dev` after edits to rebuild the application. Existing Day 1 data is preserved.

@@ -20,7 +20,7 @@ From the repository root, `npm run dev` uses application port **10426** and oper
 - `POST /day/2/api/request` with `{session,key}` exercises a bucket (`free`, `paid`, or `scraper`).
 - `POST /day/2/api/state` with `{session}` returns those three bucket snapshots; it never spends tokens.
 
-The capability is kept in tab session storage and sent in JSON bodies, not URLs. No real API credentials, IPs, or visitor identities are stored. Tables are private and expire after one hour of inactivity; an explicit expiration also caps each sandbox's lifetime at one hour. Session creation has a shared locked quota (60/minute, 1,000/day), in addition to ingress guards. Requests are limited at ingress separately from page loads. UI traffic is bounded to 30 requests per action; receipts retain only 60 entries. The public test endpoint runs no costly downstream operation.
+The capability is kept in tab session storage and sent in JSON bodies, not URLs. No real API credentials, IPs, or visitor identities are stored. Tables are private and expire after one hour of inactivity; an explicit expiration also caps each sandbox's lifetime at one hour. Session creation has a shared locked quota (60/minute, 1,000/day), in addition to ingress guards. Requests are limited at ingress separately from page loads. UI traffic is bounded to 100 requests per action; receipts retain only 60 entries. The public test endpoint runs no costly downstream operation.
 
 ## Distributed tradeoffs
 
@@ -34,10 +34,16 @@ Deploy the combined `advent-hub` package using `npm run package`. This day stays
 
 The visual has three directly editable areas: requests to send (1–100), request capacity (1–100), and refill rate (1–20 per second). Capacity and refill save automatically after a short pause and refill only the selected client's bucket while preserving totals. Sending waits for server confirmation. Each client retains its own policy.
 
-Small mint circles are queued requests. Larger gray circles are capacity tokens. An admitted request picks up a gray token and moves right; a limited request drops into failures. Transport errors appear amber and are counted separately. The last 24 admitted requests stay visible; older arrivals slide out to the right. Counts include every request in the run, including those that leave the visual. The failure display also keeps at most 24 dots. Queue edits start a fresh visual run; lifetime counts remain in the bucket cards. At most 20 real requests are in flight. Animation pacing allows refill during a run, so admissions can exceed initial capacity.
+Capacity supports direct entry with symmetric −10/−5/+5/+10 controls. Release supports an immediate burst (up to 20 network requests in flight) or 1–50 requests/second, with visual spacing previews. Refill has matching presets and a custom value.
+
+Small mint circles are queued requests. Larger gray circles are capacity tokens. An admitted request picks up a gray token and moves right; a limited request drops into failures. Interrupted requests appear amber and are counted separately. All admitted requests remain visible in a compact block with their token rings. Counts include every completed request in the run. The failure display also keeps at most 24 dots. Queue edits start a fresh visual run; session totals remain in the expandable details. At most 20 real requests are in flight. Paced release allows refill during a run, so admissions can exceed initial capacity.
 
 The three refill meters and token availability estimate time-based refill between server snapshots. Responses determine admissions. Reduced-motion preferences skip travel animation.
 
 `POST /day/2/api/configure` accepts `{session,key,capacity,rate}`. Five denials in a fixed ten-second window (starting with that key’s first request in the window) write a pressure marker on its private bucket. `/day/2/api/alerts` authenticates with the session in the first WebSocket message, never in its URL; it streams only that sandbox’s new pressure alerts from Harper table subscriptions. Streams expire after a minute and reconnect; events missed while disconnected are not replayed. No external notification is sent. The server limits live connections, handshake time, and connection attempts; public ingress protections remain independent of adjustable bucket settings.
 
 Run `node scripts/day02-playground-check.mjs` to verify bounded settings, preserved totals, independent policies, WebSocket delivery, and visitor isolation. Set `TEST_BASE_URL` and `TEST_SECOND_NODE` to test between Fabric nodes.
+
+## Public demo safeguards
+
+The adjustable token bucket is separate from the demo’s ingress safeguards: 300 attempts per connection per minute and 3,000 per worker per minute, with 48 concurrent demo requests per worker. These protections remain enabled. Green means admitted; pink means the configured bucket was empty; yellow means a request was interrupted by a demo safeguard, an expired sandbox, or a network/server error. A safeguard response displays its actual explanation and Retry-After countdown. The browser stops launching the rest of that run; unsent requests are not miscounted as failures. In-flight requests may still finish. No requests are automatically retried.

@@ -12,5 +12,5 @@ const state=await post(base,'state',{session});assert.equal(state.status,200);as
 assert.equal((await post(base,'request',{session,key:'__proto__'})).status,400);
 assert.equal((await post(base,'request',{session:'b'.repeat(48),key:'free'})).status,410);
 for(const path of ['/Bucket/','/DemoQuota/','/day/2/resources.js'])assert.ok([401,403,404].includes((await fetch(base+path)).status));
-const html=await(await fetch(base+'/day/2/')).text();assert.match(html,/Headroom/);
+const html=await(await fetch(base+'/day/2/')).text();assert.match(html,/Rate limiter/);
 console.log(`PASS: ${admitted.length} admitted, ${limited.length} limited under concurrency; independent paid key; refill; exact persisted totals; private tables; valid UI.`);
