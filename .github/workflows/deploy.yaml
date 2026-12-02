@@ -46,4 +46,4 @@ jobs:
         run: |
           curl --fail --silent --show-error https://2026.devmaxx-advent.harperfabric.com/ > /dev/null
           curl --fail --silent --show-error https://2026.devmaxx-advent.harperfabric.com/day/1/ > /dev/null
-          curl --fail --silent --show-error https://2026.devmaxx-advent.harperfabric.com/day/2/ | grep -q 'A public demo, with a safety net.'
+          curl --fail --silent --show-error https://2026.devmaxx-advent.harperfabric.com/day/2/ | grep -q 'Request receipts'
