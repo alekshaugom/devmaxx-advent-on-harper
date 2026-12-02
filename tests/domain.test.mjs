@@ -11,7 +11,7 @@ test('unsafe schemes, embedded credentials and invalid campaigns are rejected', 
 test('quota enforces each shared window and expires at the boundary', () => {
   const now = 3600000 + 120000 + 20000;
   assert.equal(consumeQuota({}, now).allowed, true);
-  for (const [name, duration, limit] of [['minute',60000,10],['hour',3600000,100],['day',86400000,500]]) {
+  for (const [name, duration, limit] of [['minute',60000,120],['hour',3600000,2000],['day',86400000,10000]]) {
     const start = Math.floor(now / duration) * duration;
     const record = {[name+'Start']:start,[name+'Count']:limit};
     const blocked = consumeQuota(record,now);
@@ -20,9 +20,9 @@ test('quota enforces each shared window and expires at the boundary', () => {
     assert.equal(consumeQuota(record,start+duration).allowed,true);
   }
 });
-test('quota admits exactly ten sequential requests without mutating rejected state', () => {
+test('quota admits exactly 120 sequential requests without mutating rejected state', () => {
   let state = {};
-  for(let i=0;i<10;i++) {const result=consumeQuota(state,1000);assert.equal(result.allowed,true);state=result.next;}
+  for(let i=0;i<120;i++) {const result=consumeQuota(state,1000);assert.equal(result.allowed,true);state=result.next;}
   const snapshot = structuredClone(state);
   assert.equal(consumeQuota(state,1000).allowed,false);
   assert.deepEqual(state,snapshot);

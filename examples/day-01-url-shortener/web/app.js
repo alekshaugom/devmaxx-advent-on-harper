@@ -5,8 +5,9 @@ async function requestJSON(path, options = {}) {
     if (!response.ok) {
       const error = new Error(data.message || data.title || `Request failed (${response.status}).`);
       if (response.status === 429) {
-        cooldownUntil = Date.now() + Math.max(60, Number(response.headers.get('retry-after')) || 60) * 1000;
-        error.message += ` Next check: ${new Date(cooldownUntil).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})}.`;
+        const retryAt = Date.now() + Math.max(60, Number(response.headers.get('retry-after')) || 60) * 1000;
+        if (options.method === 'POST') submissionCooldownUntil = retryAt; else cooldownUntil = retryAt;
+        error.message += ` Next check: ${new Date(retryAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})}.`;
       }
       throw error;
     }
@@ -17,7 +18,7 @@ async function requestJSON(path, options = {}) {
   }
 }
 const $ = id => document.getElementById(id);
-let refreshing = false, submitting = false, pending = false, timer, lastRefresh = 0, cooldownUntil = 0;
+let refreshing = false, submitting = false, pending = false, timer, lastRefresh = 0, cooldownUntil = 0, submissionCooldownUntil = 0;
 const streams = new Map();
 const connections = new Map();
 const reconnectTimers = new Set();
@@ -76,7 +77,7 @@ function render(data) {
 }
 $('create-form').addEventListener('submit', async event => {
   event.preventDefault();
-  if (Date.now() < cooldownUntil) { $('form-status').textContent = `Requests are paused. Try again after ${new Date(cooldownUntil).toLocaleTimeString()}.`; return; }
+  if (Date.now() < submissionCooldownUntil) { $('form-status').textContent = `Link creation is paused. Try again after ${new Date(submissionCooldownUntil).toLocaleTimeString()}.`; return; }
   submitting = true; stopStreams(); $('submit').disabled = true; $('submit').textContent = 'Creating…'; $('form-status').textContent = 'Creating your short link…'; $('created').hidden = true;
   try {
     const data = await requestJSON('/day/1/api/links', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ campaign:$('campaign').value, destination:$('destination').value }) });

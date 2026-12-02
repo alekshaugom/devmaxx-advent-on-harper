@@ -16,12 +16,12 @@ export function validateLink(input) {
 // Fixed UTC-aligned windows; the caller must serialize this read/update under a record lock.
 export function consumeQuota(record, now = Date.now()) {
   const next = {};
-  for (const [name, duration, limit] of [['minute', 60000, 10], ['hour', 3600000, 100], ['day', 86400000, 500]]) {
+  for (const [name, duration, limit] of [['minute', 60000, 120], ['hour', 3600000, 2000], ['day', 86400000, 10000]]) {
     const start = Math.floor(now / duration) * duration;
     const count = record[name + 'Start'] === start ? (record[name + 'Count'] || 0) : 0;
     if (count >= limit) {
       const retryAfter = Math.max(1, Math.ceil((start + duration - now) / 1000));
-      return { allowed: false, retryAfter };
+      return { allowed: false, retryAfter, limit, window: name };
     }
     next[name + 'Start'] = start;
     next[name + 'Count'] = count + 1;

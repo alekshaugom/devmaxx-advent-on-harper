@@ -27,7 +27,7 @@ On Fabric, a functional test sent **40 concurrent redirects and verified exactly
 
 New links use seven random letters/digits directly after the hostname, for example `https://2026.devmaxx-advent.harperfabric.com/aB3k9Xq` (illustrative). Existing longer links retain their routes, subject to expiration and the current destination policy. Codes are checked for collisions under the shared creation lock.
 
-Anyone can create a link using a name and destination URL, with no account or owner key. Shared creation limits are 10/minute, 100/hour, and 500/day, enforced through a locked private Harper record. Over-limit requests return HTTP 429 with Retry-After. Campaign names and destination URLs are public, so never submit confidential links or secrets in query parameters.
+Anyone can create a link using a name and destination URL, with no account or owner key. Shared creation limits are 120/minute, 2,000/hour, and 10,000/day, enforced through a locked private Harper record. Over-limit requests return HTTP 429 with Retry-After. Campaign names and destination URLs are public, so never submit confidential links or secrets in query parameters.
 
 The public demo accepts HTTPS destinations on example.com, Devmaxx, Harper, and github.com (exact hosts are listed in the form). Links expire after 30 days and clicks after seven days. Redirect/dashboard quotas, connection ceilings, request limits, and security headers reduce abuse. See [SECURITY.md](SECURITY.md) for responsible reporting and demo limitations.
 

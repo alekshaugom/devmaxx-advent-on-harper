@@ -37,8 +37,20 @@ export async function boundedBody(body, maxBytes=8192, timeoutMs=5000) {
     })(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Object.assign(new Error('Request body timed out.'),{statusCode:408})),timeoutMs);})]);
   } finally {clearTimeout(timer);}
 }
+const staticPaths = new Set(['/', '/day/1', '/day/1/', '/hub.css', '/hub.js', '/days.json', '/assets/harper-white.svg', '/assets/harper-black.svg', '/day/1/style.css', '/day/1/app.js', '/day/1/assets/harper-white.svg']);
+export function requestClass(request) {
+  if (request.method === 'POST') return 'write';
+  if (['GET','HEAD'].includes(request.method) && staticPaths.has(request.pathname)) return 'static';
+  if (['GET','HEAD'].includes(request.method) && /^\/day\/1\/api\/(dashboard|click-events|link-events)$/.test(request.pathname)) return 'read';
+  return 'action';
+}
 export function installSecurity(server) {
-  const admit=createLimiter(); let inFlight=0;
+  // Separate counters and concurrency pools: browsing cannot consume write capacity.
+  const policies = {
+    write: {admit:createLimiter({clientLimit:120,totalLimit:600}), active:0, concurrent:32, label:'link-submission requests'},
+    read: {admit:createLimiter({clientLimit:600,totalLimit:6000,maxClients:10000}), active:0, concurrent:128, label:'dashboard requests'},
+    action: {admit:createLimiter({clientLimit:300,totalLimit:3000,maxClients:10000}), active:0, concurrent:64, label:'redirect and other requests'}
+  };
   // This demo uses SSE only. Reject upgrades before allocating a WebSocket.
   server.upgrade?.((request,socket,head,next)=>{
     if(request.isOperationsServer)return next(request,socket,head);
@@ -50,9 +62,13 @@ export function installSecurity(server) {
     const path=request.pathname;
     if(request.isOperationsServer || path==='/status')return next(request);
     if(!['GET','HEAD','POST','OPTIONS'].includes(request.method))return reply(405,'Method not supported by this demo.');
-    if(!admit(request.ip))return busyResponse(request,admit.rejection,securityHeaders);
-    if(inFlight>=64)return busyResponse(request,busyDetails('capacity',64,Date.now()+60000),securityHeaders);
-    inFlight++;
+    const policy=policies[requestClass(request)];
+    if(policy && !policy.admit(request.ip)) {
+      const details={...policy.admit.rejection}; details.detail=details.detail.replace(' requests',` ${policy.label}`).replace('Tabs and background updates share this allowance.', policy.label==='link-submission requests'?'Only submission attempts count; opening pages does not.':'This allowance is separate from link creation.');
+      return busyResponse(request,details,securityHeaders);
+    }
+    if(policy?.active>=policy?.concurrent)return busyResponse(request,busyDetails('capacity',policy.concurrent,Date.now()+60000),securityHeaders);
+    if(policy)policy.active++;
     try {
       if(request.method==='POST') {
         if(!/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type')||''))return reply(415,'Send application/json.');
@@ -80,6 +96,6 @@ export function installSecurity(server) {
       }}
       return response;
     } catch(error) {return reply(error.statusCode||500,error.statusCode && error.statusCode<500?error.message:'The request could not be completed.');}
-    finally{inFlight--;}
+    finally{if(policy)policy.active--;}
   },{name:'advent-security',runFirst:true});
 }

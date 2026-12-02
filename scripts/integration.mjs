@@ -8,6 +8,13 @@ const days = await (await req('/days.json')).json();
 assert.equal(days.length,31); assert.equal(days[0].href,'/day/1/');
 assert.ok(days.slice(1).every(day => day.status === 'planned' && day.href === null));
 for (const path of ['/day/1/', '/day/1/style.css', '/day/1/app.js', '/assets/harper-white.svg', '/assets/harper-black.svg']) assert.equal((await req(path)).status,200);
+// Simulate repeated landing-page loads on one connection without spending write capacity.
+if (base.includes('localhost') || base.includes('127.0.0.1')) {
+  for (let batch=0;batch<40;batch++) {
+    const pages=await Promise.all(Array.from({length:8},(_,i)=>req(['/','/day/1/','/day/1/style.css','/day/1/app.js'][i%4])));
+    for(const page of pages) { assert.equal(page.status,200); await page.arrayBuffer(); }
+  }
+}
 const before = await (await req('/day/1/api/dashboard')).json();
 assert.ok(Array.isArray(before.links));
 assert.equal((await create({campaign:'Unsafe',destination:'javascript:alert(1)'})).status,400);
@@ -34,6 +41,8 @@ await new Promise(resolve => setTimeout(resolve, 500));
 const responses = await Promise.all(Array.from({length:40}, () => req(link.shortPath)));
 for (const response of responses) { assert.equal(response.status,302); assert.equal(response.headers.get('location'),'https://example.com/?from=shortwave'); assert.equal(response.headers.get('cache-control'),'no-store'); }
 assert.equal(await eventPromise,true); clearTimeout(timeout); control.abort();
+// Shared snapshots may lag writes by up to five seconds.
+await new Promise(resolve => setTimeout(resolve, 5100));
 const after = await (await req('/day/1/api/dashboard')).json();
 assert.equal(after.links.find(item => item.id === link.id)?.clicks,40);
 assert.equal(after.count-before.count,40);

@@ -1,5 +1,6 @@
 import { Resource, databases, transaction } from 'harper';
 import { countryForRequest, countryCounts } from './lib/country.js';
+import { sharedSnapshot } from './lib/snapshot.js';
 import { randomUUID } from 'node:crypto';
 import { assertDestination, consumeUsage, allocateCode, shortPath, consumeQuota, validateLink, fail } from './lib/domain.js';
 const { ShortLink, ClickEvent, CreationQuota, UsageQuota } = databases.advent_day01;
@@ -22,13 +23,14 @@ export class Links extends Resource {
       if (!admission.allowed) return {
         status: 429,
         headers: { 'Cache-Control': 'no-store', 'Retry-After': String(admission.retryAfter) },
-        data: { title: `This demo has reached its creation limit. Try again in ${Math.ceil(admission.retryAfter / 60)} minute(s).` }
+        data: { title: `This demo has created ${admission.limit.toLocaleString('en-US')} links in the current ${admission.window}. Creation reopens at ${new Date(Date.now()+admission.retryAfter*1000).toISOString().slice(11,19)} UTC. Browsing stays available.` }
       };
       quota.update(admission.next);
       await quota.save();
       const id = await allocateCode(id => ShortLink.get(id));
       const link = { id, ...input, createdAt: Date.now() };
       await ShortLink.put(id, link);
+      dashboardSnapshot.clear();
       return json({ ...link, shortPath: shortPath(id) });
     });
   }
@@ -38,7 +40,7 @@ export class Redirect extends Resource {
   static path = '/day/1/r/:id';
   allowRead() { return true; }
   async get() {
-    const limited=await admitUsage('redirect',600,20000);if(limited)return limited;
+    const limited=await admitUsage('redirect',3000,100000);if(limited)return limited;
     const context = this.getContext();
     const target = { id: this.getId() };
     const link = await ShortLink.get(target.id);
@@ -57,7 +59,10 @@ export class Dashboard extends Resource {
   static path = '/day/1/api/dashboard';
   allowRead() { return true; }
   async get() {
-    const limited=await admitUsage('dashboard',600,50000);if(limited)return limited;
+    return json(await dashboardSnapshot.get());
+  }
+}
+const dashboardSnapshot = sharedSnapshot(async () => {
     const now = Date.now(), since = now - 86400000;
     const links = [], events = [];
     for await (const link of ShortLink.search({ sort: { attribute: 'createdAt', descending: true }, limit: 1000 })) { if (!link.archived && links.length < 100) links.push(link); }
@@ -78,11 +83,10 @@ export class Dashboard extends Resource {
       const bucket = Math.floor((event.occurredAt - since) / 3600000);
       if (bucket >= 0 && bucket < 24) buckets[bucket]++;
     }
-    return json({ now, since, truncated, count: events.length, buckets, countries: countryCounts(events),
+    return { now, since, truncated, count: events.length, buckets, countries: countryCounts(events),
       links: links.map(link => ({ id: link.id, campaign: link.campaign, destination: link.destination, createdAt: link.createdAt, clicks: counts.get(link.id) || 0, shortPath: shortPath(link.id) })),
-      recent: events.slice(0, 12).map(event => ({ id: event.id, occurredAt: event.occurredAt, campaign: visible.get(event.linkId).campaign })) });
-  }
-}
+      recent: events.slice(0, 12).map(event => ({ id: event.id, occurredAt: event.occurredAt, campaign: visible.get(event.linkId).campaign })) };
+}, 5000);
 
 
 async function admitUsage(key, perMinute, perDay) {

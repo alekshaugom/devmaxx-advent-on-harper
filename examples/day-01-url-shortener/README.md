@@ -46,7 +46,7 @@ Tables are isolated in the `advent_day01` database and are not exported as publi
 
 | Route | Behavior |
 | --- | --- |
-| `POST /day/1/api/links` | Public creation; shared 10/minute, 100/hour, 500/day caps; HTTP 429 with Retry-After when full |
+| `POST /day/1/api/links` | Public creation; shared 120/minute, 2,000/hour, 10,000/day caps; HTTP 429 with Retry-After when full |
 | `GET /:code` | Seven-character root short link: record an event, then return a non-cacheable 302 |
 | `GET /day/1/r/:id` | Preserved legacy route with identical click behavior |
 | `GET /day/1/api/dashboard` | Public campaign metadata and last-24-hour activity |
@@ -99,7 +99,7 @@ Independent companion build for [Devmaxx Advent of System Design](https://www.de
 
 ## Public demo limits
 
-Creation is open to everyone. A transaction takes a lock on the single private `CreationQuota` record, checks fixed UTC-aligned minute/hour/day counters, and writes quota usage with the new link. Limits are 10/minute, 100/hour, 500/day across the entire demo, not per visitor. Requests can burst around window boundaries; this is not a sliding-window limiter. Persistent quota records contain no IP address or browser identifier. The separate per-worker HTTP guard retains ephemeral salted address hashes for one minute.
+Creation is open to everyone. A transaction takes a lock on the single private `CreationQuota` record, checks fixed UTC-aligned minute/hour/day counters, and writes quota usage with the new link. Limits are 120/minute, 2,000/hour, 10,000/day across the entire demo, not per visitor. Requests can burst around window boundaries; this is not a sliding-window limiter. Persistent quota records contain no IP address or browser identifier. The separate per-worker HTTP guard retains ephemeral salted address hashes for one minute.
 
 An invalid URL does not consume quota. Lock contention or storage errors fail closed. Fabric cluster-wide locks must remain enabled. A local concurrent check admitted nine additional creations after an earlier successful request and rejected three with HTTP 429 and a positive Retry-After. Additional redirect/dashboard budgets, per-worker HTTP/SSE ceilings, body size/deadline limits, security headers, and native retention help bound demo usage. See [SECURITY.md](../../SECURITY.md) for responsible reporting and limitations. These controls do not prevent someone from exhausting a shared allowance. Allowed destination hosts are not a guarantee of safe content.
 
@@ -114,3 +114,9 @@ Database attribution, release and update instructions are in `lib/geo/NOTICE.txt
 Operators may set a ShortLink's private `archived` field to true using the authenticated Operations API. Archived campaigns and their clicks disappear from public dashboard totals and lists; redirects keep working. Set it back to false to restore visibility. Archive verification campaigns after live checks. Do not run the bulk integration suite against a public demo while visitors are using it; use the isolated local instance.
 
 The dashboard batches automatic refreshes to once a minute, retains its live event connection between refreshes, and backs off for at least a minute after connection failures or rate limits. Manual refresh and successful creation can refresh sooner. Navigation throttling returns a self-contained Build Season page with the limiting budget and local reset time; API clients retain JSON and Retry-After. The retry page checks once a minute, without submitting forms again.
+
+### Traffic budgets
+
+Known pages, scripts, styles and logo assets do not consume the application's action rate limits. Unknown paths remain guarded. POST requests have a separate per-worker allowance of 120 attempts per connection/minute and 600 total/minute; successful creations additionally share the persistent cluster-wide creation limits above. Dashboard and event reads have their own 600/connection/minute and 6,000/worker/minute allowance. Redirects and other requests have 300/connection/minute and 3,000/worker/minute, plus a persistent redirect budget of 3,000/minute and 100,000/day across the cluster. These are abuse-protection settings, not measured capacity guarantees.
+
+Static delivery, reads and writes do not share a concurrency pool. Dashboard aggregations are coalesced and cached in each worker for five seconds; reads no longer write a quota record. Successful local creation invalidates that worker's cache. Other workers and click changes converge within five seconds. Event streams retain their independent connection cap and the frontend falls back to minute refreshes. Country and archived-campaign filtering also apply to cached results.
