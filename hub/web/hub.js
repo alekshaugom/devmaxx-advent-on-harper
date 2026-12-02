@@ -1,13 +1,7 @@
 const $ = selector => document.querySelector(selector);
 const grid = $('#days');
 let days = [], filter = 'all';
-const diagrams = [
-  '<rect x="2" y="9" width="16" height="14" rx="2"/><path d="M18 16H46m-4-4 4 4-4 4"/><rect x="46" y="9" width="16" height="14" rx="2"/>',
-  '<path d="M2 25H62 M8 22V14 M20 22V7 M32 22V10 M44 22V2 M56 22V15"/>',
-  '<rect x="10" y="2" width="44" height="26" rx="2"/><path d="M10 10H54 M10 20H54 M19 2V28 M36 2V28"/>',
-  '<path d="M4 25V6H22V25 M28 25V1H45V25 M51 25V12H63V25"/>',
-  '<circle cx="8" cy="15" r="6"/><path d="M14 15H32V5H53 M32 15H53 M32 15V25H53"/><path d="M54 1H63V9H54Z M54 11H63V19H54Z M54 21H63V29H54Z"/>'
-];
+
 function element(tag, text, className) {
   const el = document.createElement(tag); el.textContent = text;
   if (className) el.className = className;
@@ -30,10 +24,11 @@ function render() {
     }
     const top = element('div', '', 'day-top');
     top.append(element('span', String(day.day).padStart(2, '0'), 'day-num'), element('span', live ? 'Live' : 'Planned', 'day-state'));
-    const art = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    art.setAttribute('viewBox', '0 0 66 32'); art.setAttribute('fill', 'none'); art.setAttribute('aria-hidden', 'true');
-    // Fixed, local illustration strings only; never insert calendar text as markup.
-    art.innerHTML = diagrams[(day.day - 1) % diagrams.length];
+    const art = document.createElement('img');
+    art.className = 'day-sketch';
+    art.src = `/assets/days/day-${String(day.day).padStart(2, '0')}.svg`;
+    art.alt = ''; art.setAttribute('aria-hidden', 'true');
+    art.width = 100; art.height = 80; art.loading = 'lazy';
     tile.append(top, element('h3', day.title), art, element('span', live ? 'Explore the build' : 'Coming to the collection', 'day-bottom'));
     grid.append(tile);
   }

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M5.6 14.5 Q32.5 13.2 59.3 14 L58.8 55.5 Q32.5 54.4 6.2 55 Z" fill="none" stroke="#625574" stroke-width="1.15"/>
+<path d="M11.5 22 C10.5 20.25 13.0 18.8 14 19.5 C15.75 19.8 17.0 20.75 16.5 22 C16.3 23.75 15.0 25.2 14 24.5 C12.25 24.3 10.8 23.0 11.5 22" fill="#d5eee2" stroke="#18785e" stroke-width="1.15"/>
+<path d="M28 28 L41 35 L28 43 Z" fill="none" stroke="#18785e" stroke-width="1.15"/>
+<path d="M65.6 14.5 Q80.0 13.2 94.3 14 L93.8 67.5 Q80.0 66.4 66.2 67 Z" fill="none" stroke="#625574" stroke-width="1.15"/>
+<path d="M70 22 Q79.21 22.79 90 22" fill="none" stroke="#18785e" stroke-width="0.8"/>
+<path d="M70 30 Q76.56 30.44 84 30" fill="none" stroke="#18785e" stroke-width="0.8"/>
+<path d="M70 38 Q80.62 37.38 90 38" fill="none" stroke="#18785e" stroke-width="0.8"/>
+<path d="M70 46 Q76.62 46.38 84 46" fill="none" stroke="#18785e" stroke-width="0.8"/>
+<path d="M70 55 Q80.20 54.80 90 55" fill="none" stroke="#18785e" stroke-width="0.8"/>
+<path d="M12 63 Q33.29 62.71 54 63" fill="none" stroke="#625574" stroke-width="1.05"/>
+</svg>

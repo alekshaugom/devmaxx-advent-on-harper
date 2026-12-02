@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M8.6 12.5 Q50.0 11.2 91.3 12 L90.8 28.5 Q50.0 27.4 9.2 28 Z" fill="none" stroke="#625574" stroke-width="1.15"/>
+<path d="M15 19 C14 16.9 16.8 15.3 18 16 C20.1 16.3 21.5 17.5 21 19 C20.8 21.1 19.2 22.7 18 22 C15.9 21.8 14.3 20.2 15 19" fill="none" stroke="#625574" stroke-width="1.15"/>
+<path d="M20 22 Q22.23 23.27 24 25" fill="none" stroke="#625574" stroke-width="1.05"/>
+<text x="31" y="23" fill="#18785e" stroke="none" font-family="monospace" font-size="9" transform="rotate(-3 31 23)">sea</text>
+<path d="M50 16 Q49.61 20.39 50 24" fill="none" stroke="#18785e" stroke-width="1.05"/>
+<path d="M9.6 34.5 Q50.0 33.2 90.3 34 L89.8 69.5 Q50.0 68.4 10.2 69 Z" fill="none" stroke="#625574" stroke-width="1.15"/>
+<path d="M15 40 Q36.86 40.64 60 40" fill="none" stroke="#18785e" stroke-width="1.05"/>
+<path d="M15 51 Q33.34 50.66 51 51" fill="none" stroke="#625574" stroke-width="1.05"/>
+<path d="M15 62 Q40.27 61.73 65 62" fill="none" stroke="#625574" stroke-width="1.05"/>
+<path d="M12 45 Q50.42 44.58 88 45" fill="none" stroke="#625574" stroke-width="0.5"/>
+</svg>

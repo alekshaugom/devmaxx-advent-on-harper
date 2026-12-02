@@ -34,3 +34,5 @@ body[data-theme=poster] .live-day svg{stroke:var(--accent)}
 body[data-theme=poster] .branch{background:linear-gradient(120deg,#ece8f040,#ffffff80);border-color:var(--line)}
 body[data-theme=poster] .branch .tree-lines{stroke:#a197b0}
 @media(min-width:1101px){body[data-theme=poster] .calendar,body[data-theme=poster] .weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}body[data-theme=poster] .blank{display:grid}body[data-theme=poster] .day{min-height:156px;padding:14px}body[data-theme=poster] .day-num{font-size:22px}body[data-theme=poster] .day h3{font-size:13px}}
+
+.day .day-sketch{display:block;width:90px;height:72px;max-width:100%;object-fit:contain;margin-top:auto;align-self:flex-end;opacity:1}
