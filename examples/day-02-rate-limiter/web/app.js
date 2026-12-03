@@ -3,7 +3,7 @@ let liveSocket,reconnectTimer,saveTimer,draft=false,saving=false,lastFullPulse=-
 let session=sessionStorage.getItem('day2-session'),states={},running=false,pending=false,blockedUntil=0;
 const names={free:'Everyday client',paid:'Paying customer',scraper:'Busy scraper'};
 function status(message){$('#status').textContent=message;}
-function buttons(){for(const id of ['burst'])$('#'+id).disabled=!session||running||draft||saving||Date.now()<blockedUntil;for(const el of document.querySelectorAll('.flow-settings input,.flow-settings select,[data-release],[data-capacity],[data-refill],#key,.client-tab,[data-add],#clear'))el.disabled=!session||running||saving||(el.id==='key'&&draft);}
+function buttons(){for(const id of ['burst'])$('#'+id).disabled=!session||running||draft||saving||Date.now()<blockedUntil;for(const el of document.querySelectorAll('.flow-settings input,.flow-settings select,[data-release],[data-capacity],[data-refill],#key,.client-tab,[data-add],#clear'))el.disabled=!session||running||saving||(el.id==='key'&&draft);document.dispatchEvent(new Event('playground:changed'));}
 async function api(path,data){
  const response=await fetch('/day/2/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(12000),cache:'no-store'});
  let body;try{body=await response.json();}catch{throw Error('The demo could not read the server response. Please try again.');}
@@ -62,7 +62,7 @@ async function run(){
 }
 async function start(){session=null;buttons();$('#restart').hidden=true;try{const {body}=await api('session',{});session=body.session;sessionStorage.setItem('day2-session',session);states={};await sync();selectKey();connectAlerts();status('Queue ready. Release it to see the limit in action.');buttons();}catch(e){status(e.message);$('#restart').hidden=false;}}
 function explain(){const s=states[$('#key').value];if(!s)return;const capacity=draft?Number($('#capacity').value):s.capacity,rate=draft?Number($('#rate').value):s.rate;$('#policy-note').textContent=`${names[$('#key').value]} holds ${capacity} tokens and refills ${rate} per second. One admitted request spends one token. No token available? The request drops into failures.`;}
-function selectKey(){const key=$('#key').value,s=states[key];if(s){$('#capacity').value=s.capacity;$('#rate').value=s.rate;}updateClients();labels();explain();preview();drawReserve(Number($('#capacity').value),s?.tokens??Number($('#capacity').value));}
+function selectKey(){const key=$('#key').value,s=states[key];if(s){$('#capacity').value=s.capacity;$('#rate').value=s.rate;}updateClients();labels();explain();preview();drawReserve(Number($('#capacity').value),s?.tokens??Number($('#capacity').value));document.dispatchEvent(new Event('playground:changed'));}
 function labels(){updateRefill();$('#burst').textContent='Release queue';$('#run-count').textContent=`${$('#volume').value} requests · ${$('#capacity').value} token capacity`;}
 function changeControl(){
  clearTimeout(saveTimer);saveTimer=null;

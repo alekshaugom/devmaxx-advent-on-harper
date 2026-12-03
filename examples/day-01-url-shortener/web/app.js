@@ -19,6 +19,8 @@ async function requestJSON(path, options = {}) {
 }
 const $ = id => document.getElementById(id);
 let refreshing = false, submitting = false, pending = false, timer, lastRefresh = 0, cooldownUntil = 0, submissionCooldownUntil = 0;
+let campaignLinks=[],campaignPage=0;
+const campaignPageSize=20;
 const liveTotals = new Map();
 let totalsSocket, totalsRetry, totalsPending=false, totalsAgain=false, returnRetry;
 function applyTotal(id, value) {
@@ -96,8 +98,14 @@ function render(data) {
     row.append(text('span', event.campaign, 'event-name'), time); return row;
   }));
   if (!data.recent.length) $('recent').append(text('p', 'The first click starts the story.', 'empty'));
-  $('links-empty').hidden = data.links.length > 0;
-  $('links').replaceChildren(...data.links.map(link => {
+  campaignLinks=data.links;renderCampaignPage();
+}
+function renderCampaignPage(){
+  const pageCount=Math.max(1,Math.ceil(campaignLinks.length/campaignPageSize));campaignPage=Math.min(campaignPage,pageCount-1);
+  $('links-empty').hidden=campaignLinks.length>0;
+  $('campaign-page').textContent=campaignLinks.length?`Page ${campaignPage+1} of ${pageCount} · ${campaignPage*campaignPageSize+1}–${Math.min((campaignPage+1)*campaignPageSize,campaignLinks.length)} of ${campaignLinks.length} campaigns`:'No campaigns';
+  $('campaign-prev').disabled=campaignPage===0;$('campaign-next').disabled=campaignPage>=pageCount-1;
+  $('links').replaceChildren(...campaignLinks.slice(campaignPage*campaignPageSize,(campaignPage+1)*campaignPageSize).map(link => {
     const row = document.createElement('tr'), name = document.createElement('td'), short = document.createElement('td'), actions = document.createElement('td');
     name.append(text('strong', link.campaign), text('small', link.destination));
     const a = text('a', link.shortPath, 'short'); a.href = link.shortPath; a.target = '_blank'; a.rel = 'noreferrer'; short.append(a);
@@ -111,6 +119,8 @@ function render(data) {
     row.append(name, short, total, created, actions); return row;
   }));
 }
+$('campaign-prev').onclick=()=>{campaignPage=Math.max(0,campaignPage-1);renderCampaignPage();};
+$('campaign-next').onclick=()=>{campaignPage++;renderCampaignPage();};
 $('create-form').addEventListener('submit', async event => {
   event.preventDefault();
   if (Date.now() < submissionCooldownUntil) { $('form-status').textContent = `Link creation is paused. Try again after ${new Date(submissionCooldownUntil).toLocaleTimeString()}.`; return; }

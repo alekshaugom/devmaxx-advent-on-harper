@@ -39,6 +39,7 @@ export async function boundedBody(body, maxBytes=8192, timeoutMs=5000) {
   } finally {clearTimeout(timer);}
 }
 const staticPaths = new Set(['/', '/day/1', '/day/1/', '/hub.css', '/hub.js', '/days.json', '/assets/harper-white.svg', '/assets/harper-black.svg', '/day/1/style.css', '/day/1/app.js', '/day/1/assets/harper-white.svg', '/day/2', '/day/2/', '/day/2/style.css', '/day/2/app.js', '/day/3', '/day/3/', '/day/3/style.css', '/day/3/app.js']);
+for(const day of [1,2,3])for(const file of ['code.js','code.css','code.json'])staticPaths.add(`/day/${day}/${file}`);
 export function requestClass(request) {
   if (request.pathname === '/day/3/api/state' && request.method === 'POST') return 'read';
   if (request.pathname === '/day/3/api/request' && request.method === 'POST') return 'demo';

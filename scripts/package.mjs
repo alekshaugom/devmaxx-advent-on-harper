@@ -1,6 +1,7 @@
 import { mkdir, copyFile, cp, rm, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { writeWalkthrough } from './code-walkthroughs.mjs';
 import { calendarDays } from '../hub/calendar.js';
 const root = resolve(import.meta.dirname, '..');
 export async function assembleHub({ archive = false } = {}) {
@@ -20,6 +21,7 @@ export async function assembleHub({ archive = false } = {}) {
     for (const file of ['schema.graphql','resources.js','README.md']) await copyFile(resolve(source,file), resolve(target,file));
     await cp(resolve(source,'lib'), resolve(target,'lib'), { recursive: true });
     await cp(resolve(source,'web'), resolve(dest,'web/day',String(day.day)), { recursive: true });
+    await writeWalkthrough(day.day,resolve(dest,'web/day',String(day.day)));
   }
   // Publication is explicit: the calendar never invents a live build based on date.
   const publicDays = calendarDays(days, includeDrafts);
