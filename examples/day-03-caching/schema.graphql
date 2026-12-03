@@ -1,5 +1,6 @@
 type CacheSession @table(database: "advent_day03", expiration: 3600) {
  id: ID @primaryKey
+ active: String
  ttl: Int
  delay: Int
  deadline: Float
@@ -27,4 +28,13 @@ type OriginVisit @table(database: "advent_day03", expiration: 3600) {
  at: Float
  readMs: Float
  delay: Int
+}
+
+type CachePush @table(database: "advent_day03", expiration: 3600) {
+ id: ID @primaryKey
+ session: String @indexed
+ page: String
+ kind: String
+ version: Int
+ at: Float
 }

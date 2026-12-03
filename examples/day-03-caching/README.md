@@ -21,3 +21,11 @@ On Harper 5.4.3 with two local HTTP workers: 12 concurrent cold reads of one pag
 Documentation: https://docs.harper.fast/reference/v5/resources/resource-api and https://docs.harper.fast/reference/v5/database/schema . The local implementation was also checked against the installed 5.4.3 source.
 
 The browser column is a scrollable set of three product cards, each with its own single-request and 10-request actions. Selecting a cache entry scrolls to its product card. All product illustrations are generated 3D-style raster images with transparent backgrounds, using the headphones as the style reference.
+
+## Active cache modes
+
+`push-update` and `push-invalidate` bind a session to an origin-table subscription consumed by `PageCache.sourcedFrom`. The sale handler only patches ProductOrigin; it does not write or invalidate PageCache. The subscriber emits native `put` or `invalidate` events and records CachePush notifications separately from OriginVisit request-adapter fetches. Table notifications are materialized as complete origin records before propagation.
+
+These modes have no freshness TTL; entries expire at the one-hour session deadline for cleanup. Changing active policy starts a new session. The browser retains its last requested response, while inspection polling displays cache changes and replays observed source events. Polling neither delivers nor drives cache updates. This is event-driven propagation, not a cross-table atomic-write guarantee.
+
+Integration checks verify both policies remain fresh beyond the selected passive TTL, react to origin changes without client reads, and differ on the next read: push update is a hit without another origin-adapter fetch, whereas push invalidation requires a fill.

@@ -51,3 +51,7 @@ main{max-width:1280px;padding:0 40px 30px}.top{max-width:1280px;margin:auto;padd
  .station .hint,.selection-note{font-size:11px}
 }
 @media(max-width:480px){.lab>.scene-hint{order:1}}
+
+.push-history{padding:16px 24px;border-top:1px solid var(--line)}.push-history h3{font-size:13px;margin:0}.push-history:has(#push-events:empty){display:none}@media(max-width:480px){.lab>.push-history{order:2}}
+
+.toolbar [hidden]{display:none!important}

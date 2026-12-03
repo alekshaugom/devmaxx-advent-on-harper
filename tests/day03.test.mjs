@@ -7,6 +7,8 @@ import {Readable} from 'node:stream';
 test('Day 3 accepts only bounded settings and sandbox page keys',async()=>{
  assert.deepEqual(validate({},'session'),{ttl:10,delay:0});
  for(const body of [{ttl:0},{delay:-1},{delay:999999},null,[]])assert.throws(()=>validate(body,'session'),{statusCode:400});
+ for(const active of ['push-update','push-invalidate'])assert.deepEqual(validate({active},'session'),{ttl:10,delay:0,active});
+ assert.throws(()=>validate({active:'unknown'},'session'),{statusCode:400});
  const session='a'.repeat(48);
  assert.deepEqual(validate({session,page:'camera',mode:'ttl',origin:'https://evil.test'},'request'),{session,page:'camera',mode:'ttl'});
  for(const body of [{session,page:'../../other',mode:'ttl'},{session,page:'camera',mode:'other'},{session:'x',page:'camera',mode:'ttl'}])assert.throws(()=>validate(body,'request'),{statusCode:400});
