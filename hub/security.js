@@ -1,6 +1,7 @@
 import { createHmac, randomBytes } from 'node:crypto';
 import { busyDetails, busyResponse } from './busy.js';
 import { Readable } from 'node:stream';
+import { validate as validateCacheInput } from './day03-input.js';
 
 export const securityHeaders = {
   'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'",
@@ -37,8 +38,10 @@ export async function boundedBody(body, maxBytes=8192, timeoutMs=5000) {
     })(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Object.assign(new Error('Request body timed out.'),{statusCode:408})),timeoutMs);})]);
   } finally {clearTimeout(timer);}
 }
-const staticPaths = new Set(['/', '/day/1', '/day/1/', '/hub.css', '/hub.js', '/days.json', '/assets/harper-white.svg', '/assets/harper-black.svg', '/day/1/style.css', '/day/1/app.js', '/day/1/assets/harper-white.svg', '/day/2', '/day/2/', '/day/2/style.css', '/day/2/app.js']);
+const staticPaths = new Set(['/', '/day/1', '/day/1/', '/hub.css', '/hub.js', '/days.json', '/assets/harper-white.svg', '/assets/harper-black.svg', '/day/1/style.css', '/day/1/app.js', '/day/1/assets/harper-white.svg', '/day/2', '/day/2/', '/day/2/style.css', '/day/2/app.js', '/day/3', '/day/3/', '/day/3/style.css', '/day/3/app.js']);
 export function requestClass(request) {
+  if (request.pathname === '/day/3/api/state' && request.method === 'POST') return 'read';
+  if (request.pathname === '/day/3/api/request' && request.method === 'POST') return 'demo';
   if (request.pathname === '/day/2/api/state' && request.method === 'POST') return 'read';
   if (request.pathname === '/day/2/api/request' && request.method === 'POST') return 'demo';
   if (request.method === 'POST') return 'write';
@@ -87,7 +90,9 @@ export function installSecurity(server) {
           const bytes=await boundedBody(original);
           let parsed;try {parsed=JSON.parse(bytes.toString('utf8'));}catch{return reply(400,'Provide valid JSON.');}
           let clean;
-          if(['/day/2/api/session','/day/2/api/request','/day/2/api/state','/day/2/api/configure'].includes(path)) {
+          if(/^\/day\/3\/api\/(session|state|request|change|invalidate)$/.test(path)) {
+            clean=validateCacheInput(parsed,path.split('/').pop());
+          } else if(['/day/2/api/session','/day/2/api/request','/day/2/api/state','/day/2/api/configure'].includes(path)) {
             if(!parsed || typeof parsed!=='object' || Array.isArray(parsed))return reply(400,'Send a JSON object.');
             if(path==='/day/2/api/session')clean={};
             else {

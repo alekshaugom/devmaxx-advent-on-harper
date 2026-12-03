@@ -26,7 +26,14 @@
   {
     "day": 3,
     "title": "Caching strategies",
-    "status": "planned"
+    "status": "published",
+    "example": "day-03-caching",
+    "summary": "Compare direct reads, TTL caching, and background refresh with real requests and visible page versions.",
+    "capabilities": [
+      "Native caching",
+      "Expiration & invalidation",
+      "Application runtime"
+    ]
   },
   {
     "day": 4,

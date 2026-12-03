@@ -79,7 +79,9 @@ Fabric organization and cluster created for this project:
 | `/day/1/r/:id` | Existing Day 1 links (preserved) |
 | `/day/2/` | Day 2 rate-limiter playground |
 | `/day/2/api/*` | Session, policy, admission, state, and WebSocket alerts |
-| `/day/3/` onward | Reserved for unpublished builds |
+| `/day/3/` | Day 3 caching playground |
+| `/day/3/api/*` | Cache sessions, requests, origin changes, and invalidation |
+| `/day/4/` onward | Reserved for unpublished builds |
 | `/r/:id` | Compatibility redirect for previously created Day 1 links |
 
 Deploy the combined application to the **same cluster and component** as the series grows. No new cluster or hostname per day. Each example uses a distinct database (`advent_day01`, `advent_day02`, etc.) and path prefix. These namespaces prevent accidental naming collisions, not resource or security isolation: all days share cluster capacity and the component deployment lifecycle.
@@ -94,7 +96,7 @@ The production job has short-lived OIDC access; the build/test job does not. The
 
 ## Manual deployment fallback
 
-Days 1 and 2 are deployed together. GitHub deployment is the preferred release path; use this fallback only when needed.
+Days 1, 2, and 3 are packaged together. GitHub deployment is the preferred release path; use this fallback only when needed.
 
 1. Choose a Fabric cluster running compatible Harper Pro (local behavior verified on Harper 5.4.3). This hub owns `/` and `/day/*`, so use a cluster/domain designated for this series. Preserve Fabric’s existing `/status` component.
 2. Enable cluster-wide record locks. Creation uses the private `CreationQuota` table in `advent_day01` to serialize admission and persist shared counters. No owner secret is required. All writers must use this locked path.

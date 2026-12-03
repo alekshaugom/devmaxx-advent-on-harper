@@ -1,0 +1,30 @@
+type CacheSession @table(database: "advent_day03", expiration: 3600) {
+ id: ID @primaryKey
+ ttl: Int
+ delay: Int
+ deadline: Float
+}
+type ProductOrigin @table(database: "advent_day03", expiration: 3600) {
+ id: ID @primaryKey
+ title: String
+ price: Int
+ version: Int
+}
+type PageCache @table(database: "advent_day03", expiration: 10, eviction: 120, scanInterval: 5) {
+ id: ID @primaryKey
+ title: String
+ price: Int
+ version: Int
+ fetchedAt: Float
+ freshUntil: Float
+ fetchId: String
+}
+type OriginVisit @table(database: "advent_day03", expiration: 3600) {
+ id: ID @primaryKey
+ session: String @indexed
+ page: String
+ kind: String
+ at: Float
+ readMs: Float
+ delay: Int
+}

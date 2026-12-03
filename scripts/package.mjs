@@ -1,17 +1,19 @@
 import { mkdir, copyFile, cp, rm, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { calendarDays } from '../hub/calendar.js';
 const root = resolve(import.meta.dirname, '..');
 export async function assembleHub({ archive = false } = {}) {
+  const includeDrafts = !archive && process.env.INCLUDE_DRAFTS === '1';
   const dest = resolve(root, 'dist/advent-hub');
   const days = JSON.parse(await readFile(resolve(root, 'hub/days.json'), 'utf8'));
   if (days.length !== 31 || days.some((day, i) => day.day !== i + 1 || !['published','planned'].includes(day.status))) throw new Error('Calendar must contain 31 ordered days with valid publication states.');
   await rm(dest, { recursive: true, force: true });
   await mkdir(dest, { recursive: true });
-  for (const file of ['package.json', 'package-lock.json', 'config.yaml', 'resources.js', 'security.js', 'busy.js', 'runtime-audit.js']) await copyFile(resolve(root, 'hub', file), resolve(dest, file));
+  for (const file of ['package.json', 'package-lock.json', 'config.yaml', 'resources.js', 'security.js', 'busy.js', 'runtime-audit.js', 'day03-input.js']) await copyFile(resolve(root, 'hub', file), resolve(dest, file));
   await copyFile(resolve(root, 'README.md'), resolve(dest, 'README.md'));
   await cp(resolve(root, 'hub/web'), resolve(dest, 'web'), { recursive: true });
-  for (const day of days.filter(day => day.status === 'published' || (process.env.INCLUDE_DRAFTS === '1' && day.example))) {
+  for (const day of days.filter(day => day.status === 'published' || (includeDrafts && day.example))) {
     if (!/^day-\d{2}-[a-z0-9-]+$/.test(day.example || '')) throw new Error(`Invalid source directory for day ${day.day}`);
     const source = resolve(root, 'examples', day.example), target = resolve(dest, 'days', String(day.day));
     await mkdir(target, { recursive: true });
@@ -20,7 +22,7 @@ export async function assembleHub({ archive = false } = {}) {
     await cp(resolve(source,'web'), resolve(dest,'web/day',String(day.day)), { recursive: true });
   }
   // Publication is explicit: the calendar never invents a live build based on date.
-  const publicDays = days.map(({example, ...day}) => ({ ...day, href: day.status === 'published' ? `/day/${day.day}/` : null }));
+  const publicDays = calendarDays(days, includeDrafts);
   await writeFile(resolve(dest,'web/days.json'), JSON.stringify(publicDays));
   if (archive) execFileSync('tar', ['-czf', resolve(root,'dist/advent-hub.tar.gz'), '-C', dest, '.']);
   return dest;

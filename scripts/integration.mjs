@@ -7,8 +7,9 @@ const hub = await req('/'); assert.equal(hub.status,200); assert.match(await hub
 const days = await (await req('/days.json')).json();
 assert.equal(days.length,31); assert.equal(days[0].href,'/day/1/');
 assert.equal(days[1].href,'/day/2/');
-assert.ok(days.slice(0,2).every(day => day.status === 'published'));
-assert.ok(days.slice(2).every(day => day.status === 'planned' && day.href === null));
+assert.ok(days.slice(0,3).every(day => day.status === 'published'));
+assert.ok(days.slice(3).every(day => day.status === 'planned' && (day.preview === true ? day.href === `/day/${day.day}/` : day.href === null)));
+for (const day of days.filter(day => day.preview === true)) assert.equal((await req(day.href)).status,200);
 for (const path of ['/day/1/', '/day/1/style.css', '/day/1/app.js', '/assets/harper-white.svg', '/assets/harper-black.svg']) assert.equal((await req(path)).status,200);
 // Simulate repeated landing-page loads on one connection without spending write capacity.
 if (base.includes('localhost') || base.includes('127.0.0.1')) {

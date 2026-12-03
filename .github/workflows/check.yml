@@ -32,6 +32,7 @@ jobs:
       - run: node scripts/live-totals-check.mjs
       - run: node scripts/day02-integration.mjs
       - run: node scripts/day02-playground-check.mjs
+      - run: node scripts/day03-integration.mjs
       - run: npm run test:security
       - run: npm run package
       - name: Save verified Fabric package
