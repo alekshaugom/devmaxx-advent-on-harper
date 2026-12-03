@@ -1,5 +1,22 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shortwave · Day 01 on Harper</title><meta name="description" content="Campaign links and live click activity, built on Harper."><link rel="stylesheet" href="/day/1/style.css?v=harper-word-link-1"><script src="/day/1/app.js?v=live-totals-1" defer></script><link rel="stylesheet" href="/day/1/code.css"><script src="/day/1/code.js" defer></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shortwave · Day 01 on Harper</title><meta name="description" content="Campaign links and live click activity, built on Harper."><link rel="stylesheet" href="/day/1/style.css?v=harper-word-link-1"><script src="/day/1/app.js?v=live-totals-1" defer></script><link rel="stylesheet" href="/day/1/code.css"><script src="/day/1/code.js" defer></script>
+<link rel="canonical" href="https://2026.devmaxx-advent.harperfabric.com/day/1/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Advent on Harper">
+<meta property="og:title" content="URL shortener · Day 1 · Advent on Harper">
+<meta property="og:description" content="Create short links and watch click activity update live. Explore the working Harper demo and backend code.">
+<meta property="og:url" content="https://2026.devmaxx-advent.harperfabric.com/day/1/">
+<meta property="og:image" content="https://2026.devmaxx-advent.harperfabric.com/day/1/assets/social-preview-v1.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1734">
+<meta property="og:image:height" content="907">
+<meta property="og:image:alt" content="Illustrated URL shortener turning a long address into a short link with live click tracking.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="URL shortener · Day 1 · Advent on Harper">
+<meta name="twitter:description" content="Create short links and watch click activity update live. Explore the working Harper demo and backend code.">
+<meta name="twitter:image" content="https://2026.devmaxx-advent.harperfabric.com/day/1/assets/social-preview-v1.png">
+<meta name="twitter:image:alt" content="Illustrated URL shortener turning a long address into a short link with live click tracking.">
+</head>
 <body><div class="shell"><header><div class="brand"><span>Advent on <a class="harper-link" href="https://www.harper.fast/" title="Visit Harper’s website">Harper</a></span></div><nav aria-label="Main navigation"><a class="hub-link" href="/">← Advent hub</a><a class="code-link" href="https://github.com/alekshaugom/devmaxx-advent-on-harper/tree/main/examples/day-01-url-shortener" target="_blank" rel="noreferrer" title="View the code on GitHub (opens a new tab)" aria-label="View the code on GitHub (opens a new tab)"><svg class="github-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 5 18.3 5.3 18.3 5.3c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3Z"/></svg><span>View the code</span></a><a class="challenge" href="https://www.devmaxx.dev/advent/day/1" target="_blank" rel="noreferrer">DevMax Challenge</a></nav></header>
 <main><section class="intro"><div><p class="eyebrow">DAY 01 / URL SHORTENER</p><h1>Every click<br>has a <em>story.</em></h1><p class="lede">Create a campaign link. Share it anywhere.<br>Watch the response come in, live.</p></div><aside class="intro-note" aria-label="Day 1 live status"><div class="note-top"><span>SHORTWAVE / DAY 01</span></div><h2>Small link.<br>Live signal.</h2><p>One Harper application.<br>Links, data & live updates.</p><div class="tags"><span>Data</span><span>App logic</span><span>Real-time</span></div><span class="connection" id="connection" role="status">Connecting…</span></aside></section>
 <div id="error" class="notice" role="alert" hidden></div>
