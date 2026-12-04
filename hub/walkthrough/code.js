@@ -11,7 +11,7 @@
  [/type: 'put'/,'Push the new value','This event carries the new record into the cache. It avoids a subsequent source fetch to obtain that value.'],
  [/\.subscribe\(/,'Listen to Harper changes','A native table subscription receives change events. This is independent of browser polling or a request to read the cache.'],
  [/omitCurrent/,'Watch subsequent changes','Omit the initial table snapshot and subscribe to changes that occur after the subscription begins.'],
- [/transaction\(/,'Keep related writes together','Harper runs the enclosed work in a transaction. The record lock inside protects read-modify-write decisions where needed.'],
+ [/transaction\(/,'Keep related writes together','Harper runs the enclosed work in a transaction. A transaction groups local changes; coordination across servers requires a separate choice.'],
  [/\.lock\(/,'Serialize this record’s decisions','The key-specific record lock prevents simultaneous requests from spending the same available tokens or quota.'],
  [/\.addTo\(/,'Increment without lost updates','Apply a relative delta to the cumulative count rather than overwriting it with a previously read value.'],
  [/__op__: 'add'/,'Apply an atomic relative change','Add the specified amount to the stored field, so concurrent changes do not overwrite one another.'],
@@ -63,7 +63,7 @@
  const values=mirrors.map(m=>m.source.value),key=JSON.stringify(values);if(key===signature)return;const previousMode=signature?JSON.parse(signature)[0]:null;signature=key;context.replaceChildren();
  if(day===2){const [client,capacity,rate]=values;context.append(el('strong',`${capacity||'—'} tokens · ${rate||'—'} refilled per second`),el('p','The policy changes; the algorithm does not. These are the same controls as the playground.'),el('pre',JSON.stringify({key:client,capacity:Number(capacity),rate:Number(rate)},null,2)));context.lastChild.setAttribute('aria-label','Current configure request fields, session omitted');context.append(el('small','Configuration request fields · session identifier omitted. Changes save through the playground.'));}
  if(day===3){const mode=values[0];context.append(el('strong',modes[mode][0]),el('p',modes[mode][1]),el('small',mode.startsWith('push-')?'No freshness TTL. Entries expire with the one-hour experiment. Changing active modes starts a new experiment.':mode==='direct'?'TTL does not affect direct origin reads.':`Freshness TTL: ${values[1]} seconds. Added origin delay: ${values[2]} ms.`));}
- if(day===4)context.append(el('strong','Validate → reserve → store → read → retire'),el('p','Follow the safeguards and lifecycle of a bounded plain-text paste.'));
+ if(day===4)context.append(el('strong','Validate → estimate → store → read → retire'),el('p','Follow the safeguards and lifecycle of a bounded plain-text paste.'));
  if(day===1)context.append(el('strong','Create → resolve → record → subscribe'),el('p','Follow the backend path from a short code to a destination and a recorded click.'));
  const sections=visibleSections();tabs.replaceChildren(...sections.map(s=>{const b=el('button',s.title);b.type='button';b.dataset.section=s.id;b.onclick=()=>show(s.id);return b;}));
  const target=day===3&&previousMode!==values[0]?modes[values[0]][2]:sections.some(s=>s.id===selectedId)?selectedId:sections[0].id;show(target);

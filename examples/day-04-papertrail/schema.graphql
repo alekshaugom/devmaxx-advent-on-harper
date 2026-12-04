@@ -10,7 +10,7 @@ type PasteMeta @table(database: "advent_day04") {
 type PasteText @table(database: "advent_day04") {
   id: ID @primaryKey
   content: Blob
-  # Compatibility for local drafts; migrated to content on the next cache fill.
+  # Read-only compatibility for older string-backed pastes.
   text: String
 }
 type PasteCopy
