@@ -1,6 +1,7 @@
 import { createHmac, randomBytes } from 'node:crypto';
 import { busyDetails, busyResponse } from './busy.js';
 import { Readable } from 'node:stream';
+import { validate as validatePasteInput } from './day04-input.js';
 import { validate as validateCacheInput } from './day03-input.js';
 
 export const securityHeaders = {
@@ -33,14 +34,17 @@ export async function boundedBody(body, maxBytes=8192, timeoutMs=5000) {
   try {
     return await Promise.race([(async()=>{const chunks=[];let size=0;
       while(true){const part=await iterator.next();if(part.done)break; const chunk=Buffer.from(part.value);size+=chunk.length;
-        if(size>maxBytes)throw Object.assign(new Error('Request body exceeds 8 KB.'),{statusCode:413});chunks.push(chunk);}
+        if(size>maxBytes)throw Object.assign(new Error('Request body exceeds the allowed size.'),{statusCode:413});chunks.push(chunk);}
       return Buffer.concat(chunks);
     })(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Object.assign(new Error('Request body timed out.'),{statusCode:408})),timeoutMs);})]);
   } finally {clearTimeout(timer);}
 }
 const staticPaths = new Set(['/', '/day/1', '/day/1/', '/assets/social-preview-v1.png', '/hub.css', '/hub.js', '/days.json', '/assets/harper-white.svg', '/assets/harper-black.svg', '/day/1/style.css', '/day/1/app.js', '/day/1/assets/harper-white.svg', '/day/2', '/day/2/', '/day/2/style.css', '/day/2/app.js', '/day/3', '/day/3/', '/day/3/style.css', '/day/3/app.js']);
-for(const day of [1,2,3])for(const file of ['code.js','code.css','code.json','assets/social-preview-v1.png'])staticPaths.add(`/day/${day}/${file}`);
+for(const file of ['', '/', '/style.css','/app.js','/input.js'])staticPaths.add('/day/4'+file);
+for(const day of [1,2,3,4])for(const file of ['code.js','code.css','code.json','assets/social-preview-v1.png'])staticPaths.add(`/day/${day}/${file}`);
 export function requestClass(request) {
+  if (/^\/day\/4\/api\/(create|sample)$/.test(request.pathname) && request.method==='POST') return 'pasteWrite';
+  if (request.pathname.startsWith('/day/4/')) return staticPaths.has(request.pathname) && ['GET','HEAD'].includes(request.method) ? 'static' : 'pasteRead';
   if (request.pathname === '/day/3/api/state' && request.method === 'POST') return 'read';
   if (request.pathname === '/day/3/api/request' && request.method === 'POST') return 'demo';
   if (request.pathname === '/day/2/api/state' && request.method === 'POST') return 'read';
@@ -53,6 +57,8 @@ export function requestClass(request) {
 export function installSecurity(server) {
   // Separate counters and concurrency pools: browsing cannot consume write capacity.
   const policies = {
+    pasteWrite:{admit:createLimiter({clientLimit:5,totalLimit:30,maxClients:1000}),active:0,concurrent:4,label:'paste creation requests'},
+    pasteRead:{admit:createLimiter({clientLimit:120,totalLimit:600,maxClients:2000}),active:0,concurrent:16,label:'paste reads and deletion requests'},
     demo: {admit:createLimiter({clientLimit:300,totalLimit:3000}),active:0,concurrent:48,label:'rate-limiter demo requests'},
     write: {admit:createLimiter({clientLimit:120,totalLimit:600}), active:0, concurrent:32, label:'link-submission requests'},
     read: {admit:createLimiter({clientLimit:600,totalLimit:6000,maxClients:10000}), active:0, concurrent:128, label:'dashboard requests'},
@@ -85,13 +91,16 @@ export function installSecurity(server) {
       if(request.method==='POST') {
         if(!/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type')||''))return reply(415,'Send application/json.');
         if(request.headers.get('content-encoding') && request.headers.get('content-encoding')!=='identity')return reply(415,'Compressed request bodies are not supported.');
-        if(Number(request.headers.get('content-length'))>8192)return reply(413,'Request body exceeds 8 KB.');
+        const maxBody=path==='/day/4/api/create'?400000:path==='/day/4/api/list'?12000:8192;
+        if(Number(request.headers.get('content-length'))>maxBody)return reply(413,'Request body exceeds the allowed size.');
         const original=request.body;
         try {
-          const bytes=await boundedBody(original);
+          const bytes=await boundedBody(original,maxBody);
           let parsed;try {parsed=JSON.parse(bytes.toString('utf8'));}catch{return reply(400,'Provide valid JSON.');}
           let clean;
-          if(/^\/day\/3\/api\/(session|state|request|change|invalidate)$/.test(path)) {
+          if(/^\/day\/4\/api\/(create|sample|delete|list)$/.test(path)) {
+            clean=validatePasteInput(parsed,path.split('/').pop());
+          } else if(/^\/day\/3\/api\/(session|state|request|change|invalidate)$/.test(path)) {
             clean=validateCacheInput(parsed,path.split('/').pop());
           } else if(['/day/2/api/session','/day/2/api/request','/day/2/api/state','/day/2/api/configure'].includes(path)) {
             if(!parsed || typeof parsed!=='object' || Array.isArray(parsed))return reply(400,'Send a JSON object.');
@@ -122,7 +131,9 @@ export function installSecurity(server) {
       }
       const response=await next(request);
       if(response?.handlesHeaders && response.body?.on)response.body.on('headers', outgoing=>{for(const [key,value] of Object.entries(securityHeaders))outgoing.setHeader(key,value);});
-      if(response){response.headers ||= {};for(const [key,value] of Object.entries(securityHeaders)){
+      if(response){response.headers ||= {};
+        if(path.startsWith('/day/4/')){if(typeof response.headers.set==='function')response.headers.set('X-Robots-Tag','noindex, nofollow, noarchive');else response.headers['X-Robots-Tag']='noindex, nofollow, noarchive';}
+for(const [key,value] of Object.entries(securityHeaders)){
         if(typeof response.headers.set==='function')response.headers.set(key,value);else response.headers[key]=value;
       }}
       return response;

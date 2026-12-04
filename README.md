@@ -39,9 +39,20 @@ The calendar uses the light **Field Notes** styling, while daily demos retain **
 
 Build a request queue, choose burst or paced delivery, and tune a token bucket’s capacity and refill rate. Real Harper responses drive the animation; native WebSocket subscriptions deliver pressure alerts. The interface distinguishes bucket rejections from separate public-demo safeguards, with a reason and countdown when those safeguards pause a run.
 
+## Day 4 — Papertrail
+
+A bounded plain-text paste-sharing app with expiration, separate deletion keys,
+request receipts, and a visible application-cache lifecycle. Creation checks UTF-8
+size; shared quotas bound retained text and paste count.
+See [Day 4 implementation notes](examples/day-04-papertrail/README.md).
+
+[Open Papertrail](https://2026.devmaxx-advent.harperfabric.com/day/4/).
+
+To review locally, run `npm run dev` and open http://localhost:10426/day/4/.
+
 ## Status and approach
 
-Days 1 and 2 are live. The other 29 calendar tiles are planned. Each day will include source, a runnable demo when ready, design decisions, verification steps, and limitations. AI helps implement and review the work; tests and visible outcomes are the evidence behind the claims.
+Days 1 through 4 are published; the remaining tiles are planned. Each day will include source, a runnable demo when ready, design decisions, verification steps, and limitations. AI helps implement and review the work; tests and visible outcomes are the evidence behind the claims.
 
 Devmaxx’s quiz and simulator are separate activities. This repository is an independent companion, not an official submission or a copy of their questions, answers, or simulator solutions.
 

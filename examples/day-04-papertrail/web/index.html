@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Papertrail · Day 04 on Harper</title>
+    <meta
+      name="description"
+      content="Share a snippet. Follow its copies. Know when it is gone."
+    />
+    <link rel="stylesheet" href="/day/4/style.css" />
+    <link rel="stylesheet" href="/day/4/code.css" />
+    <script type="module" src="/day/4/app.js"></script>
+    <script defer src="/day/4/code.js"></script>
+<link rel="canonical" href="https://2026.devmaxx-advent.harperfabric.com/day/4/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Advent on Harper">
+<meta property="og:title" content="Papertrail · Day 4 · Advent on Harper">
+<meta property="og:description" content="Share a snippet. Follow its copies. Know when it is gone.">
+<meta property="og:url" content="https://2026.devmaxx-advent.harperfabric.com/day/4/">
+<meta property="og:image" content="https://2026.devmaxx-advent.harperfabric.com/day/4/assets/social-preview-v1.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1734">
+<meta property="og:image:height" content="907">
+<meta property="og:image:alt" content="Papertrail illustration showing paste, share, and expire on a cream graph-paper background.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Papertrail · Day 4 · Advent on Harper">
+<meta name="twitter:description" content="Share a snippet. Follow its copies. Know when it is gone.">
+<meta name="twitter:image" content="https://2026.devmaxx-advent.harperfabric.com/day/4/assets/social-preview-v1.png">
+<meta name="twitter:image:alt" content="Papertrail illustration showing paste, share, and expire on a cream graph-paper background.">
+  </head>
+  <body>
+    <a class="skip-link" href="#workspace">Skip to the workspace</a>
+    <header class="site-header">
+      <nav class="top">
+        <div class="brand">
+          Advent on <a href="https://www.harper.fast/">Harper</a>
+        </div>
+        <div class="page-links">
+          <a href="/">Advent hub</a
+          ><a href="#code-walkthrough">Explore the code</a
+          ><a
+            href="https://www.devmaxx.dev/advent/day/4"
+            target="_blank"
+            rel="noreferrer"
+            >DevMax Challenge ↗</a
+          >
+        </div>
+      </nav>
+    </header>
+    <main>
+      <section class="intro">
+        <div>
+          <p class="eyebrow">DAY 04 / PASTEBIN</p>
+          <h1>A little code.<br />A clear <em>papertrail.</em></h1>
+          <p class="lede">
+            Share a snippet. Follow its copies.<br />See what happens when a
+            link reaches the end of its life.
+          </p>
+        </div>
+        <aside class="intro-note">
+          <div class="note-top">PAPERTRAIL / DAY 04</div>
+          <h2>Useful to share.<br />Bounded by design.</h2>
+          <p>
+            Immutable text. Expiring links.<br />A separate key to take your
+            paste down.
+          </p>
+          <div class="tags">
+            <span>Data</span><span>Cache lifecycle</span><span>Safe text</span>
+          </div>
+          <span class="connection">Live on Harper · 64 KiB per paste</span>
+        </aside>
+      </section>
+      <div class="section-heading">
+        <div class="panel-title">
+          <span class="section-number">01</span>
+          <h2>Leave a little context</h2>
+        </div>
+        <p>Real storage. Real requests. No code execution.</p>
+      </div>
+      <section id="workspace" class="lab">
+        <div class="flow" aria-label="Last observed request path">
+          <div id="flow-browser">
+            <span>01 / BROWSER</span><strong>Plain text only</strong
+            ><small>No persistent browser cache</small>
+          </div>
+          <span class="arrow" aria-hidden="true">→</span>
+          <div id="flow-cache">
+            <span>02 / HARPER CACHE</span
+            ><strong id="cache-state">Waiting for a read</strong
+            ><small>60-second application copy</small>
+          </div>
+          <span class="arrow" aria-hidden="true">→</span>
+          <div id="flow-store">
+            <span>03 / HARPER STORAGE</span
+            ><strong id="store-state">Metadata + text</strong
+            ><small>Expiry checked on every read</small>
+          </div>
+        </div>
+        <div class="desk">
+          <section class="editor">
+            <p class="step">WRITE ONCE / SHARE A LINK</p>
+            <h2>Your next snippet</h2>
+            <form id="create-form">
+              <label for="title"
+                >Title <span class="muted">optional</span></label
+              ><input
+                id="title"
+                maxlength="80"
+                placeholder="A useful little discovery"
+              /><label for="text">Text or code</label
+              ><textarea
+                id="text"
+                spellcheck="false"
+                placeholder="Paste a snippet, a note, or a small log…"
+                aria-describedby="privacy byte-count"
+                maxlength="65536"
+              ></textarea>
+              <div class="editor-meta">
+                <span id="byte-count">0 / 65,536 bytes</span
+                ><span>UTF-8 · plain text</span>
+              </div>
+              <p id="size-warning" class="warning" role="status"></p>
+              <div class="form-row">
+                <label for="ttl"
+                  >Keep for
+                  <select id="ttl">
+                    <option value="3600">1 hour</option>
+                    <option value="86400" selected>1 day</option>
+                    <option value="604800">7 days</option>
+                  </select></label
+                ><button class="primary" id="create" type="submit">
+                  Create paste →
+                </button>
+              </div>
+              <p id="privacy" class="field-note">
+                Unlisted, not private. Anyone with the link can read it. Remove
+                passwords, tokens, personal details, and confidential logs
+                before sharing.
+              </p>
+            </form>
+            <button id="sample" class="sample-button">
+              Try a harmless sample · expires in 60s
+            </button>
+          </section>
+          <section class="reader">
+            <p class="step">READ / INSPECT / RETIRE</p>
+            <h2 id="paste-title">The other end of the link</h2>
+            <form id="open-form" class="open-row">
+              <label class="sr-only" for="paste-link">Paste link or ID</label
+              ><input
+                id="paste-link"
+                placeholder="Open a Papertrail link or ID"
+                autocomplete="off"
+              /><button type="submit">Open</button>
+            </form>
+            <div id="reader-empty" class="empty-paper">
+              <span aria-hidden="true">{ … }</span>
+              <h3>A small thing, worth sharing.</h3>
+              <p>
+                Create a paste or try the sample.<br />Its content and request
+                path will appear here.
+              </p>
+            </div>
+            <div id="paste-result" hidden>
+              <p id="paste-meta" class="hint"></p>
+              <pre id="content" tabindex="0" aria-label="Paste content"></pre>
+              <div class="actions">
+                <button id="copy-text">Copy text</button
+                ><button id="copy-link">Copy link</button
+                ><a id="raw" class="button" target="_blank" rel="noreferrer"
+                  >Raw text ↗</a
+                >
+              </div>
+            </div>
+            <div class="actions read-actions">
+              <button id="read" disabled>Read again</button
+              ><button id="burst" disabled>Send 10 reads</button
+              ><button id="delete" class="danger" disabled>
+                Delete & purge
+              </button>
+            </div>
+            <p id="ownership" class="hint">
+              Deletion belongs to the creator. The shared link never contains
+              the deletion key.
+            </p>
+            <details class="key-details">
+              <summary>Manage the deletion key</summary>
+              <p>
+                Stored only in this browser, separately from the link. Copy it
+                before clearing browser data. Keep it private.
+              </p>
+              <div class="actions">
+                <button id="copy-key" disabled>Copy my key</button>
+              </div>
+              <label for="delete-key">Have a saved key?</label
+              ><input
+                id="delete-key"
+                type="password"
+                autocomplete="off"
+                placeholder="Paste the deletion key"
+              /><button id="use-key">Use key for this paste</button>
+            </details>
+          </section>
+        </div>
+        <div class="status-strip">
+          <p id="status" role="status" aria-live="polite">
+            Ready when you are. Start with a harmless snippet.
+          </p>
+          <span id="countdown">READY TO SHARE</span>
+        </div>
+      </section>
+      <section class="panel saved-panel" aria-labelledby="saved-heading">
+        <div class="saved-heading">
+          <div>
+            <p class="step">YOUR COLLECTION / THIS BROWSER</p>
+            <h2 id="saved-heading">Your pastes</h2>
+          </div>
+          <button id="refresh-pastes">Refresh status</button>
+        </div>
+        <p class="muted">
+          Reopen a snippet or compare your saved versions. Each paste is
+          immutable and gets its own link. This browser remembers your latest
+          100 links; clearing its data removes this list and its deletion keys.
+        </p>
+        <p id="saved-status" class="hint" role="status"></p>
+        <div id="saved-pastes">
+          <p class="empty">
+            Your created links will appear here, with time left before
+            expiration.
+          </p>
+        </div>
+      </section>
+      <div class="workspace">
+        <section class="panel">
+          <div class="panel-title">
+            <span class="section-number">02</span>
+            <h2>Request receipts</h2>
+          </div>
+          <p class="muted">
+            Actual responses from this tab. Latest 40; paste bodies and deletion
+            keys are never included.
+          </p>
+          <div id="receipts">
+            <p class="empty">Your first request starts the trail.</p>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-title">
+            <span class="section-number">03</span>
+            <h2>What Harper is doing</h2>
+          </div>
+          <ol class="explanation">
+            <li>
+              <strong>Check the envelope.</strong>
+              <p>
+                Bound the incoming request before parsing, then check the text’s
+                byte size and allowed expiration choices.
+              </p>
+            </li>
+            <li>
+              <strong>Reserve space, then store.</strong>
+              <p>
+                A shared record lock protects the 100 MiB content budget and
+                2,000-paste ceiling. Metadata stays in private records; text
+                lives in native Blob storage.
+              </p>
+            </li>
+            <li>
+              <strong>Check before serving any copy.</strong>
+              <p>
+                Every read checks authoritative metadata. A warm application
+                cache saves a text-table read; it never bypasses expiration.
+              </p>
+            </li>
+            <li>
+              <strong>Retire every server-side copy.</strong>
+              <p>
+                A valid deletion key removes the text, metadata, and cached copy
+                under the same lock. Background cleanup reclaims expired
+                content.
+              </p>
+            </li>
+          </ol>
+          <div class="scope-note">
+            <h3>Native Blob storage. One application.</h3>
+            <p>
+              Paste bodies use Harper’s native Blob storage, held separately
+              from metadata records. Harper also keeps a short-lived application
+              cache. Reads are deliberately serialized for this bounded demo.
+              Browser responses use no-store. No internet-scale throughput claim
+              is made.
+            </p>
+          </div>
+        </section>
+      </div>
+      <section class="experiments">
+        <div class="section-heading">
+          <div class="panel-title">
+            <span class="section-number">04</span>
+            <h2>Why deleting the original isn’t enough</h2>
+          </div>
+          <p>Illustration only · harmless sample · no network requests</p>
+        </div>
+        <div class="panel">
+          <p class="muted">
+            Imagine a public snippet cached for a year. Removing its original
+            cannot reach every copy. Walk through the three places it lives.
+          </p>
+          <div class="model">
+            <article>
+              <p class="step">ORIGIN</p>
+              <strong id="model-origin">Sample available</strong>
+            </article>
+            <article>
+              <p class="step">CDN EDGE</p>
+              <strong id="model-edge">Sample cached</strong>
+            </article>
+            <article>
+              <p class="step">READER’S BROWSER</p>
+              <strong id="model-browser">Sample cached</strong>
+            </article>
+          </div>
+          <div class="actions">
+            <button id="model-delete">1. Delete original</button
+            ><button id="model-purge" disabled>2. Purge edge</button
+            ><button id="model-expire" disabled>3. Expire browser copy</button
+            ><button id="model-reset">Reset</button>
+          </div>
+          <p id="model-note" class="field-note" aria-live="polite">
+            This model is separate from real pastes above. Real pastes always
+            check availability and are not persistently cached by the browser.
+          </p>
+        </div>
+      </section>
+      <details>
+        <summary>Boundaries, safeguards, and what this does not prove</summary>
+        <p>
+          Text only, maximum 64 KiB. No uploads, execution, HTML previews, or
+          automatic URL fetching. Creation is limited per connection and across the service.
+          The retained text budget is 100 MiB plus up to one application-cache
+          copy per paste; metadata, indexes, and database overhead are
+          additional. Reads, writes, and cleanup have bounded concurrency or
+          batch size. Expired data is rejected immediately and physically
+          reclaimed in background batches. Nobody can recall text already
+          copied, downloaded, or displayed. The illustrated CDN is not deployed
+          infrastructure. Harper’s native Blob storage holds paste bodies. A
+          real CDN remains a separate deployment decision.
+        </p>
+      </details>
+      <section
+        id="code-walkthrough"
+        data-code-walkthrough="4"
+        aria-label="Backend code walkthrough"
+      ></section>
+      <footer class="site-footer">
+        <a href="/">← Advent hub</a
+        ><span>ADVENT ON HARPER / DAY 04 · PAPERTRAIL</span
+        ><a href="/day/3/">Day 3: Fresh enough →</a>
+      </footer>
+    </main>
+  </body>
+</html>

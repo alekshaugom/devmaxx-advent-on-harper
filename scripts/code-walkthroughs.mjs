@@ -2,9 +2,16 @@ import { readFile, writeFile, copyFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { format } from 'prettier';
 const root=resolve(import.meta.dirname,'..');
-const examples={1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching'};
+const examples={1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail'};
 // Excerpts are extracted from the deployed source, never maintained as parallel implementations.
 const specs={
+4:[
+ ['schema','schema.graphql','Separate metadata and text',null,null,'Small metadata records point to bounded text records. All tables remain private.','Paste bodies use Harper native Blob storage outside the metadata record.'],
+ ['validate','lib/input.js','Bound and inspect input',null,null,'Enforce UTF-8 size, title length, and allowed expiry choices.','The shared ingress also bounds streamed request bytes before JSON parsing.'],
+ ['create','resources.js','Create within the budget','async function create','export class PasteCreate','Serialize admission and reserve storage in the same transaction as creation.','Count and byte caps apply across workers; failures cannot silently bypass the lock.'],
+ ['read','resources.js','Validate before serving a copy','async function read','export class PasteRead','Check the authoritative metadata before reading the application cache.','Deleted and expired pastes cannot be resurrected by a cache hit. Browser responses use no-store.'],
+ ['delete','resources.js','Delete and purge','export class PasteDelete','export class PasteList','Verify the separate deletion credential, then remove the content and cache copy.','This shares the same lock as reads and fills. Responses already delivered cannot be retracted.']
+],
 1:[
  ['schema','schema.graphql','Data model',null,null,'Short codes map to destinations. Each click is a separate event; cumulative totals have their own record.','Harper stores these records in the Day 1 database. The tables are private; the application exposes the routes.'],
  ['create','resources.js','Create a link','export class Links','export class Redirect','Validate a destination, allocate a short code, and save its mapping inside a transaction.','The shared creation lock protects code allocation and the demo’s creation quota.'],

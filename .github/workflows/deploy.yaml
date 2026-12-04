@@ -48,3 +48,5 @@ jobs:
           curl --fail --silent --show-error https://2026.devmaxx-advent.harperfabric.com/day/1/ > /dev/null
           curl --fail --silent --show-error https://2026.devmaxx-advent.harperfabric.com/day/2/ | grep -q 'Request receipts'
           curl --fail --silent --show-error https://2026.devmaxx-advent.harperfabric.com/day/3/ | grep -q 'Follow the request'
+          curl --fail --silent --show-error https://2026.devmaxx-advent.harperfabric.com/day/4/ | grep -q 'Papertrail'
+          curl --fail --silent --show-error https://2026.devmaxx-advent.harperfabric.com/day/4/assets/social-preview-v1.png > /dev/null

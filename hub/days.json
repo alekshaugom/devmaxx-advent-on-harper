@@ -38,7 +38,14 @@
   {
     "day": 4,
     "title": "Pastebin",
-    "status": "planned"
+    "status": "published",
+    "example": "day-04-papertrail",
+    "summary": "Share a snippet. Follow its copies. Know when it is gone.",
+    "capabilities": [
+      "Persistent data",
+      "Bounded storage",
+      "Cache lifecycle"
+    ]
   },
   {
     "day": 5,

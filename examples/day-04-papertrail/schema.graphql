@@ -1,0 +1,35 @@
+# Private tables: never exported over REST or GraphQL.
+type PasteMeta @table(database: "advent_day04") {
+  id: ID @primaryKey
+  title: String
+  bytes: Int
+  createdAt: Float
+  expiresAt: Float @indexed
+  deleteHash: String
+}
+type PasteText @table(database: "advent_day04") {
+  id: ID @primaryKey
+  content: Blob
+  # Compatibility for local drafts; migrated to content on the next cache fill.
+  text: String
+}
+type PasteCopy
+  @table(
+    database: "advent_day04"
+    expiration: 60
+    eviction: 0
+    scanInterval: 5
+  ) {
+  id: ID @primaryKey
+  text: String
+  filledAt: Float
+}
+type PasteBudget @table(database: "advent_day04") {
+  id: ID @primaryKey
+  bytes: Float
+  count: Int
+  minute: Float
+  minuteCount: Int
+  day: Float
+  dayCount: Int
+}

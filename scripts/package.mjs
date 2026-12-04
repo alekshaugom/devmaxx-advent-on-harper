@@ -11,7 +11,7 @@ export async function assembleHub({ archive = false } = {}) {
   if (days.length !== 31 || days.some((day, i) => day.day !== i + 1 || !['published','planned'].includes(day.status))) throw new Error('Calendar must contain 31 ordered days with valid publication states.');
   await rm(dest, { recursive: true, force: true });
   await mkdir(dest, { recursive: true });
-  for (const file of ['package.json', 'package-lock.json', 'config.yaml', 'resources.js', 'security.js', 'busy.js', 'runtime-audit.js', 'day03-input.js']) await copyFile(resolve(root, 'hub', file), resolve(dest, file));
+  for (const file of ['package.json', 'package-lock.json', 'config.yaml', 'resources.js', 'security.js', 'busy.js', 'runtime-audit.js', 'day03-input.js', 'day04-input.js']) await copyFile(resolve(root, 'hub', file), resolve(dest, file));
   await copyFile(resolve(root, 'README.md'), resolve(dest, 'README.md'));
   await cp(resolve(root, 'hub/web'), resolve(dest, 'web'), { recursive: true });
   for (const day of days.filter(day => day.status === 'published' || (includeDrafts && day.example))) {
@@ -19,8 +19,12 @@ export async function assembleHub({ archive = false } = {}) {
     const source = resolve(root, 'examples', day.example), target = resolve(dest, 'days', String(day.day));
     await mkdir(target, { recursive: true });
     for (const file of ['schema.graphql','resources.js','README.md']) await copyFile(resolve(source,file), resolve(target,file));
+    if (day.day === 4) {
+      await copyFile(resolve(source,'lib/input.js'),resolve(dest,'day04-input.js'));
+    }
     await cp(resolve(source,'lib'), resolve(target,'lib'), { recursive: true });
     await cp(resolve(source,'web'), resolve(dest,'web/day',String(day.day)), { recursive: true });
+    if(day.day===4)await copyFile(resolve(source,'lib/input.js'),resolve(dest,'web/day/4/input.js'));
     await writeWalkthrough(day.day,resolve(dest,'web/day',String(day.day)));
   }
   // Publication is explicit: the calendar never invents a live build based on date.
