@@ -204,7 +204,7 @@ function record(label, res, data, ms) {
       data.disposition ||
       data.title ||
       (data.deleted
-        ? "deleted + purged"
+        ? "deleted here · syncing"
         : data.pastes
           ? `${data.pastes.length} saved links checked`
           : "stored"),
@@ -394,7 +394,7 @@ $("delete").onclick = () =>
       "Deleted. The text and its application-cache copy have been removed.",
     );
     status(
-      "Deleted and purged. Previously copied or downloaded text cannot be recalled.",
+      "Deleted here. The other server may briefly show an older copy while updates travel. Saved or downloaded text cannot be recalled.",
     );
   });
 async function copy(value, message) {

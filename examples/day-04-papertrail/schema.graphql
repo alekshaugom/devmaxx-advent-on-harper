@@ -24,12 +24,8 @@ type PasteCopy
   text: String
   filledAt: Float
 }
-type PasteBudget @table(database: "advent_day04") {
+# Independent creation receipts retain rate accounting even after a paste is deleted.
+type PasteAdmission @table(database: "advent_day04", expiration: 172800, scanInterval: 60) {
   id: ID @primaryKey
-  bytes: Float
-  count: Int
-  minute: Float
-  minuteCount: Int
-  day: Float
-  dayCount: Int
+  createdAt: Float @indexed
 }

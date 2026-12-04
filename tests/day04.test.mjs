@@ -27,8 +27,8 @@ test("Papertrail enforces actual UTF-8 bytes and preserves code as text", () => 
     assert.throws(() => validate(value, "create"));
 });
 test("Papertrail accepts credential-shaped example text without scanning", () => {
- const text='password = "example-not-a-real-secret"';
- assert.equal(validate(input(text),'create').text,text);
+  const text = 'password = "example-not-a-real-secret"';
+  assert.equal(validate(input(text), "create").text, text);
 });
 test("Papertrail budget rejects admission beyond size and count bounds", () => {
   assert.equal(budgetAllows(TOTAL_BYTES - 10, 1999, 10), true);
@@ -87,10 +87,38 @@ test("Papertrail ingress bounds chunked requests, preserves other days, validate
   );
 });
 
-test('saved paste lookup is bounded and requires a separate capability for every link',()=>{
- const link={id:'a'.repeat(32),key:'b'.repeat(48)};
- assert.deepEqual(validate({links:[{...link,extra:true}]},'list'),{links:[link]});
- assert.throws(()=>validate({links:[{id:link.id}]},'list'),{statusCode:403});
- assert.throws(()=>validate({links:Array(101).fill(link)},'list'),{statusCode:400});
- assert.throws(()=>validate({links:[null]},'list'),{statusCode:400});
+test("saved paste lookup is bounded and requires a separate capability for every link", () => {
+  const link = { id: "a".repeat(32), key: "b".repeat(48) };
+  assert.deepEqual(validate({ links: [{ ...link, extra: true }] }, "list"), {
+    links: [link],
+  });
+  assert.throws(() => validate({ links: [{ id: link.id }] }, "list"), {
+    statusCode: 403,
+  });
+  assert.throws(() => validate({ links: Array(101).fill(link) }, "list"), {
+    statusCode: 400,
+  });
+  assert.throws(() => validate({ links: [null] }, "list"), { statusCode: 400 });
+});
+
+import {
+  visibleUsage,
+  visibleAdmissions,
+} from "../examples/day-04-papertrail/lib/usage.js";
+test("approximate accounting recounts independent records and retains creation receipts after deletion", async () => {
+  const now = Date.UTC(2026, 11, 4, 12, 0, 30);
+  const receipts = [
+    { createdAt: now },
+    { createdAt: now - 60000 },
+    { createdAt: now - 86400000 },
+  ];
+  assert.deepEqual(await visibleUsage([{ bytes: 65536 }, { bytes: 12 }]), {
+    bytes: 65548,
+    count: 2,
+  });
+  assert.deepEqual(await visibleUsage([]), { bytes: 0, count: 0 });
+  assert.deepEqual(await visibleAdmissions(receipts, now), {
+    minuteCount: 1,
+    dayCount: 2,
+  });
 });

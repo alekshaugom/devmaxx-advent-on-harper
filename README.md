@@ -43,7 +43,8 @@ Build a request queue, choose burst or paced delivery, and tune a token bucketâ€
 
 A bounded plain-text paste-sharing app with expiration, separate deletion keys,
 request receipts, and a visible application-cache lifecycle. Creation checks UTF-8
-size; shared quotas bound retained text and paste count.
+size; observed records provide approximate retained-text and paste-count limits.
+Servers handle Day 4 independently without cluster record locks.
 See [Day 4 implementation notes](examples/day-04-papertrail/README.md).
 
 [Open Papertrail](https://2026.devmaxx-advent.harperfabric.com/day/4/).

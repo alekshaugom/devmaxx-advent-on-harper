@@ -13,22 +13,49 @@
     <link rel="stylesheet" href="/day/4/code.css" />
     <script type="module" src="/day/4/app.js"></script>
     <script defer src="/day/4/code.js"></script>
-<link rel="canonical" href="https://2026.devmaxx-advent.harperfabric.com/day/4/">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Advent on Harper">
-<meta property="og:title" content="Papertrail · Day 4 · Advent on Harper">
-<meta property="og:description" content="Share a snippet. Follow its copies. Know when it is gone.">
-<meta property="og:url" content="https://2026.devmaxx-advent.harperfabric.com/day/4/">
-<meta property="og:image" content="https://2026.devmaxx-advent.harperfabric.com/day/4/assets/social-preview-v1.png">
-<meta property="og:image:type" content="image/png">
-<meta property="og:image:width" content="1734">
-<meta property="og:image:height" content="907">
-<meta property="og:image:alt" content="Papertrail illustration showing paste, share, and expire on a cream graph-paper background.">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Papertrail · Day 4 · Advent on Harper">
-<meta name="twitter:description" content="Share a snippet. Follow its copies. Know when it is gone.">
-<meta name="twitter:image" content="https://2026.devmaxx-advent.harperfabric.com/day/4/assets/social-preview-v1.png">
-<meta name="twitter:image:alt" content="Papertrail illustration showing paste, share, and expire on a cream graph-paper background.">
+    <link
+      rel="canonical"
+      href="https://2026.devmaxx-advent.harperfabric.com/day/4/"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Advent on Harper" />
+    <meta property="og:title" content="Papertrail · Day 4 · Advent on Harper" />
+    <meta
+      property="og:description"
+      content="Share a snippet. Follow its copies. Know when it is gone."
+    />
+    <meta
+      property="og:url"
+      content="https://2026.devmaxx-advent.harperfabric.com/day/4/"
+    />
+    <meta
+      property="og:image"
+      content="https://2026.devmaxx-advent.harperfabric.com/day/4/assets/social-preview-v1.png"
+    />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1734" />
+    <meta property="og:image:height" content="907" />
+    <meta
+      property="og:image:alt"
+      content="Papertrail illustration showing paste, share, and expire on a cream graph-paper background."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Papertrail · Day 4 · Advent on Harper"
+    />
+    <meta
+      name="twitter:description"
+      content="Share a snippet. Follow its copies. Know when it is gone."
+    />
+    <meta
+      name="twitter:image"
+      content="https://2026.devmaxx-advent.harperfabric.com/day/4/assets/social-preview-v1.png"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="Papertrail illustration showing paste, share, and expire on a cream graph-paper background."
+    />
   </head>
   <body>
     <a class="skip-link" href="#workspace">Skip to the workspace</a>
@@ -178,7 +205,7 @@
               <button id="read" disabled>Read again</button
               ><button id="burst" disabled>Send 10 reads</button
               ><button id="delete" class="danger" disabled>
-                Delete & purge
+                Delete paste
               </button>
             </div>
             <p id="ownership" class="hint">
@@ -260,26 +287,30 @@
               </p>
             </li>
             <li>
-              <strong>Reserve space, then store.</strong>
+              <strong>Check available space, then store.</strong>
               <p>
-                A shared record lock protects the 100 MiB content budget and
-                2,000-paste ceiling. Metadata stays in private records; text
-                lives in native Blob storage.
+                Each server checks the pastes it can currently see against a
+                target of 100 MiB of text and 2,000 pastes. Servers share
+                updates in the background, so simultaneous submissions can
+                temporarily exceed these targets. Each paste still has a strict
+                64 KiB limit.
               </p>
             </li>
             <li>
               <strong>Check before serving any copy.</strong>
               <p>
-                Every read checks authoritative metadata. A warm application
-                cache saves a text-table read; it never bypasses expiration.
+                Every read checks the paste’s availability on that server. A
+                warm application cache saves a text-table read; it never
+                bypasses expiration.
               </p>
             </li>
             <li>
-              <strong>Retire every server-side copy.</strong>
+              <strong>Delete here, then share the update.</strong>
               <p>
-                A valid deletion key removes the text, metadata, and cached copy
-                under the same lock. Background cleanup reclaims expired
-                content.
+                A valid deletion key removes the paste and its cached copy. The
+                other server may still show it briefly while the deletion
+                travels across. Every read checks expiration; background cleanup
+                removes expired content.
               </p>
             </li>
           </ol>
@@ -288,9 +319,9 @@
             <p>
               Paste bodies use Harper’s native Blob storage, held separately
               from metadata records. Harper also keeps a short-lived application
-              cache. Reads are deliberately serialized for this bounded demo.
-              Browser responses use no-store. No internet-scale throughput claim
-              is made.
+              cache. Servers handle requests independently, without shared
+              record locks. Browser responses use no-store. No internet-scale
+              throughput claim is made.
             </p>
           </div>
         </section>
@@ -338,13 +369,18 @@
         <summary>Boundaries, safeguards, and what this does not prove</summary>
         <p>
           Text only, maximum 64 KiB. No uploads, execution, HTML previews, or
-          automatic URL fetching. Creation is limited per connection and across the service.
-          The retained text budget is 100 MiB plus up to one application-cache
-          copy per paste; metadata, indexes, and database overhead are
-          additional. Reads, writes, and cleanup have bounded concurrency or
-          batch size. Expired data is rejected immediately and physically
-          reclaimed in background batches. Nobody can recall text already
-          copied, downloaded, or displayed. The illustrated CDN is not deployed
+          automatic URL fetching. Creation is rate-limited per connection and
+          per worker. Additional shared creation targets are checked against
+          recently observed submissions; these can overshoot while servers
+          exchange updates. The approximate retained text target is 100 MiB plus
+          an application-cache copy per paste; metadata, indexes, and database
+          overhead are additional. Reads, writes, and cleanup have bounded
+          concurrency or batch size. Expired data is rejected immediately and
+          physically reclaimed in background batches. Storage checks count
+          records, not actual disk usage; replication delays can cause overshoot
+          or a temporary refusal after space is freed. Deletion can take time to
+          reach the other server. Nobody can recall text already copied,
+          downloaded, or displayed. The illustrated CDN is not deployed
           infrastructure. Harper’s native Blob storage holds paste bodies. A
           real CDN remains a separate deployment decision.
         </p>

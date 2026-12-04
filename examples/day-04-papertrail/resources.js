@@ -1,7 +1,9 @@
 import { Resource, databases, transaction, createBlob } from "harper";
+import { visibleUsage, visibleAdmissions } from "./lib/usage.js";
 import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
 import { validate, fail, budgetAllows, SAMPLE } from "./lib/input.js";
-const { PasteMeta, PasteText, PasteCopy, PasteBudget } = databases.advent_day04;
+const { PasteMeta, PasteText, PasteCopy, PasteAdmission } =
+  databases.advent_day04;
 const hash = (key) => createHash("sha256").update(key).digest("hex");
 const json = (data, status = 200) => ({
   status,
@@ -11,24 +13,20 @@ const json = (data, status = 200) => ({
     "X-Robots-Tag": "noindex, nofollow, noarchive",
   },
 });
-// All mutation and read paths share this lock: deletion cannot race a cache fill.
-// This deliberately bounded demo serializes reads; it is not a CDN or throughput benchmark.
-async function locked(fn) {
-  return transaction(async () =>
-    fn(await PasteBudget.lock("shared", { timeout: 3000 })),
-  );
+// Each worker queues only its own creates. Other workers and servers proceed independently.
+// Recount records instead of updating a shared last-write-wins counter.
+let createTail = Promise.resolve();
+async function locallyQueued(fn) {
+  const pending = createTail.then(fn);
+  createTail = pending.catch(() => {});
+  return pending;
 }
-async function remove(meta, q) {
+async function remove(meta) {
   await PasteCopy.delete(meta.id);
   await PasteText.delete(meta.id);
   await PasteMeta.delete(meta.id);
-  q.update({
-    bytes: Math.max(0, (q.bytes || 0) - meta.bytes),
-    count: Math.max(0, (q.count || 0) - 1),
-  });
-  await q.save();
 }
-async function cleanup(q) {
+async function cleanup() {
   const expired = [];
   for await (const m of PasteMeta.search({
     conditions: [
@@ -41,96 +39,94 @@ async function cleanup(q) {
     limit: 20,
   }))
     expired.push(m);
-  for (const m of expired) await remove(m, q);
+  for (const m of expired) await transaction(() => remove(m));
 }
-// Bounded background reclamation, coordinated across workers with the same record lock.
-const cleaner = setInterval(
-  () =>
-    locked(cleanup).catch(() => {
-      /* Retry next interval; expiry reads still fail closed. */
-    }),
-  30000,
-);
+// Duplicate cleanup on different workers is harmless; deletes are idempotent.
+const cleaner = setInterval(() => cleanup().catch(() => {}), 30000);
 cleaner.unref();
 async function create(input) {
-  return locked(async (q) => {
-    const now = Date.now(),
-      bytes = Buffer.byteLength(input.text),
-      minute = Math.floor(now / 60000),
-      day = Math.floor(now / 86400000);
-    const minuteCount = q.minute === minute ? q.minuteCount || 0 : 0,
-      dayCount = q.day === day ? q.dayCount || 0 : 0;
-    if (minuteCount >= 30 || dayCount >= 500)
-      return {
-        ...json(
-          { title: "Shared creation allowance reached. Please try later." },
-          429,
-        ),
-        headers: {
-          "Cache-Control": "no-store",
-          "Retry-After": String(
-            minuteCount >= 30
-              ? 60
-              : Math.ceil((86400000 - (now % 86400000)) / 1000),
+  return locallyQueued(() =>
+    transaction(async () => {
+      const now = Date.now(),
+        bytes = Buffer.byteLength(input.text);
+      const usage = await visibleUsage(PasteMeta.search({ limit: 2000 }));
+      const { minuteCount, dayCount } = await visibleAdmissions(
+        PasteAdmission.search({
+          conditions: [
+            {
+              attribute: "createdAt",
+              comparator: "greater_than_equal",
+              value: Math.floor(now / 86400000) * 86400000,
+            },
+          ],
+          limit: 500,
+        }),
+        now,
+      );
+      if (minuteCount >= 30 || dayCount >= 500)
+        return {
+          ...json(
+            { title: "Observed creation allowance reached. Please try later." },
+            429,
           ),
-        },
-      };
-    if (!budgetAllows(q.bytes || 0, q.count || 0, bytes))
-      return {
-        ...json(
-          {
-            title:
-              "Papertrail is full. Wait for expiration or delete one of your pastes.",
+          headers: {
+            "Cache-Control": "no-store",
+            "Retry-After": String(
+              minuteCount >= 30
+                ? 60
+                : Math.ceil((86400000 - (now % 86400000)) / 1000),
+            ),
           },
-          429,
-        ),
-        headers: { "Cache-Control": "no-store", "Retry-After": "60" },
-      };
-    let id;
-    for (let attempt = 0; attempt < 5; attempt++) {
-      id = randomBytes(16).toString("hex");
-      if (!(await PasteMeta.get(id))) break;
-      id = null;
-    }
-    if (!id) fail("Could not allocate a link.", 503);
-    const key = randomBytes(24).toString("hex"),
-      meta = {
+        };
+      if (!budgetAllows(usage.bytes, usage.count, bytes))
+        return {
+          ...json(
+            {
+              title:
+                "Papertrail is full. Wait for expiration or delete one of your pastes.",
+            },
+            429,
+          ),
+          headers: { "Cache-Control": "no-store", "Retry-After": "60" },
+        };
+      let id;
+      for (let attempt = 0; attempt < 5; attempt++) {
+        id = randomBytes(16).toString("hex");
+        if (!(await PasteMeta.get(id))) break;
+        id = null;
+      }
+      if (!id) fail("Could not allocate a link.", 503);
+      const key = randomBytes(24).toString("hex"),
+        meta = {
+          id,
+          title: input.title,
+          bytes,
+          createdAt: now,
+          expiresAt: now + input.ttl * 1000,
+          deleteHash: hash(key),
+        };
+      await PasteText.put(id, {
         id,
-        title: input.title,
-        bytes,
-        createdAt: now,
-        expiresAt: now + input.ttl * 1000,
-        deleteHash: hash(key),
-      };
-    await PasteText.put(id, {
-      id,
-      content: createBlob(input.text, {
-        type: "text/plain; charset=utf-8",
-        saveBeforeCommit: true,
-      }),
-    });
-    await PasteMeta.put(id, meta);
-    q.update({
-      bytes: (q.bytes || 0) + bytes,
-      count: (q.count || 0) + 1,
-      minute,
-      minuteCount: minuteCount + 1,
-      day,
-      dayCount: dayCount + 1,
-    });
-    await q.save();
-    return json(
-      {
-        id,
-        title: meta.title,
-        bytes,
-        expiresAt: meta.expiresAt,
-        key,
-        path: `/day/4/p/${id}`,
-      },
-      201,
-    );
-  });
+        content: createBlob(input.text, {
+          type: "text/plain; charset=utf-8",
+          saveBeforeCommit: true,
+        }),
+      });
+      await PasteMeta.put(id, meta);
+      await PasteAdmission.put(id, { id, createdAt: now });
+      return json(
+        {
+          id,
+          title: meta.title,
+          bytes,
+          expiresAt: meta.expiresAt,
+          key,
+          path: `/day/4/p/${id}`,
+        },
+        201,
+      );
+    }),
+  );
 }
 export class PasteCreate extends Resource {
   static path = "/day/4/api/create";
@@ -153,72 +149,72 @@ export class PasteSample extends Resource {
 async function read(id, raw = false) {
   validate({ id }, "read");
   const started = performance.now();
-  return locked(async (q) => {
-    const meta = await PasteMeta.get(id);
-    if (!meta)
-      return json(
-        {
-          title: "Paste unavailable. It may have expired or been deleted.",
-          disposition: "unavailable",
-        },
-        404,
-      );
-    if (Date.now() >= meta.expiresAt) {
-      await remove(meta, q);
-      return json(
-        { title: "This paste has expired.", disposition: "expired" },
-        410,
-      );
-    }
-    let copy = await PasteCopy.get(id),
-      disposition = "cache hit";
-    if (!copy) {
-      let source = await PasteText.get(id);
-      if (!source) fail("Content is temporarily unavailable.", 503);
-      // Preserve earlier local links while moving their content out of the record.
-      if (!source.content && typeof source.text === "string") {
-        await PasteText.put(id, {
-          id,
-          content: createBlob(source.text, {
-            type: "text/plain; charset=utf-8",
-            saveBeforeCommit: true,
-          }),
-        });
-        source = await PasteText.get(id);
-      }
-      if (!source.content || typeof source.content.text !== "function")
-        fail("Stored content is unavailable.", 503);
-      copy = { id, text: await source.content.text(), filledAt: Date.now() };
-      await PasteCopy.put(id, copy);
-      disposition = "storage → cache";
-    }
-    // Do not return a body if a read crossed its expiration deadline.
-    if (Date.now() >= meta.expiresAt)
-      return json(
-        { title: "This paste has expired.", disposition: "expired" },
-        410,
-      );
-    if (raw)
-      return {
-        status: 200,
-        body: copy.text,
-        headers: {
-          "Content-Type": "text/plain; charset=utf-8",
-          "Cache-Control": "no-store",
-          "X-Robots-Tag": "noindex, nofollow, noarchive",
-          "Content-Disposition": 'inline; filename="paste.txt"',
-        },
-      };
-    return json({
-      id,
-      title: meta.title,
-      bytes: meta.bytes,
-      expiresAt: meta.expiresAt,
-      text: copy.text,
-      filledAt: copy.filledAt,
-      disposition,
-      serverMs: Math.round((performance.now() - started) * 100) / 100,
-    });
+  const meta = await PasteMeta.get(id);
+  if (!meta)
+    return json(
+      {
+        title: "Paste unavailable. It may have expired or been deleted.",
+        disposition: "unavailable",
+      },
+      404,
+    );
+  if (Date.now() >= meta.expiresAt) {
+    await remove(meta);
+    return json(
+      { title: "This paste has expired.", disposition: "expired" },
+      410,
+    );
+  }
+  let copy = await PasteCopy.get(id),
+    disposition = "cache hit";
+  if (!copy) {
+    let source = await PasteText.get(id);
+    if (!source) fail("Content is temporarily unavailable.", 503);
+    // Read legacy text without rewriting it: a concurrent delete must not recreate a body.
+    const text =
+      source.content && typeof source.content.text === "function"
+        ? await source.content.text()
+        : source.text;
+    if (typeof text !== "string") fail("Stored content is unavailable.", 503);
+    copy = { id, text, filledAt: Date.now() };
+    await PasteCopy.put(id, copy);
+    disposition = "storage → cache";
+  }
+  // Recheck local availability after an asynchronous Blob read/cache fill.
+  // Another server can still lag behind deletion until replication catches up.
+  if (!(await PasteMeta.get(id))) {
+    await PasteCopy.delete(id);
+    return json(
+      { title: "Paste unavailable.", disposition: "unavailable" },
+      404,
+    );
+  }
+  // Do not return a body if a read crossed its expiration deadline.
+  if (Date.now() >= meta.expiresAt)
+    return json(
+      { title: "This paste has expired.", disposition: "expired" },
+      410,
+    );
+  if (raw)
+    return {
+      status: 200,
+      body: copy.text,
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "no-store",
+        "X-Robots-Tag": "noindex, nofollow, noarchive",
+        "Content-Disposition": 'inline; filename="paste.txt"',
+      },
+    };
+  return json({
+    id,
+    title: meta.title,
+    bytes: meta.bytes,
+    expiresAt: meta.expiresAt,
+    text: copy.text,
+    filledAt: copy.filledAt,
+    disposition,
+    serverMs: Math.round((performance.now() - started) * 100) / 100,
   });
 }
 export class PasteRead extends Resource {
@@ -264,7 +260,7 @@ export class PasteDelete extends Resource {
   }
   async post(body) {
     const { id, key } = validate(await body, "delete");
-    return locked(async (q) => {
+    return transaction(async () => {
       const meta = await PasteMeta.get(id);
       if (!meta) return json({ title: "Paste unavailable." }, 404);
       if (
@@ -274,7 +270,7 @@ export class PasteDelete extends Resource {
         )
       )
         fail("The deletion credential does not match.", 403);
-      await remove(meta, q);
+      await remove(meta);
       return json({ deleted: true, purged: true });
     });
   }
@@ -289,7 +285,7 @@ export class PasteList extends Resource {
   }
   async post(body) {
     const { links } = validate(await body, "list");
-    return locked(async () => {
+    return transaction(async () => {
       const pastes = [];
       for (const { id, key } of links) {
         const m = await PasteMeta.get(id);

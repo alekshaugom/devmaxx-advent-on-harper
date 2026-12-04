@@ -8,9 +8,9 @@ const specs={
 4:[
  ['schema','schema.graphql','Separate metadata and text',null,null,'Small metadata records point to bounded text records. All tables remain private.','Paste bodies use Harper native Blob storage outside the metadata record.'],
  ['validate','lib/input.js','Bound and inspect input',null,null,'Enforce UTF-8 size, title length, and allowed expiry choices.','The shared ingress also bounds streamed request bytes before JSON parsing.'],
- ['create','resources.js','Create within the budget','async function create','export class PasteCreate','Serialize admission and reserve storage in the same transaction as creation.','Count and byte caps apply across workers; failures cannot silently bypass the lock.'],
- ['read','resources.js','Validate before serving a copy','async function read','export class PasteRead','Check the authoritative metadata before reading the application cache.','Deleted and expired pastes cannot be resurrected by a cache hit. Browser responses use no-store.'],
- ['delete','resources.js','Delete and purge','export class PasteDelete','export class PasteList','Verify the separate deletion credential, then remove the content and cache copy.','This shares the same lock as reads and fills. Responses already delivered cannot be retracted.']
+ ['create','resources.js','Create within the budget','async function create','export class PasteCreate','Count visible paste records and recent creation receipts before storing a new paste.','No cluster lock or shared counter: replication lag makes aggregate storage and creation targets approximate.'],
+ ['read','resources.js','Validate before serving a copy','async function read','export class PasteRead','Check local availability before and after reading the application cache.','Expiration is checked on each read. Deletion can take time to reach another server; browser responses use no-store.'],
+ ['delete','resources.js','Delete and purge','export class PasteDelete','export class PasteList','Verify the separate deletion credential, then remove the content and cache copy.','Servers exchange deletions in the background. A racing cache fill may linger until its TTL, but cannot bypass missing metadata.']
 ],
 1:[
  ['schema','schema.graphql','Data model',null,null,'Short codes map to destinations. Each click is a separate event; cumulative totals have their own record.','Harper stores these records in the Day 1 database. The tables are private; the application exposes the routes.'],

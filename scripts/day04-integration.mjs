@@ -67,6 +67,7 @@ for (const path of [
   "/PasteText/",
   "/PasteCopy/",
   "/PasteBudget/",
+  "/PasteAdmission/",
   "/advent_day04/PasteText/",
 ])
   assert.notEqual((await fetch(base + path)).status, 200, path);
