@@ -56,7 +56,7 @@ async function publish(e) {
 let initializing;
 async function ensure() {
   if (!initializing)
-    initializing = transaction(async () => {
+    initializing = transaction({}, async () => {
       const row = await Control.lock("community", { timeout: 15000 });
       if (row.payload) return;
       // Establish the locked record's replication version before other writes.
@@ -139,7 +139,7 @@ async function prune(control) {
 }
 async function mutate(fn, { kind = "action", meter = true } = {}) {
   await ensure();
-  return transaction(async () => {
+  return transaction({}, async () => {
     const row = await Control.lock("community", { timeout: 5000 });
     const c = unpack(row);
     if (meter) quota(c, Date.now(), kind);

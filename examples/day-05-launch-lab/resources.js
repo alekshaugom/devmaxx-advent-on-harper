@@ -48,8 +48,8 @@ export class LaunchStart extends Resource {
     const { mode, experiment } = input(await body, "start");
     // Admission has its own transaction so its lock cannot fix the run's
     // replication clock before the run's previous holder version is known.
-    await transaction(budget);
-    return transaction(async () => {
+    await transaction({}, budget);
+    return transaction({}, async () => {
       const id = randomBytes(16).toString("hex"),
         now = Date.now();
       const run = {
@@ -88,8 +88,8 @@ export class LaunchAttempt extends Resource {
     const { run: id } = input(await body, "request");
     // Admission has its own transaction so its lock cannot fix the run's
     // replication clock before the run's previous holder version is known.
-    await transaction(budget);
-    return transaction(async () => {
+    await transaction({}, budget);
+    return transaction({}, async () => {
       const { row, run } = await load(id);
       if (run.attempts >= policy(run).limit)
         fail("This run is complete. Start another comparison.", 409);
@@ -148,8 +148,8 @@ export class LaunchChange extends Resource {
     const { run: id } = input(await body, "change");
     // Admission has its own transaction so its lock cannot fix the run's
     // replication clock before the run's previous holder version is known.
-    await transaction(budget);
-    return transaction(async () => {
+    await transaction({}, budget);
+    return transaction({}, async () => {
       const { row, run } = await load(id);
       if (run.version >= 3)
         fail("Two changes per run are enough to compare freshness.", 409);
