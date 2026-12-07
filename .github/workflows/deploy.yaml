@@ -52,3 +52,31 @@ jobs:
           curl --fail --silent --show-error https://2026.devmaxx-advent.harperfabric.com/day/4/assets/social-preview-v1.png > /dev/null
           curl --fail --silent --show-error https://2026.devmaxx-advent.harperfabric.com/day/5/ | grep -q 'LAUNCH CONTROL'
           curl --fail --silent --show-error https://2026.devmaxx-advent.harperfabric.com/day/6/ | grep -q 'Commonroom'
+
+      - name: Verify live demo operations
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const base = 'https://2026.devmaxx-advent.harperfabric.com';
+          async function request(path, data) {
+            const response = await fetch(base + path, {
+              signal: AbortSignal.timeout(30000),
+              ...(data ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)} : {}),
+            });
+            const value = await response.json();
+            assert.ok(response.ok, path + ': ' + response.status + ' ' + (value.title || ''));
+            return value;
+          }
+          const feed = await request('/day/6/api/state', {viewer:'all'});
+          assert.equal(feed.profiles.filter(p => p.fictional).length, 30);
+          assert.ok(feed.entries.length > 0);
+          const run = await request('/day/5/api/start', {mode:'ttl'});
+          assert.equal(run.limit, 60);
+          for (let i = 0; i < 2; i++) {
+            const result = await request('/day/5/api/request', {run:run.id});
+            assert.equal(result.receipt.status, 302);
+          }
+          const state = await request('/day/5/api/state/' + run.id);
+          assert.equal(state.persistedClicks, 2);
+          console.log('Live feed, request handling, and click persistence verified.');
+          JS

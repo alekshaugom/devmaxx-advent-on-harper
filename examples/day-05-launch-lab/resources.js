@@ -46,8 +46,10 @@ export class LaunchStart extends Resource {
   }
   async post(body) {
     const { mode, experiment } = input(await body, "start");
+    // Admission has its own transaction so its lock cannot fix the run's
+    // replication clock before the run's previous holder version is known.
+    await transaction(budget);
     return transaction(async () => {
-      await budget();
       const id = randomBytes(16).toString("hex"),
         now = Date.now();
       const run = {
@@ -84,8 +86,10 @@ export class LaunchAttempt extends Resource {
   }
   async post(body) {
     const { run: id } = input(await body, "request");
+    // Admission has its own transaction so its lock cannot fix the run's
+    // replication clock before the run's previous holder version is known.
+    await transaction(budget);
     return transaction(async () => {
-      await budget();
       const { row, run } = await load(id);
       if (run.attempts >= policy(run).limit)
         fail("This run is complete. Start another comparison.", 409);
@@ -95,6 +99,7 @@ export class LaunchAttempt extends Resource {
       run.attempts++;
       // A tiny explicit admission policy demonstrates rejection without applying pressure.
       const allowed = run.accepted < policy(run).allowance;
+      let click;
       let receipt = {
         number: run.attempts,
         at: now,
@@ -109,12 +114,7 @@ export class LaunchAttempt extends Resource {
         if (hit) run.cacheHits++;
         if (run.mode !== "direct") run.cache = copy;
         const clickId = `${id}:${run.attempts}`;
-        await LaunchClick.put(clickId, {
-          id: clickId,
-          run: id,
-          version: copy.version,
-          createdAt: now,
-        });
+        click = { id: clickId, run: id, version: copy.version, createdAt: now };
         run.accepted++;
         run.clickWrites++;
         receipt = {
@@ -132,7 +132,9 @@ export class LaunchAttempt extends Resource {
       receipt.handlerMs = Math.round((performance.now() - start) * 100) / 100;
       run.receipts.push(receipt);
       row.update({ payload: JSON.stringify(run) });
+      // Save the held record first; the click remains atomic with this update.
       await row.save();
+      if (click) await LaunchClick.put(click.id, click);
       return json({ ...view(run), receipt });
     });
   }
@@ -144,21 +146,23 @@ export class LaunchChange extends Resource {
   }
   async post(body) {
     const { run: id } = input(await body, "change");
+    // Admission has its own transaction so its lock cannot fix the run's
+    // replication clock before the run's previous holder version is known.
+    await transaction(budget);
     return transaction(async () => {
-      await budget();
       const { row, run } = await load(id);
       if (run.version >= 3)
         fail("Two changes per run are enough to compare freshness.", 409);
       run.version++;
       run.controlWrites++;
+      if (run.mode === "invalidate") run.cache = null;
+      row.update({ payload: JSON.stringify(run) });
+      await row.save();
       await LaunchDestination.put(id, {
         id,
         version: run.version,
         destination: `/day/5/destination/${run.version}`,
       });
-      if (run.mode === "invalidate") run.cache = null;
-      row.update({ payload: JSON.stringify(run) });
-      await row.save();
       return json(view(run));
     });
   }

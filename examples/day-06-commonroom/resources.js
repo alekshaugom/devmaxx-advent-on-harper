@@ -59,6 +59,10 @@ async function ensure() {
     initializing = transaction(async () => {
       const row = await Control.lock("community", { timeout: 15000 });
       if (row.payload) return;
+      // Establish the locked record's replication version before other writes.
+      // This provisional value is only visible if the whole transaction commits.
+      row.update({ payload: "{}" });
+      await row.save();
       const now = Date.now();
       for (const p of profiles)
         await Profile.put(p.id, { id: p.id, payload: JSON.stringify(p) });
@@ -139,6 +143,9 @@ async function mutate(fn, { kind = "action", meter = true } = {}) {
     const row = await Control.lock("community", { timeout: 5000 });
     const c = unpack(row);
     if (meter) quota(c, Date.now(), kind);
+    // Establish the holder's version before the callback writes other records.
+    row.update({ payload: JSON.stringify(c) });
+    await row.save();
     const result = await fn(c);
     if (result?.skip) return result;
     await prune(c);
