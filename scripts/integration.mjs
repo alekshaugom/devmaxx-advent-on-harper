@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 const base = process.env.TEST_BASE_URL || 'http://localhost:10426';
 const req = (path, options={}) => fetch(base + path, { ...options, redirect:'manual', signal:options.signal || AbortSignal.timeout(10000) });
 const create = (data) => req('/day/1/api/links', {method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});
@@ -7,8 +7,11 @@ const hub = await req('/'); assert.equal(hub.status,200); assert.match(await hub
 const days = await (await req('/days.json')).json();
 assert.equal(days.length,31); assert.equal(days[0].href,'/day/1/');
 assert.equal(days[1].href,'/day/2/');
-assert.ok(days.slice(0,4).every(day => day.status === 'published'));
-assert.ok(days.slice(4).every(day => day.status === 'planned' && (day.preview === true ? day.href === `/day/${day.day}/` : day.href === null)));
+const manifest = JSON.parse(await readFile(new URL('../hub/days.json', import.meta.url), 'utf8'));
+for (const day of days) {
+  assert.equal(day.status, manifest.find(entry => entry.day === day.day).status);
+  assert.equal(day.href, day.status === 'published' || day.preview === true ? `/day/${day.day}/` : null);
+}
 for (const day of days.filter(day => day.preview === true)) assert.equal((await req(day.href)).status,200);
 for (const path of ['/day/1/', '/day/1/style.css', '/day/1/app.js', '/assets/harper-white.svg', '/assets/harper-black.svg']) assert.equal((await req(path)).status,200);
 // Simulate repeated landing-page loads on one connection without spending write capacity.
