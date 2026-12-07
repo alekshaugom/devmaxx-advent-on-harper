@@ -41,10 +41,11 @@ export async function boundedBody(body, maxBytes=8192, timeoutMs=5000) {
 }
 const staticPaths = new Set(['/', '/day/1', '/day/1/', '/assets/social-preview-v1.png', '/hub.css', '/hub.js', '/days.json', '/assets/harper-white.svg', '/assets/harper-black.svg', '/day/1/style.css', '/day/1/app.js', '/day/1/assets/harper-white.svg', '/day/2', '/day/2/', '/day/2/style.css', '/day/2/app.js', '/day/3', '/day/3/', '/day/3/style.css', '/day/3/app.js']);
 for(const file of ['', '/', '/style.css','/app.js','/input.js'])staticPaths.add('/day/4'+file);
-for(const day of [1,2,3,4,5,6])for(const file of ['code.js','code.css','code.json','assets/social-preview-v1.png'])staticPaths.add(`/day/${day}/${file}`);
-for(const day of [5,6])for(const file of ['', '/', '/style.css','/app.js','/frame.css'])staticPaths.add(`/day/${day}${file}`);
+for(const day of [1,2,3,4,5,6,7])for(const file of ['code.js','code.css','code.json','assets/social-preview-v1.png'])staticPaths.add(`/day/${day}/${file}`);
+for(const day of [5,6,7])for(const file of ['', '/', '/style.css','/app.js','/frame.css'])staticPaths.add(`/day/${day}${file}`);
 export function requestClass(request) {
-  if (/^\/day\/[56](?:\/|$)/.test(request.pathname)) {
+  if (request.pathname.startsWith('/day/7/api/')) return request.method==='POST'?'chatWrite':'chatRead';
+  if (/^\/day\/[567](?:\/|$)/.test(request.pathname)) {
     if(staticPaths.has(request.pathname)&&['GET','HEAD'].includes(request.method))return 'static';
     if(request.pathname==='/day/6/api/state')return 'weekendRead';
     return request.method==='POST'?'weekendWrite':'weekendRead';
@@ -63,6 +64,8 @@ export function requestClass(request) {
 export function installSecurity(server) {
   // Separate counters and concurrency pools: browsing cannot consume write capacity.
   const policies = {
+    chatWrite:{admit:createLimiter({clientLimit:180,totalLimit:1200}),active:0,concurrent:16,label:'chat actions'},
+    chatRead:{admit:createLimiter({clientLimit:240,totalLimit:1800}),active:0,concurrent:40,label:'chat reads'},
     weekendWrite:{admit:createLimiter({clientLimit:40,totalLimit:80}),active:0,concurrent:8,label:'weekend demo actions'},
     weekendRead:{admit:createLimiter({clientLimit:180,totalLimit:600}),active:0,concurrent:24,label:'weekend demo reads'},
     pasteWrite:{admit:createLimiter({clientLimit:5,totalLimit:30,maxClients:1000}),active:0,concurrent:4,label:'paste creation requests'},
@@ -97,6 +100,7 @@ export function installSecurity(server) {
     if(policy)policy.active++;
     try {
       if(request.method==='POST') {
+        if(path.startsWith('/day/7/') && request.headers.get('origin') && !['http://localhost:10426','http://127.0.0.1:10426','https://2026.devmaxx-advent.harperfabric.com'].includes(request.headers.get('origin')))return reply(403,'Use the same site to send chat requests.');
         if(!/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type')||''))return reply(415,'Send application/json.');
         if(request.headers.get('content-encoding') && request.headers.get('content-encoding')!=='identity')return reply(415,'Compressed request bodies are not supported.');
         const maxBody=path==='/day/4/api/create'?400000:path==='/day/4/api/list'?12000:8192;
@@ -106,7 +110,7 @@ export function installSecurity(server) {
           const bytes=await boundedBody(original,maxBody);
           let parsed;try {parsed=JSON.parse(bytes.toString('utf8'));}catch{return reply(400,'Provide valid JSON.');}
           let clean;
-          if(/^\/day\/[56]\/api\/[a-z]+$/.test(path)) {
+          if(/^\/day\/[567]\/api\/[a-z]+$/.test(path)) {
             if(!parsed || typeof parsed!=='object' || Array.isArray(parsed))return reply(400,'Send a JSON object.');
             clean=parsed; // Each weekend resource validates and allowlists its own fields.
           } else if(/^\/day\/4\/api\/(create|sample|delete|list)$/.test(path)) {
@@ -141,9 +145,9 @@ export function installSecurity(server) {
         }
       }
       const response=await next(request);
-      if(response?.handlesHeaders && response.body?.on)response.body.on('headers', outgoing=>{for(const [key,value] of Object.entries(securityHeaders))outgoing.setHeader(key,value);});
+      if(response?.handlesHeaders && response.body?.on)response.body.on('headers', outgoing=>{for(const [key,value] of Object.entries(securityHeaders))outgoing.setHeader(key,value);if(path.startsWith('/day/7/'))outgoing.setHeader('X-Robots-Tag','noindex, nofollow, noarchive');});
       if(response){response.headers ||= {};
-        if(path.startsWith('/day/4/')){if(typeof response.headers.set==='function')response.headers.set('X-Robots-Tag','noindex, nofollow, noarchive');else response.headers['X-Robots-Tag']='noindex, nofollow, noarchive';}
+        if(path.startsWith('/day/4/') || path.startsWith('/day/7/')){if(typeof response.headers.set==='function')response.headers.set('X-Robots-Tag','noindex, nofollow, noarchive');else response.headers['X-Robots-Tag']='noindex, nofollow, noarchive';}
 for(const [key,value] of Object.entries(securityHeaders)){
         if(typeof response.headers.set==='function')response.headers.set(key,value);else response.headers[key]=value;
       }}

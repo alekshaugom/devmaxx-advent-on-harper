@@ -57,9 +57,13 @@ Day 5’s Launch Control and Day 6’s Commonroom use the existing Build Season 
 
 Run `npm run dev`, then visit [Day 5](http://localhost:10426/day/5/) and [Day 6](http://localhost:10426/day/6/). Day 5 compares bounded shortener reads and cache freshness. Day 6 includes 30 fictional profiles, scheduled November–December conversations, source cards, three AI-generated Blob photos, browser-key guest participation, and whole-thread retention. See each example README for budgets and limitations. `npm run test:weekend` exercises both against the isolated local instance.
 
+## Day 7 — Switchboard
+
+A support-chat widget and a separately paired support desk, with browser-cookie recovery, ordered persistent messages, and 24-hour inactivity deletion. Start with `INCLUDE_DRAFTS=1 npm run dev` and open [Day 7 locally](http://localhost:10426/day/7/). Pair another browser from the widget to try both sides. [Open Switchboard](https://2026.devmaxx-advent.harperfabric.com/day/7/). See [implementation and retention notes](examples/day-07-switchboard/README.md).
+
 ## Status and approach
 
-Days 1 through 6 are published; the remaining tiles are planned. Each day will include source, a runnable demo when ready, design decisions, verification steps, and limitations. AI helps implement and review the work; tests and visible outcomes are the evidence behind the claims.
+Days 1 through 7 are published; the remaining tiles are planned. Each day will include source, a runnable demo when ready, design decisions, verification steps, and limitations. AI helps implement and review the work; tests and visible outcomes are the evidence behind the claims.
 
 Devmaxx’s quiz and simulator are separate activities. This repository is an independent companion, not an official submission or a copy of their questions, answers, or simulator solutions.
 
@@ -102,7 +106,8 @@ Fabric organization and cluster created for this project:
 | `/day/4/` | Day 4 Papertrail |
 | `/day/5/` | Day 5 Launch Control |
 | `/day/6/` | Day 6 Commonroom |
-| `/day/7/` onward | Reserved for unpublished builds |
+| `/day/7/` | Day 7 Switchboard support chat |
+| `/day/8/` onward | Reserved for unpublished builds |
 | `/r/:id` | Compatibility redirect for previously created Day 1 links |
 
 Deploy the combined application to the **same cluster and component** as the series grows. No new cluster or hostname per day. Each example uses a distinct database (`advent_day01`, `advent_day02`, etc.) and path prefix. These namespaces prevent accidental naming collisions, not resource or security isolation: all days share cluster capacity and the component deployment lifecycle.

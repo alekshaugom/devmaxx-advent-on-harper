@@ -1,0 +1,8 @@
+type SupportRoom @table(database: "advent_day07") {
+  id: ID @primaryKey
+  payload: String
+}
+type SupportControl @table(database: "advent_day07") {
+  id: ID @primaryKey
+  payload: String
+}

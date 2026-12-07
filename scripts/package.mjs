@@ -25,7 +25,7 @@ export async function assembleHub({ archive = false } = {}) {
     await cp(resolve(source,'lib'), resolve(target,'lib'), { recursive: true });
     await cp(resolve(source,'web'), resolve(dest,'web/day',String(day.day)), { recursive: true });
     if(day.day===4)await copyFile(resolve(source,'lib/input.js'),resolve(dest,'web/day/4/input.js'));
-    if([5,6].includes(day.day))await copyFile(resolve(root,'shared/daily-frame.css'),resolve(dest,'web/day',String(day.day),'frame.css'));
+    if([5,6,7].includes(day.day))await copyFile(resolve(root,'shared/daily-frame.css'),resolve(dest,'web/day',String(day.day),'frame.css'));
     await writeWalkthrough(day.day,resolve(dest,'web/day',String(day.day)));
   }
   // Publication is explicit: the calendar never invents a live build based on date.

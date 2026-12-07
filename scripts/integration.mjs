@@ -57,3 +57,6 @@ assert.equal(after.count-before.count,40);
 for (const path of ['/ShortLink/', '/ClickEvent/', '/ClickTotal/', '/CreationQuota/']) assert.ok([401,403,404].includes((await req(path)).status), `${path} should not expose raw tables`);
 await writeFile(new URL('../.harper/verified-link.json', import.meta.url),JSON.stringify(link));
 console.log('PASS: hub calendar, namespaced routes/assets, legacy links, public creation, URL validation, unknown link, 40 concurrent redirects, exact recorded count, live SSE, private raw tables.');
+
+// Exercise Day 7 only when explicitly included in this local build.
+if (days.some(day => day.day === 7 && (day.status === "published" || day.preview))) await import("./day07-integration.mjs");

@@ -74,7 +74,14 @@
   {
     "day": 7,
     "title": "Chat messaging",
-    "status": "planned"
+    "status": "published",
+    "example": "day-07-switchboard",
+    "summary": "A support widget, a paired support desk, and conversations that survive reconnects.",
+    "capabilities": [
+      "Persistent chat",
+      "Live subscriptions",
+      "Browser sessions"
+    ]
   },
   {
     "day": 8,

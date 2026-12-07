@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="A real support conversation, powered by Harper. Pair two browsers, reconnect, and explore the code."
+    />
+    <title>Switchboard · Day 7</title>
+    <link rel="stylesheet" href="/day/7/frame.css" />
+    <link rel="stylesheet" href="/day/7/style.css" />
+    <link rel="stylesheet" href="/day/7/code.css" />
+    <script defer src="/day/7/app.js"></script>
+    <script defer src="/day/7/code.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#playground">Skip to the demo</a>
+    <header class="site-header">
+      <nav class="top" aria-label="Main navigation">
+        <div class="brand">
+          Advent on <a href="https://www.harper.fast/">Harper</a>
+        </div>
+        <div class="page-links">
+          <a href="/">Advent hub</a
+          ><a href="#code-walkthrough">Explore the code</a
+          ><a
+            href="https://www.devmaxx.dev/advent/day/7"
+            target="_blank"
+            rel="noreferrer"
+            >DevMax Challenge ↗</a
+          >
+        </div>
+      </nav>
+    </header>
+    <main class="day-main">
+      <section class="intro">
+        <div>
+          <p class="eyebrow">DAY 07 / CHAT MESSAGING</p>
+          <h1>A little window.<br /><em>A real connection.</em></h1>
+          <p class="lede">
+            A customer on one side. A person on the other.<br />Send a message,
+            leave, and pick up where you left off.
+          </p>
+        </div>
+        <aside class="intro-note">
+          <div class="note-top">SWITCHBOARD / DAY 07</div>
+          <h2>Close the window.<br />Keep the conversation.</h2>
+          <p>
+            Persistent messages. Live delivery.<br />A support desk you can try
+            yourself.
+          </p>
+          <div class="tags">
+            <span>Browser sessions</span><span>Real-time chat</span>
+          </div>
+          <span class="connection">Live on Harper · Private support conversations</span>
+        </aside>
+      </section>
+      <div class="section-heading">
+        <div class="panel-title">
+          <span class="section-number">01</span>
+          <h2 id="demo-heading">Make yourself at home</h2>
+        </div>
+        <p>A fictional shop. Real messages between browsers.</p>
+      </div>
+      <section class="lab" id="playground">
+        <div class="ribbon">
+          <strong>FIELDWORK / EVERYDAY GOODS</strong
+          ><span class="demo-tag">SUPPORT CHAT DEMO</span>
+        </div>
+        <div id="storefront" class="storefront">
+          <div class="shop-copy">
+            <p class="eyebrow">LESS STUFF. BETTER DAYS.</p>
+            <h2>Good things.<br />For the everyday.</h2>
+            <p>
+              A bag for the long way home. A notebook for the next idea.
+              Thoughtfully made essentials for wherever the day takes you.
+            </p>
+            <div class="shop-tags">
+              <span>Built to last</span><span>Made to go places</span>
+            </div>
+            <p class="shop-help">
+              A question about your order?<br /><button
+                class="text-button"
+                id="open-inline"
+              >
+                Let’s talk ↗
+              </button>
+            </p>
+          </div>
+          <div
+            class="product-art"
+            aria-label="Illustrated Fieldwork canvas tote"
+          >
+            <div class="product-label">THE EVERYDAY TOTE / NO. 007</div>
+            <div class="tote">
+              <div class="handle"></div>
+              <div class="bag">
+                <span
+                  >fieldwork<span class="bag-small"
+                    >TAKE THE LONG WAY HOME.</span
+                  ></span
+                >
+              </div>
+            </div>
+            <span class="art-caption">A little room for everything.</span>
+          </div>
+        </div>
+        <div id="support-home" class="support-home" hidden>
+          <div>
+            <p class="eyebrow">THE OTHER SIDE OF THE CONVERSATION</p>
+            <h2>Your support desk.</h2>
+            <p>
+              Reply as a person. This desk can access only the conversation
+              opened through your private link.
+            </p>
+          </div>
+          <div id="support-help" class="panel">
+            <h3>Open your private support link.</h3>
+            <p>
+              In the customer chat, choose <strong>Get support link</strong>,
+              copy the link, and open it in this browser. You’ll connect
+              automatically.
+            </p>
+            <p>No username, password, or code to enter.</p>
+          </div>
+        </div>
+        <div class="demo-strip">
+          <span class="status-dot"></span>
+          <p>No team is on standby. <strong>You can try both sides.</strong></p>
+          <a href="#playground" target="_blank" rel="noopener"
+            >Use “Get support link” in the chat</a
+          >
+        </div>
+      </section>
+      <div class="learning-grid">
+        <section class="panel">
+          <p class="eyebrow">YOUR TWO-BROWSER TEST</p>
+          <h2>Be the customer.<br />Then be the support team.</h2>
+          <ol class="explanation">
+            <li>
+              <strong>Open the chat in the corner.</strong>
+              <p>Start a conversation and send your first message.</p>
+            </li>
+            <li>
+              <strong>Choose “Get support link.”</strong>
+              <p>
+                Copy the private link and paste it into the address bar of
+                Safari, Chrome, Firefox, or Edge. The support conversation opens
+                automatically.
+              </p>
+            </li>
+            <li>
+              <strong>Send a reply from the other side.</strong>
+              <p>
+                Watch it arrive here. Close this tab and return in the same
+                browser to recover your chat.
+              </p>
+            </li>
+          </ol>
+          <a class="text-link" href="#playground" target="_blank" rel="noopener"
+            >Get your private link from the chat widget ↗</a
+          >
+        </section>
+        <section class="panel">
+          <p class="eyebrow">WHAT HAPPENS WHEN YOU LEAVE?</p>
+          <h2>Your conversation has a memory.</h2>
+          <div class="policy-row">
+            <b>Minimize</b><span>Hide the widget. The chat stays here.</span>
+          </div>
+          <div class="policy-row">
+            <b>Come back</b
+            ><span
+              >A browser cookie restores your chat. Messages live in Harper, not
+              in the cookie.</span
+            >
+          </div>
+          <div class="policy-row">
+            <b>End</b><span>Keep a read-only transcript until it expires.</span>
+          </div>
+          <div class="policy-row">
+            <b>Delete</b
+            ><span
+              >Remove this transcript and its access credentials from the
+              application.</span
+            >
+          </div>
+          <div class="scope-note">
+            <h3>24 hours of inactivity, then gone.</h3>
+            <p>
+              Sending a message or deliberately reopening the chat restarts the
+              clock. Background connections do not. This is a demo: please don’t
+              send sensitive information. Clearing browser cookies loses access.
+            </p>
+          </div>
+        </section>
+      </div>
+      <section class="experiments">
+        <div class="section-heading">
+          <div class="panel-title">
+            <span class="section-number">02</span>
+            <h2>Try the edges</h2>
+          </div>
+          <p>Real connections, visible behavior.</p>
+        </div>
+        <div class="experiment-grid">
+          <article>
+            <span class="experiment-label">01 / GO OFFLINE</span>
+            <h3>Miss a moment. Catch up.</h3>
+            <p>
+              Use “Pause connection” in the chat details. Send messages from the
+              other browser. Reconnect and recover the stored transcript in
+              order.
+            </p>
+          </article>
+          <article>
+            <span class="experiment-label">02 / RETURN LATER</span>
+            <h3>The cookie is your key.</h3>
+            <p>
+              Close this tab and return using the same browser and hostname.
+              Your conversation returns while its 24-hour window is still open.
+            </p>
+          </article>
+          <article>
+            <span class="experiment-label">03 / END OR DELETE</span>
+            <h3>Different endings.</h3>
+            <p>
+              End the conversation to stop new messages. Delete it to remove the
+              transcript on both sides. Start fresh when you’re ready.
+            </p>
+          </article>
+        </div>
+      </section>
+      <details>
+        <summary>
+          Under the hood: persistence, cookies, live delivery, and demo
+          boundaries
+        </summary>
+        <p>
+          Each conversation is one bounded Harper record, locked for message
+          writes. Client-generated message IDs make retries safe; the server
+          assigns the order. Native subscriptions notify the authorized browser
+          to reconcile the transcript. A periodic read also repairs missed
+          notifications. This demo fetches the whole transcript, capped at 200
+          messages, rather than implementing large-history pagination.
+        </p>
+        <p>
+          Separate HttpOnly, SameSite=Strict cookies identify customer and
+          support. HTTPS cookies also use Secure. Only credential hashes are
+          persisted. A private support link grants access to just one
+          conversation until it expires or is deleted. Creating a replacement
+          link revokes previous support access. Its secret stays in the URL
+          fragment until exchanged for a cookie, then is removed from the
+          address bar. Links are never published in indexes, sitemaps,
+          robots.txt, or llms.txt. Search directives discourage indexing; access
+          is enforced by the secret credential. No verified identity, account
+          recovery, or production support-team login is included.
+        </p>
+        <p>
+          Expiry prevents access immediately. A cleanup task removes expired
+          application records within a minute while Harper runs, or after it
+          starts again. Deleting application records does not promise erasure
+          from database transaction logs or backups. No transcript is
+          intentionally written to application logs. The demo allows 100 new
+          conversations per UTC day, 100 active conversations, 200 messages per
+          chat, and 30 sends per minute per participant. Presence means a recent
+          heartbeat, not that a person has read a message. Cross-region
+          consistency and large-scale throughput are not verified.
+        </p>
+      </details>
+      <section
+        id="code-walkthrough"
+        data-code-walkthrough="7"
+        aria-label="Backend code walkthrough"
+      ></section>
+      <footer class="site-footer">
+        <a href="/day/6/">← Day 6: Commonroom</a
+        ><span>ADVENT ON HARPER / DAY 07 · SWITCHBOARD</span
+        ><a href="/">Back to the calendar ↗</a>
+      </footer>
+    </main>
+    <button
+      id="launcher"
+      class="launcher"
+      aria-expanded="false"
+      aria-controls="chat"
+    >
+      <span aria-hidden="true">↗</span> Chat with us
+      <span id="unread" hidden>•</span>
+    </button>
+    <section id="chat" class="chat" aria-label="Support conversation" hidden>
+      <header class="chat-header">
+        <div class="chat-avatar">f.</div>
+        <div>
+          <strong id="chat-title">Fieldwork support</strong
+          ><span id="presence">No support person connected</span>
+        </div>
+        <button id="minimize" aria-label="Minimize chat">−</button>
+      </header>
+      <div class="chat-intro" id="chat-intro">
+        <p>A small window. A real person on each side.</p>
+        <p>
+          This is a demo with no staff on standby. Start a chat, then open its
+          private support link in another browser to reply.
+        </p>
+        <button id="start" class="primary">Start a conversation</button
+        ><small
+          >Saved for 24 hours after your last message or return. Please don’t
+          share sensitive information.</small
+        >
+      </div>
+      <div id="conversation" hidden>
+        <div
+          id="messages"
+          class="messages"
+          role="log"
+          aria-label="Messages"
+          aria-live="polite"
+        ></div>
+        <div id="ended" class="ended" hidden>
+          This conversation has ended. You can still read it until it expires.
+        </div>
+        <form id="send-form">
+          <label class="sr-only" for="message">Your message</label
+          ><textarea
+            id="message"
+            rows="2"
+            maxlength="2000"
+            placeholder="Write a message…"
+            required
+          ></textarea
+          ><button id="send" class="primary" type="submit">Send ↗</button>
+        </form>
+        <div id="pending" class="pending" hidden>
+          <span id="pending-text"></span><button id="retry">Retry send</button>
+        </div>
+        <div class="chat-actions">
+          <button id="invite">Get support link</button
+          ><button id="end">End chat</button>
+        </div>
+        <details class="chat-details">
+          <summary>Connection & conversation details</summary>
+          <p id="connection-state">Connecting…</p>
+          <p id="expiry"></p>
+          <button id="pause">Pause connection</button
+          ><button id="delete" class="danger">Delete conversation</button>
+          <p>“Sent” means stored by Harper. It does not mean read.</p>
+        </details>
+      </div>
+      <p id="notice" class="notice" role="status"></p>
+      <footer class="chat-footer">
+        SWITCHBOARD <span>POWERED BY HARPER</span>
+      </footer>
+    </section>
+    <dialog id="pair-dialog">
+      <button
+        id="close-pair"
+        class="dialog-close"
+        aria-label="Close support link"
+      >
+        ×
+      </button>
+      <p class="eyebrow">CONNECT THE OTHER SIDE</p>
+      <h2>Two browsers. One conversation.</h2>
+      <p>
+        Copy this link into another browser’s address bar. It opens this
+        conversation as support automatically—no login or code to enter.
+      </p>
+      <label for="support-url">Private support link</label>
+      <input id="support-url" readonly autocomplete="off" spellcheck="false" />
+      <button id="copy-code" class="primary">Copy support link</button>
+      <a id="open-desk" target="_blank" rel="noopener noreferrer"
+        >Open support ↗</a
+      >
+      <p class="muted">
+        Only people with this link can open this conversation as support. It
+        works until the conversation expires or is deleted. Creating another
+        link replaces previous support access. Keep it private.
+      </p>
+      <p id="copy-status" role="status"></p>
+    </dialog>
+  </body>
+</html>

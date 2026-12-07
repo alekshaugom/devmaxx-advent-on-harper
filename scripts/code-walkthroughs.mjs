@@ -2,9 +2,17 @@ import { readFile, writeFile, copyFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { format } from 'prettier';
 const root=resolve(import.meta.dirname,'..');
-const examples={1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom'};
+const examples={1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard'};
 // Excerpts are extracted from the deployed source, never maintained as parallel implementations.
 const specs={
+7:[
+ ['schema','schema.graphql','Keep the transcript private',null,null,'One bounded conversation record contains ordered messages and hashed credentials.','The demo caps conversations at 200 messages; raw tables are private.'],
+ ['send','lib/domain.js','Retry without duplicate messages',null,null,'A client ID survives retries. Messages receive their sequence inside the conversation transaction.','A retry returns the original message; reusing its ID with different text is rejected.'],
+ ['identity','resources.js','Remember this browser','function credential','async function change','HttpOnly cookies carry random credentials. Harper stores only their hashes.','Customer and support cookies are separate. No credential goes into a query string.'],
+ ['transaction','resources.js','Serialize each conversation','async function change','export class ChatStart','A conversation record lock surrounds authorization, mutation, and the persisted result.','Ordering and retry checks run inside the same transaction; separate conversations have separate locks.'],
+ ['pair','resources.js','Open a private support link','export class ChatPair','let streams','A private link exchanges its fragment secret for a browser cookie, granting access to one conversation.','The link lasts until conversation expiry or deletion. Creating a replacement revokes earlier support access.'],
+ ['live','resources.js','Reconnect and expire','export class ChatEvents',null,'A conversation subscription prompts the client to fetch authoritative stored messages.','Expiry is enforced on every read; a bounded sweeper removes inactive conversations.']
+],
 5:[
  ['schema','schema.graphql','Keep each run isolated',null,null,'A private destination, bounded run, and individual click records expire after one hour.','The day has its own database and never changes Day 1 campaigns.'],
  ['resolve','lib/domain.js','Inspect freshness',null,null,'A cache copy reduces destination reads while introducing a freshness deadline.','Explicit invalidation clears that copy when the destination changes.'],
