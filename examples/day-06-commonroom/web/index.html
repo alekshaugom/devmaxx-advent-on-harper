@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A small, lively fictional community. Explore persistent social feeds and live delivery on Harper."
+    />
+    <title>Commonroom · Day 6</title>
+    <link rel="stylesheet" href="/day/6/style.css" />
+    <script type="module" src="/day/6/app.js"></script>
+    <link rel="stylesheet" href="/day/6/frame.css" />
+    <link rel="stylesheet" href="/day/6/code.css" />
+    <script defer src="/day/6/code.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#playground">Skip to the playground</a>
+    <header class="site-header">
+      <nav class="top" aria-label="Main navigation">
+        <div class="brand">
+          Advent on <a href="https://www.harper.fast/">Harper</a>
+        </div>
+        <div class="page-links">
+          <a href="/">Advent hub</a
+          ><a href="#code-walkthrough">Explore the code</a
+          ><a
+            href="https://www.devmaxx.dev/advent/day/6"
+            target="_blank"
+            rel="noreferrer"
+            >DevMax Challenge ↗</a
+          >
+        </div>
+      </nav>
+    </header>
+    <main class="day-main">
+      <section class="intro">
+        <div>
+          <p class="eyebrow">DAY 06 / SOCIAL NEWS FEED</p>
+          <h1>One small community.<br /><em>Many conversations.</em></h1>
+          <p class="lede">
+            Publish a story. Watch it travel.<br />Explore how Harper stores a
+            social graph and keeps readers up to date.
+          </p>
+        </div>
+        <aside class="intro-note">
+          <div class="note-top">COMMONROOM / DAY 06</div>
+          <h2>Persist the story.<br />Share the change.</h2>
+          <p>
+            Thirty fictional neighbors. Two months of conversations.<br />Join
+            as a guest and see your own updates arrive.
+          </p>
+          <div class="tags">
+            <span>Social graph</span><span>Blob storage</span
+            ><span>Live updates</span>
+          </div>
+          <span class="connection"
+            >Live on Harper · One shared, bounded community</span
+          >
+        </aside>
+      </section>
+      <div class="section-heading">
+        <div class="panel-title">
+          <span class="section-number">01</span>
+          <h2>Follow the conversation</h2>
+        </div>
+        <p>Choose a reader. Publish a post. Watch another window.</p>
+      </div>
+      <section class="lab community-lab" id="playground">
+        <div class="ribbon">
+          <strong>COMMONROOM / LIVE FEED</strong><span class="live-dot"></span
+          ><span id="connection">Connecting to Harper</span
+          ><span class="ribbon-note"
+            >30 fictional neighbors. Real persistence. Shared live
+            updates.</span
+          >
+        </div>
+        <div class="layout">
+          <aside class="left">
+            <p class="step">READER / SOCIAL GRAPH</p>
+            <div class="view-picker">
+              <label for="viewer">See the world through</label
+              ><select id="viewer">
+                <option value="all">The whole community</option></select
+              ><small
+                >Viewpoints are read-only. Post as your own guest
+                profile.</small
+              >
+            </div>
+            <nav class="filters" aria-label="Feed filter">
+              <button data-filter="all" class="selected">
+                ◉ &nbsp; Community feed</button
+              ><button data-filter="following">⌁ &nbsp; Following</button
+              ><button data-filter="news">↗ &nbsp; Linked stories</button
+              ><button data-filter="photos">▧ &nbsp; Photo journal</button>
+            </nav>
+            <button id="join-top" class="primary wide">
+              Join the conversation</button
+            ><button id="design-open" class="outline">
+              How this feed works ↗
+            </button>
+            <p class="disclosure">
+              Fictional people and planned conversations. Generated photos are
+              illustrations. Linked news cards point to real sources. Guest
+              posts are labeled separately.
+            </p>
+          </aside>
+          <div class="feed-column">
+            <div class="feed-heading">
+              <div>
+                <div class="eyebrow">POSTS / CHRONOLOGICAL ORDER</div>
+                <h2 id="feed-title">Around the commonroom</h2>
+              </div>
+            </div>
+            <section class="composer">
+              <div id="identity-line">
+                <span class="avatar guest">+</span>
+                <div>
+                  <strong>There’s room for your story.</strong
+                  ><small>Create a guest profile. No email or password.</small>
+                </div>
+              </div>
+              <form id="post-form">
+                <label class="sr-only" for="post-text">Your post</label
+                ><textarea
+                  id="post-text"
+                  maxlength="800"
+                  rows="3"
+                  placeholder="What’s a small good thing you’d like to share?"
+                  required
+                ></textarea>
+                <div class="extras">
+                  <label
+                    >Link
+                    <input
+                      id="post-link"
+                      type="url"
+                      placeholder="https://…"
+                      maxlength="1000" /></label
+                  ><label
+                    >Illustration
+                    <select id="post-photo">
+                      <option value="">No photo</option>
+                      <option value="tree">Tree lot · AI image</option>
+                      <option value="table">Shared table · AI image</option>
+                      <option value="walk">Autumn walk · AI image</option>
+                    </select></label
+                  >
+                </div>
+                <div class="composer-bottom">
+                  <span>Public demo · please keep personal details private</span
+                  ><button class="primary" type="submit">
+                    Share a moment ↗
+                  </button>
+                </div>
+              </form>
+            </section>
+            <p id="message" role="status" aria-live="polite"></p>
+            <button id="new-posts" hidden class="new-posts">
+              New posts are ready ↑
+            </button>
+            <div
+              class="feed-scroll"
+              tabindex="0"
+              role="region"
+              aria-label="Scrollable community feed"
+            >
+              <section id="feed" aria-label="Community posts">
+                <div class="loading">Gathering the neighborhood…</div>
+              </section>
+              <button id="more" hidden class="outline wide">
+                Earlier conversations ↓
+              </button>
+            </div>
+            <p class="endnote">
+              November–December 2026 · fictional community + guest contributions
+            </p>
+          </div>
+          <aside class="right">
+            <section class="live-card">
+              <div class="eyebrow">
+                <span class="live-dot"></span> THE COMMUNITY, LIVE
+              </div>
+              <h2>A little activity.<br />A lot to notice.</h2>
+              <p>
+                Watch comments arrive, likes change, and stories travel between
+                readers.
+              </p>
+              <button id="live" class="primary wide">
+                Start a shared 60-second session
+              </button>
+              <div id="live-status">
+                20 generated actions maximum. Shared by every viewer.
+              </div>
+              <div id="activity"></div>
+            </section>
+            <section class="people-card">
+              <div class="section-head">
+                <h3>People to know</h3>
+                <span>FICTIONAL COMMUNITY</span>
+              </div>
+              <div id="people"></div>
+              <button id="all-people" class="text-button">
+                Meet all 30 neighbors →
+              </button>
+            </section>
+            <section class="numbers">
+              <div>
+                <strong id="retained">—</strong
+                ><span>of 1,000 retained contributions</span>
+              </div>
+              <div class="meter"><i id="retention-meter"></i></div>
+              <p>
+                Oldest conversations leave together. Replies and reactions never
+                become orphaned.
+              </p>
+              <a href="#" id="schedule-open"
+                >The November–December story plan ↗</a
+              >
+            </section>
+            <p class="powered">
+              BUILT WITH <strong>HARPER</strong><br />Data, application logic &
+              live delivery.
+            </p>
+          </aside>
+        </div>
+      </section>
+      <div class="learning-grid">
+        <section class="panel">
+          <div class="panel-title">
+            <span class="section-number">02</span>
+            <h2>Read the activity</h2>
+          </div>
+          <p class="muted">
+            Every guest action and generated action writes real records. The
+            live panel reports the most recent community changes. Open a second
+            window to watch delivery without refreshing.
+          </p>
+          <div class="scope-note">
+            <h3>Generated activity, bounded together.</h3>
+            <p>
+              A shared session produces at most 20 actions. More browsers
+              observe the same session. The separate editorial schedule releases
+              dated conversations through December 31.
+            </p>
+          </div>
+          <p class="field-note">
+            Fictional people and AI-generated illustrations are labeled. Source
+            cards link to reviewed real-world information. Guest profiles are
+            public browser-held identities, not verified accounts.
+          </p>
+        </section>
+        <section class="panel">
+          <div class="panel-title">
+            <span class="section-number">03</span>
+            <h2>What Harper is doing</h2>
+          </div>
+          <ol class="explanation">
+            <li>
+              <strong>Store the post once.</strong>
+              <p>
+                Canonical posts, replies, and relationship records live in
+                separate private tables. Reshares point to their original.
+              </p>
+            </li>
+            <li>
+              <strong>Assemble a reader’s feed.</strong>
+              <p>
+                Fan-out on read selects posts from followed authors. Unique
+                reaction keys prevent duplicate likes from inflating counts.
+              </p>
+            </li>
+            <li>
+              <strong>Persist, notify, reconcile.</strong>
+              <p>
+                Native subscriptions signal a change. Readers fetch persisted
+                state after a signal or reconnection. New stories wait behind a
+                banner.
+              </p>
+            </li>
+            <li>
+              <strong>Retire a whole conversation.</strong>
+              <p>
+                At 1,000 contributions, oldest threads leave with their replies,
+                reshares, and reactions. Photos use three reusable native Blobs.
+              </p>
+            </li>
+          </ol>
+        </section>
+      </div>
+      <section class="experiments">
+        <div class="panel-title">
+          <span class="section-number">04</span>
+          <h2>Things to try</h2>
+        </div>
+        <div class="experiment-grid">
+          <article>
+            <span class="experiment-label">PERSONALIZATION</span>
+            <h3>Change the reader.</h3>
+            <p>
+              Choose two neighbors. Compare their following feeds. A
+              relationship changes which stories are eligible, without
+              duplicating the original posts.
+            </p>
+          </article>
+          <article>
+            <span class="experiment-label">LIVE DELIVERY</span>
+            <h3>Open a second window.</h3>
+            <p>
+              Like a post or add a reply in one window. Watch the count update
+              in the other. Publish a new post and look for the new-story
+              banner.
+            </p>
+          </article>
+          <article>
+            <span class="experiment-label">RECOVERY</span>
+            <h3>Leave, then return.</h3>
+            <p>
+              Close a reader while another contributes. Reopen it: the persisted
+              feed supplies the missed content. Notifications are a hint, not
+              the only record.
+            </p>
+          </article>
+        </div>
+      </section>
+      <dialog id="join-dialog">
+        <button class="close" data-close aria-label="Close dialog">×</button>
+        <div class="eyebrow">MAKE YOURSELF AT HOME</div>
+        <h2>A name. A little about you.</h2>
+        <p>
+          Your contributions live in Harper. A private key in this browser lets
+          you return as the same guest.
+        </p>
+        <form id="join-form">
+          <label
+            >Display name<input
+              id="guest-name"
+              maxlength="40"
+              required
+              placeholder="A name or nickname" /></label
+          ><label
+            >A little about you<input
+              id="guest-bio"
+              maxlength="120"
+              placeholder="Books, trails, good coffee…"
+          /></label>
+          <p class="fine">
+            No email collected. This is not a verified identity. Clearing
+            browser storage loses access to this profile. Contributions remain
+            public until you delete them or retention removes them. Don’t share
+            sensitive information.
+          </p>
+          <label class="consent"
+            ><input id="guest-consent" type="checkbox" required /> I understand
+            this is a public demonstration.</label
+          ><button type="submit" class="primary wide">
+            Create my guest profile
+          </button>
+          <p id="join-error" role="alert"></p>
+        </form>
+      </dialog>
+      <dialog id="thread-dialog">
+        <button class="close" data-close aria-label="Close dialog">×</button>
+        <div class="eyebrow">THE CONVERSATION</div>
+        <div id="thread-root"></div>
+        <div id="comments"></div>
+        <form id="comment-form">
+          <label for="comment-text">Add to the conversation</label
+          ><textarea
+            id="comment-text"
+            rows="3"
+            maxlength="800"
+            required
+            placeholder="Leave a thoughtful reply…"
+          ></textarea
+          ><button class="primary" type="submit">Reply ↗</button>
+        </form>
+        <p id="thread-error" role="alert"></p>
+      </dialog>
+      <dialog id="design-dialog" class="large">
+        <button class="close" data-close aria-label="Close dialog">×</button>
+        <div class="eyebrow">SYSTEM DESIGN / UNDER THE SURFACE</div>
+        <h2>One post. Different ways to deliver it.</h2>
+        <p>
+          This working feed uses <strong>fan-out on read</strong>. Posts are
+          stored once. When a reader visits, the application selects posts by
+          people they follow. A shared revision notification tells active
+          readers when to reconcile.
+        </p>
+        <div class="architecture">
+          <span>Write & persist</span><b>→</b><span>Harper subscription</span
+          ><b>→</b><span>Reconcile reader’s feed</span>
+        </div>
+        <div class="compare">
+          <article>
+            <h3>What this demo does</h3>
+            <p id="read-work">Loading work counts…</p>
+            <p>
+              Likes have one unique key per person and post. Reshares reference
+              the original. Replies have a parent. Every mutation and retention
+              cleanup shares a bounded transaction lock.
+            </p>
+          </article>
+          <article>
+            <h3>The alternative: fan-out on write</h3>
+            <label for="followers"
+              >Follower count <output id="follower-value">30</output></label
+            ><input id="followers" type="range" min="1" max="1000" value="30" />
+            <p id="write-work"></p>
+            <small
+              >This comparison is arithmetic, not generated database traffic.
+              The alternative is not implemented here.</small
+            >
+          </article>
+        </div>
+        <h3>Live delivery is a hint, persistence is the record.</h3>
+        <p>
+          After reconnecting, the browser requests a fresh snapshot. Existing
+          counts update in place. New posts wait behind a banner so your reading
+          position stays yours. A 30-second fallback reconciles missed signals.
+        </p>
+        <h3>A deliberately small system</h3>
+        <p>
+          At most 1,000 posts, reshares, and comments; 5,000
+          relationship/reaction records; 200 profiles total. Three reusable
+          generated photos are stored as Harper Blobs. No arbitrary image upload
+          or URL scraping. Link cards use reviewed source metadata or a plain
+          hostname card.
+        </p>
+        <p>
+          The coarse write lock and bounded scans make invariants inspectable.
+          They are design simplifications, not a claim of production-scale
+          efficiency. Larger systems would need indexed feed queries, finer
+          locking, moderation, identity recovery, and a durable event-delivery
+          design.
+        </p>
+      </dialog>
+      <dialog id="schedule-dialog" class="large">
+        <button class="close" data-close aria-label="Close dialog">×</button>
+        <div class="eyebrow">AN EDITORIAL CALENDAR, NOT A NEWS PREDICTION</div>
+        <h2>From the first leaf to the last toast.</h2>
+        <p>
+          Two fictional posts a day, replies, likes, and occasional reshares are
+          planned from November 1 through December 31, 2026. Past entries are
+          seeded; future entries publish only when their UTC timestamp arrives.
+          A restart catches up in small batches.
+        </p>
+        <div class="plan-grid">
+          <article>
+            <b>Nov 1–14</b>
+            <h3>Find a rhythm</h3>
+            <p>
+              A little library, soup swap, repair evenings, seed notebooks, and
+              NASA’s November sky guide.
+            </p>
+          </article>
+          <article>
+            <b>Nov 15–30</b>
+            <h3>Make room</h3>
+            <p>
+              Thanksgiving preparations and leftovers, community science, moon
+              watching, and choosing a tree.
+            </p>
+          </article>
+          <article>
+            <b>Dec 1–15</b>
+            <h3>Share the season</h3>
+            <p>
+              Volunteer Day, homemade decorations, winter reading, cookie
+              afternoons, and small gatherings.
+            </p>
+          </article>
+          <article>
+            <b>Dec 16–31</b>
+            <h3>Keep the good things</h3>
+            <p>
+              Holiday preparations, quiet evenings, Christmas greetings,
+              year-end reflections, and plans for January.
+            </p>
+          </article>
+        </div>
+        <h3>Source desk</h3>
+        <div id="sources"></div>
+        <p class="fine">
+          Sources reviewed December 4, 2026. Future personal experiences are
+          prewritten fiction, not factual reporting. Generated live sessions are
+          labeled and separate from the dated editorial schedule.
+        </p>
+      </dialog>
+      <dialog id="people-dialog" class="large">
+        <button class="close" data-close aria-label="Close dialog">×</button>
+        <div class="eyebrow">THE NEIGHBORHOOD</div>
+        <h2>Thirty different corners of the same room.</h2>
+        <div id="people-grid"></div>
+      </dialog>
+      <section
+        id="code-walkthrough"
+        data-code-walkthrough="6"
+        aria-label="Backend code walkthrough"
+      ></section>
+      <footer class="site-footer">
+        <a href="/">← Advent hub</a
+        ><span>ADVENT ON HARPER / DAY 06 · COMMONROOM</span
+        ><a href="/day/5/">Day 5: Launch Control →</a>
+      </footer>
+    </main>
+  </body>
+</html>

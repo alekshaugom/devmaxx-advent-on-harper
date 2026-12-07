@@ -1,0 +1,19 @@
+type LaunchRun @table(database: "advent_day05", expiration: 3600) {
+  id: ID @primaryKey
+  payload: String
+}
+type LaunchDestination @table(database: "advent_day05", expiration: 3600) {
+  id: ID @primaryKey
+  version: Int
+  destination: String
+}
+type LaunchClick @table(database: "advent_day05", expiration: 3600) {
+  id: ID @primaryKey
+  run: String @indexed
+  version: Int
+  createdAt: Float
+}
+type LaunchBudget @table(database: "advent_day05") {
+  id: ID @primaryKey
+  payload: String
+}

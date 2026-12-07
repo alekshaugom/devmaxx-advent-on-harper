@@ -10,7 +10,8 @@
     "test:integration": "node scripts/integration.mjs",
     "package:day1": "node scripts/package.mjs",
     "package": "node scripts/package.mjs",
-    "test:security": "node scripts/security.mjs"
+    "test:security": "node scripts/security.mjs",
+    "test:weekend": "node scripts/weekend-integration.mjs"
   },
   "devDependencies": {
     "harper": "5.4.3",

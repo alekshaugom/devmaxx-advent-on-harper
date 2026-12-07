@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Launch Control · Day 5</title>
+    <meta
+      name="description"
+      content="A bounded URL-shortener architecture lab on Harper."
+    />
+    <link rel="stylesheet" href="/day/5/style.css" />
+    <script type="module" src="/day/5/app.js"></script>
+    <link rel="stylesheet" href="/day/5/frame.css" />
+    <link rel="stylesheet" href="/day/5/code.css" />
+    <script defer src="/day/5/code.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#playground">Skip to the playground</a>
+    <header class="site-header">
+      <nav class="top" aria-label="Main navigation">
+        <div class="brand">
+          Advent on <a href="https://www.harper.fast/">Harper</a>
+        </div>
+        <div class="page-links">
+          <a href="/">Advent hub</a
+          ><a href="#code-walkthrough">Explore the code</a
+          ><a
+            href="https://www.devmaxx.dev/advent/day/5"
+            target="_blank"
+            rel="noreferrer"
+            >DevMax Challenge ↗</a
+          >
+        </div>
+      </nav>
+    </header>
+    <main class="day-main">
+      <section class="intro">
+        <div>
+          <p class="eyebrow">DAY 05 / URL SHORTENER LAUNCH DAY</p>
+          <h1>A small launch.<br /><em>A big design question.</em></h1>
+          <p class="lede">
+            Where does the work go when a link gets popular?<br />Trace each
+            request. Change a destination. Follow the evidence.
+          </p>
+        </div>
+        <aside class="intro-note">
+          <div class="note-top">LAUNCH CONTROL / DAY 05</div>
+          <h2>Small requests.<br />Visible tradeoffs.</h2>
+          <p>
+            This demo is designed for a small, free-tier cluster. We cap traffic
+            to keep it affordable while you explore launch-day decisions.
+          </p>
+          <div class="tags">
+            <span>Cache</span><span>Admission</span><span>Live updates</span>
+          </div>
+          <span class="connection"
+            >Demo limits are set by this app—not Harper’s capacity.</span
+          >
+        </aside>
+      </section>
+      <div class="section-heading">
+        <div class="panel-title">
+          <span class="section-number">01</span>
+          <h2>Follow the launch</h2>
+        </div>
+        <p>Warm a copy. Change the link. Compare the result.</p>
+      </div>
+      <section class="lab" id="playground">
+        <div class="labtop">
+          <div>
+            <span class="dot"></span> LAUNCH CONTROL
+            <small id="connection">Ready to begin</small>
+          </div>
+          <span>HARPER / REAL REQUESTS</span>
+        </div>
+        <div class="workspace">
+          <aside>
+            <label for="mode">1. Set up your run</label
+            ><select id="mode">
+              <option value="direct">Direct reads · baseline</option>
+              <option value="ttl">Cache · 15-second TTL</option>
+              <option value="invalidate">Cache · explicit invalidation</option>
+            </select>
+            <p id="mode-note" class="muted">
+              Every request reads storage. No cache.
+            </p>
+            <label for="experiment">Choose the next experiment</label>
+            <select id="experiment">
+              <option value="explore" selected>
+                Explore · 60 accepted requests
+              </option>
+              <option value="rejection">
+                Rejection demo · 8 accepted + 4 rejected
+              </option>
+            </select>
+            <p id="experiment-note" class="muted" role="status">
+              Settings apply to the next run.
+            </p>
+            <button id="start" class="primary">Start a fresh run ↗</button>
+            <p id="active-mode" class="muted">No active experiment yet.</p>
+            <hr />
+            <label>2. Send traffic</label
+            ><button id="one" disabled>
+              <span id="request-label">Send one request</span>
+              <span id="request-timer" hidden aria-hidden="true"
+                ><span id="request-seconds"></span
+              ></span></button
+            ><button id="sequence" disabled>Run guided sequence</button
+            ><button id="change" disabled>Change destination</button>
+            <p class="muted">
+              Guided sequence sends requests and changes the destination for
+              you.
+            </p>
+            <p id="run-status" class="muted" role="status">
+              Start a run to send traffic.
+            </p>
+            <a id="watch" href="#" hidden target="_blank" rel="noopener"
+              >Watch in another window ↗</a
+            >
+          </aside>
+          <div class="observatory">
+            <div class="flow">
+              <div>
+                <small>REQUEST</small><strong id="attempts">00 / 60</strong>
+              </div>
+              <span>→</span>
+              <div>
+                <small>RESOLVE</small><strong id="resolve">Origin</strong>
+              </div>
+              <span>→</span>
+              <div>
+                <small>PERSIST</small><strong id="writes">0 clicks</strong>
+              </div>
+              <span>→</span>
+              <div>
+                <small>DESTINATION</small><strong id="version">v1</strong>
+              </div>
+            </div>
+            <p id="cache-status" class="muted">Cache status appears here.</p>
+            <div class="metrics">
+              <div>
+                <strong id="reads">0</strong><span>destination reads</span>
+              </div>
+              <div><strong id="hits">0</strong><span>cache hits</span></div>
+              <div><strong id="accepted">0</strong><span>accepted</span></div>
+              <div>
+                <strong id="rejected">0</strong><span>policy rejections</span>
+              </div>
+            </div>
+            <div class="receipt-head">
+              <h2>Request receipts</h2>
+              <span>One row per request</span>
+            </div>
+            <div id="receipts" class="receipts">
+              <div class="empty">
+                Your first request starts the story.<br /><small
+                  >Every receipt comes from the Harper application.</small
+                >
+              </div>
+            </div>
+            <div id="reconciliation" class="reconcile">
+              Each accepted request saves one click.
+            </div>
+          </div>
+        </div>
+      </section>
+      <p id="message" role="status" aria-live="polite"></p>
+      <div class="section-heading">
+        <div class="panel-title">
+          <span class="section-number">02</span>
+          <h2>What Harper is doing</h2>
+        </div>
+        <p>Read less. Keep data fresh. Grow when needed.</p>
+      </div>
+      <section class="lessons">
+        <article>
+          <span>CACHE</span>
+          <h2>Fewer storage reads.</h2>
+          <p>
+            A cache hit reuses the destination. Every accepted request still
+            saves a click.
+          </p>
+        </article>
+        <article>
+          <span>FRESHNESS</span>
+          <h2>Old copies can linger.</h2>
+          <p>
+            TTL keeps a copy for 15 seconds. Invalidation clears it when the
+            destination changes.
+          </p>
+        </article>
+        <article>
+          <span>CAPACITY</span>
+          <h2>Small by choice.</h2>
+          <p>
+            These limits keep the free-tier demo inexpensive. For a larger
+            launch, increase the performance tier or add regions in Fabric
+            Studio.
+          </p>
+          <a
+            href="https://docs.harper.fast/fabric/cluster-creation-management#editing-a-cluster"
+            target="_blank"
+            rel="noreferrer"
+            >How to grow a cluster ↗</a
+          >
+        </article>
+      </section>
+      <section class="experiments">
+        <div class="panel-title">
+          <span class="section-number">03</span>
+          <h2>Things to try</h2>
+        </div>
+        <div class="experiment-grid">
+          <article>
+            <span class="experiment-label">BASELINE</span>
+            <h3>Count the reads.</h3>
+            <p>
+              Run the guided sequence with direct reads. Compare accepted
+              decisions with destination reads and persisted clicks.
+            </p>
+          </article>
+          <article>
+            <span class="experiment-label">FRESHNESS</span>
+            <h3>Change the destination.</h3>
+            <p>
+              Repeat with the 15-second cache. The guided change exposes a stale
+              destination. Start another run and invalidate on change to
+              compare.
+            </p>
+          </article>
+          <article>
+            <span class="experiment-label">OBSERVABILITY</span>
+            <h3>Watch from another window.</h3>
+            <p>
+              Open the same run in a second window. Send a request in the first
+              and watch the persisted receipt arrive through a subscription
+              signal.
+            </p>
+          </article>
+        </div>
+      </section>
+      <details>
+        <summary>Demo limits, scaling & architecture</summary>
+        <p>
+          Exploration allows 60 accepted requests per run: four quick requests,
+          then one refill every 1.8 seconds. The separate rejection demo accepts
+          eight requests and deliberately rejects four before cache lookup.
+          These app-defined limits keep this shared demo small without
+          provisioning launch-scale infrastructure.
+        </p>
+        <p>
+          Scale up with more resources per node, or scale out across more nodes.
+          Fabric Studio lets you edit Performance &amp; Usage and add regions.
+          Measure your workload before choosing capacity; increasing
+          infrastructure does not remove this app’s limits or its serialized
+          write path.
+          <a
+            href="https://docs.harperdb.io/learn/administration/sizing-a-harper-cluster"
+            target="_blank"
+            rel="noreferrer"
+            >Cluster sizing guide ↗</a
+          >
+        </p>
+        <p>
+          The browser asks Harper to resolve a private, expiring run. The
+          application applies admission, reads the destination or its
+          application-managed cached copy, writes the click, and saves a receipt
+          in one transaction. The API returns a redirect decision as JSON so the
+          lab stays visible; the destination link opens a local page.
+        </p>
+        <p>
+          Handler time excludes transaction commit and network time. Browser
+          round-trip time includes both. Reads and writes shown are domain
+          operations, not physical disk I/O: budget locks, run reads/writes,
+          subscriptions, and dashboard reads are additional overhead. This
+          serialized teaching implementation is not a throughput benchmark.
+          Native subscriptions notify the second window; snapshots reconcile
+          after reconnect.
+        </p>
+        <p>
+          Runs and click records expire after one hour. A shared budget permits
+          at most 80 mutating lab operations per minute and 1,500 per UTC day.
+          These are demonstration safeguards, not capacity claims.
+        </p>
+        <a href="/day/5/code.json">Source walkthrough data</a>
+      </details>
+      <section
+        id="code-walkthrough"
+        data-code-walkthrough="5"
+        aria-label="Backend code walkthrough"
+      ></section>
+      <footer class="site-footer">
+        <a href="/">← Advent hub</a
+        ><span>ADVENT ON HARPER / DAY 05 · LAUNCH CONTROL</span
+        ><a href="/day/6/">Day 6: Commonroom →</a>
+      </footer>
+    </main>
+  </body>
+</html>

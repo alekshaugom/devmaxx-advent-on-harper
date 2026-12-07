@@ -5,8 +5,8 @@ import {format} from 'prettier';
 import {walkthroughData} from '../scripts/code-walkthroughs.mjs';
 import {requestClass} from '../hub/security.js';
 test('walkthroughs contain actual formatted backend excerpts only',async()=>{
- for(const day of [1,2,3,4]){
-  const data=await walkthroughData(day);assert.ok(data.sections.length>=4);
+ for(const day of [1,2,3,4,5,6]){
+  const data=await walkthroughData(day);assert.ok(data.sections.length>=(day>=5?3:4));
   for(const section of data.sections){
    assert.ok(['schema.graphql','resources.js','lib/domain.js','lib/campaigns.js','lib/bucket.js','lib/input.js'].includes(section.file));
    const raw=await readFile(new URL(`../examples/${data.example}/${section.file}`,import.meta.url),'utf8');

@@ -50,12 +50,26 @@
   {
     "day": 5,
     "title": "URL shortener launch day",
-    "status": "planned"
+    "status": "published",
+    "example": "day-05-launch-lab",
+    "summary": "Trace bounded requests, cache freshness, and persisted click accounting.",
+    "capabilities": [
+      "Cache tradeoffs",
+      "Admission control",
+      "Live subscriptions"
+    ]
   },
   {
     "day": 6,
     "title": "Social news feed",
-    "status": "planned"
+    "status": "published",
+    "example": "day-06-commonroom",
+    "summary": "A fictional neighborhood with persistent conversations and live delivery.",
+    "capabilities": [
+      "Social graph",
+      "Blob storage",
+      "Live subscriptions"
+    ]
   },
   {
     "day": 7,

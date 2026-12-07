@@ -1,0 +1,22 @@
+type CommunityProfile @table(database: "advent_day06") {
+  id: ID @primaryKey
+  payload: String
+  tokenHash: String
+}
+type CommunityEntry @table(database: "advent_day06") {
+  id: ID @primaryKey
+  createdAt: Float @indexed
+  payload: String
+}
+type CommunityEdge @table(database: "advent_day06") {
+  id: ID @primaryKey
+  payload: String
+}
+type CommunityControl @table(database: "advent_day06") {
+  id: ID @primaryKey
+  payload: String
+}
+type CommunityPhoto @table(database: "advent_day06") {
+  id: ID @primaryKey
+  content: Blob
+}

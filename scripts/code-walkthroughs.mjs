@@ -2,9 +2,19 @@ import { readFile, writeFile, copyFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { format } from 'prettier';
 const root=resolve(import.meta.dirname,'..');
-const examples={1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail'};
+const examples={1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom'};
 // Excerpts are extracted from the deployed source, never maintained as parallel implementations.
 const specs={
+5:[
+ ['schema','schema.graphql','Keep each run isolated',null,null,'A private destination, bounded run, and individual click records expire after one hour.','The day has its own database and never changes Day 1 campaigns.'],
+ ['resolve','lib/domain.js','Inspect freshness',null,null,'A cache copy reduces destination reads while introducing a freshness deadline.','Explicit invalidation clears that copy when the destination changes.'],
+ ['requests','resources.js','Persist before reporting success','export class LaunchAttempt','export class LaunchChange','Admission, resolution, click persistence, and a receipt share a transaction.','The UI reports a redirect decision rather than navigating away.']
+],
+6:[
+ ['schema','schema.graphql','Separate content, identity, and edges',null,null,'Canonical posts and comments are separate from following and like relationships.','Three reusable illustrations use native Harper Blob storage.'],
+ ['retention','lib/domain.js','Bound storage without orphan replies','export function evictionIds','export function quota','Evict the oldest whole conversation and its dependent reshares and comments.','Related reactions are removed by the mutation transaction.'],
+ ['delivery','resources.js','Persist, notify, and reconcile','export class CommunityEvents',null,'Native control-record subscriptions notify readers to reconcile persisted state.','A bounded shared scheduler is independent of browser count.']
+],
 4:[
  ['schema','schema.graphql','Separate metadata and text',null,null,'Small metadata records point to bounded text records. All tables remain private.','Paste bodies use Harper native Blob storage outside the metadata record.'],
  ['validate','lib/input.js','Bound and inspect input',null,null,'Enforce UTF-8 size, title length, and allowed expiry choices.','The shared ingress also bounds streamed request bytes before JSON parsing.'],

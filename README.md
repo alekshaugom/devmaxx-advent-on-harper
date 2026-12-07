@@ -51,9 +51,15 @@ See [Day 4 implementation notes](examples/day-04-papertrail/README.md).
 
 To review locally, run `npm run dev` and open http://localhost:10426/day/4/.
 
+## Days 5 and 6 — Launch Control and Commonroom
+
+Day 5’s Launch Control and Day 6’s Commonroom use the existing Build Season daily frame, numbered learning sections, experiments, and source walkthroughs. They are published together in the existing hub.
+
+Run `npm run dev`, then visit [Day 5](http://localhost:10426/day/5/) and [Day 6](http://localhost:10426/day/6/). Day 5 compares bounded shortener reads and cache freshness. Day 6 includes 30 fictional profiles, scheduled November–December conversations, source cards, three AI-generated Blob photos, browser-key guest participation, and whole-thread retention. See each example README for budgets and limitations. `npm run test:weekend` exercises both against the isolated local instance.
+
 ## Status and approach
 
-Days 1 through 4 are published; the remaining tiles are planned. Each day will include source, a runnable demo when ready, design decisions, verification steps, and limitations. AI helps implement and review the work; tests and visible outcomes are the evidence behind the claims.
+Days 1 through 6 are published; the remaining tiles are planned. Each day will include source, a runnable demo when ready, design decisions, verification steps, and limitations. AI helps implement and review the work; tests and visible outcomes are the evidence behind the claims.
 
 Devmaxx’s quiz and simulator are separate activities. This repository is an independent companion, not an official submission or a copy of their questions, answers, or simulator solutions.
 
@@ -93,7 +99,10 @@ Fabric organization and cluster created for this project:
 | `/day/2/api/*` | Session, policy, admission, state, and WebSocket alerts |
 | `/day/3/` | Day 3 caching playground |
 | `/day/3/api/*` | Cache sessions, requests, origin changes, and invalidation |
-| `/day/4/` onward | Reserved for unpublished builds |
+| `/day/4/` | Day 4 Papertrail |
+| `/day/5/` | Day 5 Launch Control |
+| `/day/6/` | Day 6 Commonroom |
+| `/day/7/` onward | Reserved for unpublished builds |
 | `/r/:id` | Compatibility redirect for previously created Day 1 links |
 
 Deploy the combined application to the **same cluster and component** as the series grows. No new cluster or hostname per day. Each example uses a distinct database (`advent_day01`, `advent_day02`, etc.) and path prefix. These namespaces prevent accidental naming collisions, not resource or security isolation: all days share cluster capacity and the component deployment lifecycle.
@@ -108,7 +117,7 @@ The production job has short-lived OIDC access; the build/test job does not. The
 
 ## Manual deployment fallback
 
-Days 1, 2, and 3 are packaged together. GitHub deployment is the preferred release path; use this fallback only when needed.
+Published days are packaged together. GitHub deployment is the preferred release path; use this fallback only when needed.
 
 1. Choose a Fabric cluster running compatible Harper Pro (local behavior verified on Harper 5.4.3). This hub owns `/` and `/day/*`, so use a cluster/domain designated for this series. Preserve Fabric’s existing `/status` component.
 2. Enable cluster-wide record locks. Creation uses the private `CreationQuota` table in `advent_day01` to serialize admission and persist shared counters. No owner secret is required. All writers must use this locked path.
