@@ -53,6 +53,9 @@ jobs:
           curl --fail --silent --show-error https://2026.devmaxx-advent.harperfabric.com/day/5/ | grep -q 'LAUNCH CONTROL'
           curl --fail --silent --show-error https://2026.devmaxx-advent.harperfabric.com/day/6/ | grep -q 'Commonroom'
           curl --fail --silent --show-error https://2026.devmaxx-advent.harperfabric.com/day/7/ | grep -q 'Get support link'
+          curl --fail --silent --show-error https://2026.devmaxx-advent.harperfabric.com/day/5/assets/social-preview-v1.png > /dev/null
+          curl --fail --silent --show-error https://2026.devmaxx-advent.harperfabric.com/day/6/assets/social-preview-v1.png > /dev/null
+          curl --fail --silent --show-error https://2026.devmaxx-advent.harperfabric.com/day/7/assets/social-preview-v1.png > /dev/null
 
       - name: Verify live demo operations
         run: |
