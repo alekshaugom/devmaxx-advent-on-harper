@@ -15,7 +15,7 @@
   },
   "devDependencies": {
     "harper": "5.4.3",
-    "prettier": "3.7.4"
+    "prettier": "3.10.2"
   },
   "engines": {
     "node": ">=24"
