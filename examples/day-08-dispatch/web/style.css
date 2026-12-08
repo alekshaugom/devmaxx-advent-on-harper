@@ -246,3 +246,13 @@ summary {
     font-size: 30px;
   }
 }
+
+.toolbar .inbox-identity {
+  color: var(--mint);
+  font: 12px var(--mono);
+  letter-spacing: 0.5px;
+}
+.link-controls a {
+  display: inline-block;
+  margin-top: 8px;
+}

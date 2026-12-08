@@ -40,6 +40,10 @@ function element(tag, text, cls) {
   return el;
 }
 function render() {
+  const inboxId = session.id.slice(0, 8).toUpperCase();
+  $("inbox-identity").textContent =
+    `Inbox ID: ${inboxId.slice(0, 4)}-${inboxId.slice(4)}`;
+  $("inbox-identity").hidden = false;
   $("pending").textContent = state.jobs.filter((j) =>
     ["pending", "processing"].includes(j.status),
   ).length;
@@ -139,6 +143,7 @@ async function live() {
 }
 async function start() {
   streamController?.abort();
+  $("inbox-identity").hidden = true;
   session = undefined;
   session = await api("start", {});
   recipient = false;
