@@ -4,6 +4,10 @@ export function fail(message, statusCode = 400) {
 }
 export function initial(now = Date.now()) {
   return {
+    version: 2,
+    orderId: "1042",
+    activeRequestId: null,
+    acknowledgedAt: null,
     expiresAt: now + TTL,
     jobs: [],
     inbox: [],
@@ -24,8 +28,8 @@ export function note(s, text, now) {
 export function enqueue(s, input, now) {
   if (!/^[a-zA-Z0-9-]{1,60}$/.test(input.eventId || ""))
     fail("Provide a stable event ID.");
-  if (!["campaign", "urgent"].includes(input.kind))
-    fail("Choose campaign or urgent.");
+  if (!["campaign", "routine", "urgent"].includes(input.kind))
+    fail("Choose routine or urgent.");
   const previous = s.jobs.find((j) => j.eventId === input.eventId);
   if (previous) {
     if (previous.kind !== input.kind)
@@ -34,7 +38,18 @@ export function enqueue(s, input, now) {
     note(s, "Duplicate event ignored. Original delivery retained.", now);
     return;
   }
-  const count = input.kind === "campaign" ? 12 : 1;
+  const count =
+    input.kind === "urgent" ? 1 : input.kind === "routine" ? 36 : 12;
+  if (
+    input.kind !== "urgent" &&
+    s.version === 2 &&
+    s.jobs.filter((j) => j.kind !== "urgent").length + count > 108
+  )
+    fail(
+      "Routine allowance reached. Twelve places remain reserved for urgent work. Start a new demo for another rush.",
+      429,
+    );
+  const routineOffset = s.jobs.filter((j) => j.kind === "routine").length;
   if (s.jobs.length + count > 120)
     fail("This demo has reached 120 deliveries. Start a new demo.", 429);
   for (let i = 0; i < count; i++)
@@ -42,24 +57,38 @@ export function enqueue(s, input, now) {
       id: `${input.eventId}-${i}`,
       eventId: input.eventId,
       kind: input.kind,
+      orderId:
+        input.kind === "routine"
+          ? String(1042 + routineOffset + i)
+          : s.orderId || "1042",
       title:
         input.kind === "urgent"
-          ? "Your sign-in code is 482019"
-          : `Community update · ${i + 1} of 12`,
+          ? s.version === 2
+            ? "Your driver is at the gate. Can you meet them?"
+            : "Your sign-in code is 482019"
+          : input.kind === "routine"
+            ? `Order #${1042 + routineOffset + i} · Driver picked up dinner`
+            : `Community update · ${i + 1} of 12`,
       status: "pending",
       attempts: 0,
       createdAt: now,
       nextAt: now,
     });
+  if (input.kind === "urgent") {
+    s.activeRequestId = `${input.eventId}-0`;
+    s.acknowledgedAt = null;
+  }
   note(
     s,
     input.kind === "urgent"
-      ? "Urgent sign-in message accepted."
-      : "Campaign accepted: 12 demo notifications.",
+      ? "Driver access request accepted."
+      : input.kind === "routine"
+        ? "Dinner rush: 36 order updates accepted."
+        : "Campaign accepted: 12 demo notifications.",
     now,
   );
 }
-// One urgent slot and one campaign slot. Campaign pacing makes the small demo observable.
+// One urgent slot and four routine slots; claims enforce this across workers.
 export function claim(s, now, claimId) {
   let changed = false;
   for (const j of s.jobs)
@@ -71,31 +100,44 @@ export function claim(s, now, claimId) {
     }
   if (s.paused) return { changed, batch: [] };
   const batch = [];
-  for (const kind of ["urgent", "campaign"]) {
-    if (s.jobs.some((j) => j.kind === kind && j.status === "processing"))
-      continue;
-    if (kind === "campaign" && (s.quiet || now < s.nextCampaign)) continue;
-    const j = s.jobs.find(
-      (j) => j.kind === kind && j.status === "pending" && j.nextAt <= now,
-    );
-    if (!j) continue;
-    changed = true;
-    if (kind === "campaign" && !s.campaigns) {
-      j.status = "suppressed";
-      note(s, "Campaign suppressed by recipient preference.", now);
-      continue;
+  for (const kind of ["urgent", "routine"]) {
+    const inLane = (j) =>
+      kind === "urgent" ? j.kind === "urgent" : j.kind !== "urgent";
+    const capacity =
+      kind === "urgent" ? 1 : s.jobs.some((j) => j.kind === "routine") ? 4 : 1;
+    const occupied = s.jobs.filter(
+      (j) => inLane(j) && j.status === "processing",
+    ).length;
+    if (kind === "routine" && now < s.nextCampaign) continue;
+    const available = s.jobs
+      .filter(
+        (j) =>
+          inLane(j) &&
+          j.status === "pending" &&
+          j.nextAt <= now &&
+          !(j.kind === "campaign" && s.quiet),
+      )
+      .slice(0, Math.max(0, capacity - occupied));
+    for (const j of available) {
+      changed = true;
+      if (j.kind === "campaign" && !s.campaigns) {
+        j.status = "suppressed";
+        note(s, "Campaign suppressed by recipient preference.", now);
+        continue;
+      }
+      j.status = "processing";
+      j.claimId = claimId;
+      j.leaseUntil = now + 5000;
+      j.attempts++;
+      if (kind === "routine")
+        s.nextCampaign = now + (j.kind === "routine" ? 400 : 1500);
+      if (s.interrupt) {
+        s.interrupt = false;
+        note(s, "Delivery interrupted. Its claim expires in 5 seconds.", now);
+        continue;
+      }
+      batch.push({ id: j.id, claimId });
     }
-    j.status = "processing";
-    j.claimId = claimId;
-    j.leaseUntil = now + 5000;
-    j.attempts++;
-    if (kind === "campaign") s.nextCampaign = now + 1500;
-    if (s.interrupt) {
-      s.interrupt = false;
-      note(s, "Delivery interrupted. Its claim expires in 5 seconds.", now);
-      continue;
-    }
-    batch.push({ id: j.id, claimId });
   }
   return { changed, batch };
 }
@@ -135,6 +177,7 @@ export function finish(s, work, now, jitter = Math.random()) {
       id: j.id,
       title: j.title,
       kind: j.kind,
+      orderId: j.orderId,
       at: now,
       latency: now - j.createdAt,
     });
@@ -144,12 +187,27 @@ export function finish(s, work, now, jitter = Math.random()) {
     s,
     j.kind === "urgent"
       ? "Urgent message delivered to the inbox."
-      : "Campaign notification delivered.",
+      : "Routine order update delivered.",
     now,
   );
   return true;
 }
+export function acknowledge(s, input, now = Date.now()) {
+  const request = s.inbox.find(
+    (j) =>
+      j.id === input.requestId &&
+      j.kind === "urgent" &&
+      j.orderId === s.orderId,
+  );
+  if (!request || input.requestId !== s.activeRequestId)
+    fail("Wait for the current driver request to arrive.", 409);
+  if (!s.acknowledgedAt) {
+    s.acknowledgedAt = now;
+    note(s, "Customer is coming down. Driver request resolved.", now);
+  }
+}
 export function action(s, input, now = Date.now()) {
+  if (input.action === "acknowledge") return acknowledge(s, input, now);
   if (input.action === "send") return enqueue(s, input, now);
   if (["quiet", "campaigns", "paused"].includes(input.action)) {
     if (typeof input.value !== "boolean") fail("Choose on or off.");

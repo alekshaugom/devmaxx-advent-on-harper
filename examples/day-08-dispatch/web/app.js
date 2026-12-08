@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-const storage = "dispatch-owner-v1",
+const storage = "dispatch-owner-v2",
   recipientStorage = "dispatch-recipient-v1";
 let session,
   recipient = false,
@@ -49,59 +49,94 @@ function render() {
   ).length;
   $("delivered").textContent = state.inbox.length;
   $("duplicates").textContent = state.duplicates;
-  $("quiet").checked = state.quiet;
-  $("campaigns").checked = state.campaigns;
   $("paused").textContent = state.paused
     ? "Resume processing"
     : "Pause processing";
   const urgent = state.inbox.find((j) => j.kind === "urgent");
-  const suppressed = state.jobs.filter((j) => j.status === "suppressed").length;
+  const routine = state.jobs.filter((j) => j.kind !== "urgent");
+  const urgentJobs = state.jobs.filter((j) => j.kind === "urgent");
+  const waiting = (list) =>
+    list.filter((j) => ["pending", "processing"].includes(j.status)).length;
+  $("routine-count").textContent = `${waiting(routine)} waiting`;
+  $("urgent-count").textContent = `${waiting(urgentJobs)} waiting`;
   $("outcome").textContent = [
     state.paused
       ? "Processing paused."
-      : state.quiet
-        ? "Quiet hours: campaigns are waiting."
-        : "Campaigns paced at one update every 1.5 seconds.",
+      : "Up to four routine deliveries in flight. Urgent delivery has its own reserved slot.",
     urgent
       ? `Latest urgent delivery: ${(urgent.latency / 1000).toFixed(1)}s.`
-      : "",
-    suppressed ? `${suppressed} suppressed by preference.` : "",
+      : "Send a driver request to measure its delivery time.",
   ].join(" ");
-  $("jobs").replaceChildren(
-    ...state.jobs.map((j) => {
-      const el = element("span", "", `job ${j.status} ${j.kind}`);
-      el.title = `${j.title}: ${j.status}, attempt ${j.attempts}`;
-      el.setAttribute("aria-label", el.title);
-      return el;
-    }),
-  );
+  for (const [id, jobs] of [
+    ["jobs", routine],
+    ["urgent-jobs", urgentJobs],
+  ]) {
+    $(id).replaceChildren(
+      ...jobs.map((j) => {
+        const el = element("span", "", `job ${j.status} ${j.kind}`);
+        el.title = `${j.title}: ${j.status}, attempt ${j.attempts}`;
+        el.setAttribute("aria-label", el.title);
+        return el;
+      }),
+    );
+  }
+  const current = state.jobs.find((j) => j.id === state.activeRequestId);
+  if (!recipient && current) {
+    lastEvent = { action: "send", kind: "urgent", eventId: current.eventId };
+    $("duplicate").disabled = false;
+  }
+  const arrived = state.inbox.some((j) => j.id === state.activeRequestId);
+  $("acknowledge").hidden =
+    !state.canAcknowledge || !arrived || !!state.acknowledgedAt;
+  $("order-status").textContent = state.acknowledgedAt
+    ? "The customer is coming down."
+    : arrived
+      ? "Your driver is at the gate."
+      : current?.status === "failed"
+        ? "The access request could not be delivered."
+        : current
+          ? "Driver access request on its way."
+          : "Your dinner is on its way.";
+  $("order-detail").textContent = state.acknowledgedAt
+    ? "Acknowledgement saved. The driver can meet the customer at the entrance."
+    : arrived
+      ? state.canAcknowledge
+        ? "Let your driver know you’ll meet them. Your response updates both screens."
+        : "This is a read-only view of the customer’s request."
+      : current?.status === "failed"
+        ? "The retry limit was reached. Send a new driver request to try again."
+        : "Order #1042 has its own timeline. Routine updates for other orders keep moving separately.";
+  const inbox =
+    state.version === 2
+      ? state.inbox.filter((m) => m.orderId === state.orderId)
+      : state.inbox;
   $("activity").replaceChildren(
     ...state.log.map((l) =>
       element("li", new Date(l.at).toLocaleTimeString() + " · " + l.text),
     ),
   );
-  $("inbox-count").textContent = state.inbox.length + " delivered";
+  $("inbox-count").textContent = inbox.length + " delivered";
   $("messages").replaceChildren(
-    ...(state.inbox.length
-      ? state.inbox.map((m) => {
+    ...(inbox.length
+      ? inbox.map((m) => {
           const el = element("article", "", `message ${m.kind}`),
             body = element("div", "");
           body.append(
             element("strong", m.title),
             element(
               "small",
-              m.kind === "urgent" ? "URGENT · SIGN-IN" : "CAMPAIGN · COMMUNITY",
+              m.kind === "urgent"
+                ? "URGENT · DRIVER ACCESS"
+                : `ROUTINE · ORDER #${m.orderId || "1042"}`,
             ),
           );
           el.append(body, element("time", new Date(m.at).toLocaleTimeString()));
           return el;
         })
-      : [
-          element("p", "A quiet inbox. Send your first notification.", "empty"),
-        ]),
+      : [element("p", "Your order timeline will appear here.", "empty")]),
   );
   $("session-note").textContent =
-    `${recipient ? "Read-only recipient inbox" : "Your changes are saved automatically"} · Expires ${new Date(state.expiresAt).toLocaleTimeString()}`;
+    `${recipient ? (state.canAcknowledge ? "Customer view · Order #1042" : "Read-only customer view") : "Delivery desk · Your changes are saved automatically"} · Expires ${new Date(state.expiresAt).toLocaleTimeString()}`;
 }
 async function refresh() {
   if (!session || refreshing) return;
@@ -157,7 +192,11 @@ async function setup() {
   $("new").hidden = recipient;
   if (!recipient) {
     const url =
-      location.origin + "/day/8/#inbox=" + session.id + "." + session.reader;
+      location.origin +
+      "/day/8/#customer=" +
+      session.id +
+      "." +
+      session.customer;
     $("inbox-url").value = url;
     $("open").href = url;
   }
@@ -182,16 +221,22 @@ async function change(input) {
     busy = false;
   }
 }
-for (const kind of ["campaign", "urgent"])
-  $(kind).onclick = () => {
+for (const [id, kind] of [
+  ["campaign", "routine"],
+  ["urgent", "urgent"],
+])
+  $(id).onclick = () => {
     if (busy) return;
-    lastEvent = { action: "send", kind, eventId: crypto.randomUUID() };
-    $("duplicate").disabled = false;
-    void change(lastEvent);
+    const event = { action: "send", kind, eventId: crypto.randomUUID() };
+    if (kind === "urgent") {
+      lastEvent = event;
+      $("duplicate").disabled = false;
+    }
+    void change(event);
   };
 $("duplicate").onclick = () => lastEvent && change(lastEvent);
-for (const action of ["quiet", "campaigns"])
-  $(action).onchange = (e) => change({ action, value: e.target.checked });
+$("acknowledge").onclick = () =>
+  change({ action: "acknowledge", requestId: state.activeRequestId });
 for (const action of ["failure", "interrupt"])
   $(action).onclick = () => change({ action });
 $("paused").onclick = () =>
@@ -208,7 +253,9 @@ $("copy").onclick = async () => {
 };
 (async () => {
   try {
-    const match = /^#inbox=([a-f0-9]{24})\.([a-f0-9]{48})$/.exec(location.hash);
+    const match = /^#(?:inbox|customer)=([a-f0-9]{24})\.([a-f0-9]{48})$/.exec(
+      location.hash,
+    );
     if (match) {
       recipient = true;
       session = { id: match[1], reader: match[2] };

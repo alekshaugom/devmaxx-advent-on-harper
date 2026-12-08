@@ -21,12 +21,29 @@ function credential(ctx) {
 function authorize(s, key, write = false) {
   if (!s || s.expiresAt <= Date.now())
     fail("This demo expired. Start a new one.", 410);
-  if (key !== s.ownerHash && (write || key !== s.readerHash))
+  if (
+    key !== s.ownerHash &&
+    (write || (key !== s.readerHash && key !== s.customerHash))
+  )
     fail("This link cannot access that demo.", 403);
 }
-function snapshot(s) {
-  const { ownerHash, readerHash, ...visible } = s;
-  return visible;
+function snapshot(s, key) {
+  const { ownerHash, readerHash, customerHash, ...visible } = s;
+  if (key === ownerHash || !s.version)
+    return { ...visible, canAcknowledge: key === ownerHash };
+  // Reader/customer views are scoped on the server, not merely hidden in the UI.
+  return {
+    version: s.version,
+    orderId: s.orderId,
+    expiresAt: s.expiresAt,
+    jobs: s.jobs.filter((j) => j.orderId === s.orderId),
+    inbox: s.inbox.filter((j) => j.orderId === s.orderId),
+    log: [],
+    activeRequestId: s.activeRequestId,
+    acknowledgedAt: s.acknowledgedAt,
+    canAcknowledge: key === customerHash,
+    duplicates: 0,
+  };
 }
 async function mutate(id, fn) {
   return transaction({}, async () => {
@@ -58,14 +75,16 @@ export class DispatchStart extends Resource {
       await row.save();
       const id = randomBytes(12).toString("hex"),
         owner = secret(),
-        reader = secret();
+        reader = secret(),
+        customer = secret();
       const s = {
         ...initial(),
         ownerHash: hash(owner),
         readerHash: hash(reader),
+        customerHash: hash(customer),
       };
       await Session.put(id, { id, payload: JSON.stringify(s) });
-      return json({ id, owner, reader });
+      return json({ id, owner, reader, customer });
     });
   }
 }
@@ -77,7 +96,7 @@ export class DispatchState extends Resource {
   async get() {
     const s = unpack(await Session.get(this.getId()));
     authorize(s, credential(this.getContext()));
-    return json(snapshot(s));
+    return json(snapshot(s, credential(this.getContext())));
   }
 }
 export class DispatchAction extends Resource {
@@ -90,7 +109,12 @@ export class DispatchAction extends Resource {
       key = credential(this.getContext());
     if (!/^[a-f0-9]{24}$/.test(input.id || "")) fail("Start a demo first.");
     await mutate(input.id, (s) => {
-      authorize(s, key, true);
+      authorize(s, key);
+      if (
+        key !== s.ownerHash &&
+        !(key === s.customerHash && input.action === "acknowledge")
+      )
+        fail("This link cannot change the delivery desk.", 403);
       action(s, input);
       return { changed: true };
     });
@@ -152,7 +176,9 @@ async function processDue() {
             (j.status === "processing" && j.leaseUntil <= now) ||
             (j.status === "pending" &&
               j.nextAt <= now &&
-              (j.kind === "urgent" || (!s.quiet && s.nextCampaign <= now))),
+              (j.kind === "urgent" ||
+                ((j.kind !== "campaign" || !s.quiet) &&
+                  s.nextCampaign <= now))),
         )
       )
         continue;

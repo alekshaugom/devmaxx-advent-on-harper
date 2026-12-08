@@ -1,4 +1,4 @@
-// Bounded live verification: one expiring demo, one campaign and three urgent events.
+// Bounded live verification: one expiring demo, 36 routine updates and three urgent events.
 import assert from "node:assert/strict";
 const base = "https://2026.devmaxx-advent.harperfabric.com";
 const nodes = [
@@ -26,7 +26,7 @@ async function request(host, path, key, body) {
 const session = await request(nodes[0], "start", null, {});
 const action = (host, input) =>
   request(host, "action", session.owner, { id: session.id, ...input });
-const state = (host) => request(host, "state/" + session.id, session.reader);
+const state = (host) => request(host, "state/" + session.id, session.owner);
 async function until(predicate, timeout = 30000) {
   const end = Date.now() + timeout;
   while (Date.now() < end) {
@@ -38,11 +38,11 @@ async function until(predicate, timeout = 30000) {
 }
 // Allow asynchronous initial replication before exercising either node.
 await new Promise((r) => setTimeout(r, 1500));
-await action(nodes[0], { action: "quiet", value: true });
+const rushStarted = Date.now();
 await action(nodes[1], {
   action: "send",
-  kind: "campaign",
-  eventId: "live-campaign",
+  kind: "routine",
+  eventId: "live-rush",
 });
 await Promise.all(
   Array.from({ length: 6 }, (_, i) =>
@@ -53,8 +53,36 @@ await Promise.all(
     }),
   ),
 );
-await until(
-  (s) => s.duplicates === 5 && s.inbox.length === 1 && s.jobs.length === 13,
+const priority = await until(
+  (s) => s.duplicates === 5 && s.inbox.some((j) => j.id === "live-urgent-0"),
+);
+const completedRush = await until(
+  (s) => s.inbox.filter((j) => j.kind === "routine").length === 36,
+);
+const urgent = completedRush[0].inbox.find((j) => j.id === "live-urgent-0");
+const routine = completedRush[0].inbox.filter((j) => j.kind === "routine");
+assert.ok(
+  routine.some((j) => j.at > urgent.at),
+  "Urgent request must arrive before the routine backlog completes",
+);
+assert.ok(completedRush[0].jobs.every((j) => j.status === "delivered"));
+console.log(
+  JSON.stringify({
+    routineDelivered: 36,
+    observedRushMs: Date.now() - rushStarted,
+    routineProcessingMs:
+      Math.max(...routine.map((j) => j.at)) -
+      Math.min(
+        ...completedRush[0].jobs
+          .filter((j) => j.kind === "routine")
+          .map((j) => j.createdAt),
+      ),
+    urgentLatencyMs: urgent.latency,
+    pendingWhenUrgentObserved: priority[0].jobs.filter(
+      (j) => j.kind === "routine" && j.status !== "delivered",
+    ).length,
+    failures: 0,
+  }),
 );
 const abort = new AbortController();
 try {
@@ -100,8 +128,20 @@ await until(
     s.inbox.some((j) => j.id === "live-retry-0") &&
     s.jobs.find((j) => j.id === "live-retry-0").attempts === 3,
 );
-await action(nodes[0], { action: "quiet", value: false });
-const final = await until((s) => s.inbox.length === 15, 45000);
+const final = await until((s) => s.inbox.length === 39, 45000);
+await request(nodes[1], "action", session.customer, {
+  id: session.id,
+  action: "acknowledge",
+  requestId: "live-retry-0",
+});
+await until((s) => !!s.acknowledgedAt);
+for (const host of nodes) {
+  const customer = await request(host, "state/" + session.id, session.customer);
+  assert.ok(customer.jobs.every((j) => j.orderId === "1042"));
+  assert.ok(customer.inbox.every((j) => j.orderId === "1042"));
+  assert.ok(customer.acknowledgedAt);
+  assert.equal(customer.ownerHash, undefined);
+}
 assert.deepEqual(
   final[0].inbox.map((j) => j.id).sort(),
   final[1].inbox.map((j) => j.id).sort(),
@@ -132,5 +172,5 @@ for (const host of [base, ...nodes]) {
   assert.equal(forbidden.status, 403);
 }
 console.log(
-  "PASS: Day 8 published on existing hub and both nodes; concurrent cross-node deduplication, urgent delivery during quiet hours, live subscriptions, interruption recovery, transient retries, campaign completion, private read-only access, all prior days and /status.",
+  "PASS: Day 8 published on existing hub and both nodes; concurrent cross-node deduplication, urgent delivery during dinner rush, live subscriptions, interruption recovery, transient retries, 36-update rush completion and scoped customer acknowledgement, private read-only access, all prior days and /status.",
 );

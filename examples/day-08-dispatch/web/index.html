@@ -7,7 +7,7 @@
     <title>Dispatch · Day 8</title>
     <meta
       name="description"
-      content="An urgent message. A busy campaign. A notification inbox that recovers with Harper."
+      content="Dinner rush. One driver needs access. Explore priority delivery and live order updates on Harper."
     />
     <link rel="stylesheet" href="/day/8/frame.css" />
     <link rel="stylesheet" href="/day/8/style.css" />
@@ -23,7 +23,7 @@
     <meta property="og:title" content="Dispatch · Day 8 · Advent on Harper" />
     <meta
       property="og:description"
-      content="A little nudge. At the right moment. Explore notification priority, quiet hours, and recovery on Harper."
+      content="Dinner rush. One driver needs access. Stored work, reserved capacity, and live order updates on Harper."
     />
     <meta
       property="og:url"
@@ -44,7 +44,7 @@
     <meta name="twitter:title" content="Dispatch · Day 8 · Advent on Harper" />
     <meta
       name="twitter:description"
-      content="A little nudge. At the right moment. Explore notification priority, quiet hours, and recovery on Harper."
+      content="Dinner rush. One driver needs access. Stored work, reserved capacity, and live order updates on Harper."
     />
     <meta
       name="twitter:image"
@@ -78,18 +78,19 @@
       <section class="intro">
         <div>
           <p class="eyebrow">DAY 08 / NOTIFICATIONS</p>
-          <h1>A little nudge.<br /><em>At the right moment.</em></h1>
+          <h1>Dinner rush.<br /><em>One driver needs access.</em></h1>
           <p class="lede">
-            Some messages can wait. Others shouldn’t have to.<br />Send a
-            campaign, interrupt delivery, and watch the inbox recover.
+            Order updates are flowing. A driver reaches a locked gate.<br />Keep
+            routine deliveries moving while the customer gets the request that
+            matters now.
           </p>
         </div>
         <aside class="intro-note">
           <div class="note-top">DISPATCH / DAY 08</div>
-          <h2>A busy inbox.<br />A clear priority.</h2>
+          <h2>Dinner’s downstairs.<br />The gate is locked.</h2>
           <p>
-            Persistent delivery. Considerate timing.<br />Urgent messages with
-            room to move.
+            One notification platform. Two delivery paths.<br />Reserved
+            capacity for the moments that need it.
           </p>
           <div class="tags">
             <span>PERSISTENCE</span><span>PRIORITY</span
@@ -119,28 +120,23 @@
         <div id="desk">
           <div class="workbench">
             <section class="compose">
-              <p class="experiment-label">SEND SOMETHING</p>
-              <h2>Make a little noise.</h2>
+              <p class="experiment-label">RUN THE DINNER RUSH</p>
+              <h2>Keep the city moving.</h2>
               <p class="muted">
-                A campaign sends 12 sample updates to this inbox. Urgent sign-in
-                messages have their own delivery slot.
+                Start 36 fictional order updates, then request access for order
+                #1042. Routine updates flow through four delivery slots; the
+                driver request has reserved capacity.
               </p>
               <div class="actions">
-                <button class="primary" id="campaign">Launch campaign</button
-                ><button id="urgent">Send urgent message ↗</button
-                ><button id="duplicate" disabled>Retry last event</button>
+                <button class="primary" id="campaign">Start dinner rush</button
+                ><button id="urgent">Driver needs access ↗</button
+                ><button id="duplicate" disabled>Retry driver request</button>
               </div>
               <div class="settings">
-                <label
-                  ><input type="checkbox" id="quiet" /> Quiet hours
-                  <span>Hold campaigns until you switch this off.</span></label
-                ><label
-                  ><input type="checkbox" id="campaigns" checked /> Receive
-                  campaign updates
-                  <span
-                    >Switch off to suppress pending campaign messages.</span
-                  ></label
-                >
+                <p class="muted">
+                  Up to four routine updates are in flight at once. Urgent work
+                  has its own slot and 12 reserved places in this bounded demo.
+                </p>
               </div>
               <details>
                 <summary>Try a delivery failure</summary>
@@ -168,7 +164,31 @@
                 </div>
               </div>
               <p class="muted" id="outcome">Ready when you are.</p>
-              <div id="jobs" class="jobs" aria-label="Delivery statuses"></div>
+              <div class="lane">
+                <div class="lane-heading">
+                  ROUTINE ORDERS <span id="routine-count"></span>
+                </div>
+                <div
+                  id="jobs"
+                  class="jobs"
+                  aria-label="Routine delivery statuses"
+                ></div>
+              </div>
+              <div class="lane urgent-lane">
+                <div class="lane-heading">
+                  DRIVER ACCESS · RESERVED CAPACITY
+                  <span id="urgent-count"></span>
+                </div>
+                <div
+                  id="urgent-jobs"
+                  class="jobs"
+                  aria-label="Urgent delivery statuses"
+                ></div>
+              </div>
+              <p class="lane-key">
+                Purple: waiting · Pink: processing · Mint: delivered · Gray:
+                stopped
+              </p>
               <details>
                 <summary>Delivery activity</summary>
                 <ol id="activity"></ol>
@@ -179,8 +199,9 @@
             <div>
               <strong>See it arrive in another browser.</strong>
               <p>
-                Copy this private, read-only inbox link into Safari, Chrome, or
-                Edge. No login needed.
+                Copy this private customer link into Safari, Chrome, or Edge. It
+                shows only order #1042 and lets that customer acknowledge the
+                driver. No login needed.
               </p>
             </div>
             <div class="link-controls">
@@ -211,16 +232,27 @@
                 <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z" />
                 <path d="M9 21h6" />
               </svg>
-              <h2>Your notification inbox</h2>
+              <h2>Order #1042 · Customer timeline</h2>
             </div>
             <span class="pill" id="inbox-count">0 delivered</span>
           </div>
           <p class="muted">
-            Real messages stored in Harper. They stay here when you refresh or
-            reconnect.
+            Only this order’s notifications appear here. Other customers’ order
+            updates stay at the delivery desk. Refresh or reconnect: the saved
+            timeline remains.
           </p>
+          <div class="order-story" aria-live="polite">
+            <span class="experiment-label">ORDER #1042 · DINNER DELIVERY</span>
+            <h3 id="order-status">Ready for the dinner rush.</h3>
+            <p id="order-detail">
+              Start routine updates, then send the driver’s access request.
+            </p>
+            <button class="primary" id="acknowledge" hidden>
+              I’m coming down
+            </button>
+          </div>
           <div id="messages">
-            <p class="empty">A quiet inbox. Send your first notification.</p>
+            <p class="empty">Your order timeline will appear here.</p>
           </div>
         </section>
       </section>
@@ -235,25 +267,27 @@
             <span class="experiment-label">01 / MAKE ROOM</span>
             <h3>Urgent means urgent.</h3>
             <p>
-              Launch a campaign, then send a sign-in message. It can arrive
-              while campaign updates are still waiting.
+              Start dinner rush, then choose Driver needs access. Watch the
+              urgent request arrive while routine orders continue through a
+              separate delivery slot.
             </p>
           </article>
           <article>
-            <span class="experiment-label">02 / RESPECT THE MOMENT</span>
-            <h3>Let the inbox sleep.</h3>
+            <span class="experiment-label">02 / CLOSE THE LOOP</span>
+            <h3>Someone is waiting downstairs.</h3>
             <p>
-              Turn on quiet hours and launch a campaign. Send an urgent message.
-              Switch quiet hours off to release the waiting updates.
+              Open the customer link in another browser. Acknowledge “I’m coming
+              down” and watch the delivery desk update. Retry the driver
+              request: one notification, one response.
             </p>
           </article>
           <article>
             <span class="experiment-label">03 / PICK IT BACK UP</span>
             <h3>A hiccup, not a lost message.</h3>
             <p>
-              Interrupt the next delivery, then send an urgent message. After
-              its five-second claim expires, it is recovered. Retry the same
-              event and the inbox keeps just one copy.
+              In a fresh demo, interrupt the next delivery, then choose Driver
+              needs access. After its five-second claim expires, it is
+              recovered. Retry the same event and the inbox keeps just one copy.
             </p>
           </article>
         </div>
@@ -262,10 +296,12 @@
         <h3>What’s real here?</h3>
         <p>
           The inbox, stored jobs, record locks, retries, and live updates run on
-          Harper. Mobile push-provider latency and failures are simulated. Quiet
-          hours are a manual night/morning switch. This bounded demo keeps up to
-          120 deliveries together for one hour; it is not a throughput benchmark
-          or a claim of exactly-once delivery to an external phone service.
+          Harper. Mobile push-provider latency and failures are simulated; no
+          real driver, SMS, or phone push service is contacted. The customer
+          acknowledgement is real within this demo. This bounded teaching model
+          keeps up to 120 deliveries together for one hour; it is not a
+          throughput benchmark or a claim of exactly-once delivery to an
+          external phone service.
         </p>
       </div>
       <section id="code-walkthrough" data-code-walkthrough="8"></section>

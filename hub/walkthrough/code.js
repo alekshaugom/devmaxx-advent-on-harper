@@ -66,7 +66,7 @@
  if(day===4)context.append(el('strong','Validate → estimate → store → read → retire'),el('p','Follow the safeguards and lifecycle of a bounded plain-text paste.'));
  if(day===5)context.append(el('strong','Admit → resolve → persist → reconcile'),el('p','Compare destination-read work and freshness while click persistence stays on the request path.'));
  if(day===6)context.append(el('strong','Publish → persist → notify → reconcile → retire'),el('p','Follow the implementation behind the feed, guest credentials, and whole-thread retention.'));
- if(day===8)context.append(el('strong','Accept → claim → deliver → persist → notify'),el('p','Follow the stored work through quiet hours, urgent delivery, failures, and recovery.'));
+ if(day===8)context.append(el('strong','Accept → claim → deliver → persist → notify'),el('p','Follow a driver access request through reserved capacity, retries, and live customer updates.'));
  if(day===1)context.append(el('strong','Create → resolve → record → subscribe'),el('p','Follow the backend path from a short code to a destination and a recorded click.'));
  const sections=visibleSections();tabs.replaceChildren(...sections.map(s=>{const b=el('button',s.title);b.type='button';b.dataset.section=s.id;b.onclick=()=>show(s.id);return b;}));
  const target=day===3&&previousMode!==values[0]?modes[values[0]][2]:sections.some(s=>s.id===selectedId)?selectedId:sections[0].id;show(target);

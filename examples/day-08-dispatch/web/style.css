@@ -256,3 +256,61 @@ summary {
   display: inline-block;
   margin-top: 8px;
 }
+
+.lane {
+  padding: 16px;
+  margin: 12px 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.urgent-lane {
+  border-color: #8ce7bf66;
+  background: #8ce7bf08;
+}
+.lane-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font: 10px var(--mono);
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+.urgent-lane .lane-heading {
+  color: var(--mint);
+}
+.lane-key {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.7;
+}
+.order-story {
+  border: 1px solid #8ce7bf66;
+  border-radius: 12px;
+  background: #8ce7bf08;
+  padding: 22px;
+  margin: 22px 0;
+}
+.order-story h3 {
+  font-size: 24px;
+  margin: 14px 0;
+}
+.order-story p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+.order-story button {
+  margin-top: 8px;
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 760px) {
+  .message {
+    flex-wrap: wrap;
+  }
+  .link-controls a {
+    padding-left: 0;
+  }
+}

@@ -88,7 +88,7 @@
     "title": "Notifications",
     "status": "published",
     "example": "day-08-dispatch",
-    "summary": "A persistent notification inbox with urgent delivery, quiet hours, and recovery.",
+    "summary": "Dinner-rush order updates, urgent driver requests, and a live customer timeline.",
     "capabilities": [
       "Persistent delivery",
       "Record locks",

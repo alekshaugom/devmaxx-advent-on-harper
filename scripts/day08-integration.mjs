@@ -19,7 +19,7 @@ const act = async (input, key = s.owner) => {
   return r.json();
 };
 const state = async () => {
-  const r = await req("state/" + s.id, s.reader);
+  const r = await req("state/" + s.id, s.owner);
   assert.equal(r.status, 200);
   return r.json();
 };
@@ -85,7 +85,78 @@ for (const name of ["DispatchSession", "DispatchQuota"])
   );
 const walkthrough = await (await fetch(base + "/day/8/code.json")).json();
 assert.equal(walkthrough.day, 8);
-assert.equal(walkthrough.sections.length, 6);
+assert.equal(walkthrough.sections.length, 8);
 console.log(
   "PASS: Day 8 private reader, live subscription, concurrent deduplication, priority during quiet hours, interrupted claim recovery, retry backoff, preference suppression and actual-source walkthrough.",
+);
+
+// Customer permission and projection are enforced by the API, not only the UI.
+const created = await (await req("start", null, {})).json();
+const post = (body, key = created.owner) =>
+  req("action", key, { id: created.id, ...body });
+assert.equal(
+  (await post({ action: "send", kind: "routine", eventId: "dinner" })).status,
+  200,
+);
+assert.equal(
+  (await post({ action: "send", kind: "urgent", eventId: "gate" })).status,
+  200,
+);
+let customer;
+for (let attempt = 0; attempt < 40; attempt++) {
+  customer = await (await req("state/" + created.id, created.customer)).json();
+  if (customer.inbox.some((j) => j.id === "gate-0")) break;
+  await new Promise((r) => setTimeout(r, 250));
+}
+assert.ok(customer.inbox.some((j) => j.id === "gate-0"));
+assert.ok(customer.jobs.every((j) => j.orderId === "1042"));
+assert.ok(customer.inbox.every((j) => j.orderId === "1042"));
+assert.equal(customer.canAcknowledge, true);
+for (const key of ["ownerHash", "readerHash", "customerHash"])
+  assert.equal(customer[key], undefined);
+assert.equal(
+  (
+    await post(
+      { action: "send", kind: "urgent", eventId: "forbidden" },
+      created.customer,
+    )
+  ).status,
+  403,
+);
+assert.equal(
+  (await post({ action: "paused", value: true }, created.customer)).status,
+  403,
+);
+assert.equal(
+  (await post({ action: "acknowledge", requestId: "gate-0" }, created.reader))
+    .status,
+  403,
+);
+assert.equal(
+  (await post({ action: "acknowledge", requestId: "wrong" }, created.customer))
+    .status,
+  409,
+);
+assert.equal(
+  (await post({ action: "acknowledge", requestId: "gate-0" }, created.customer))
+    .status,
+  200,
+);
+assert.equal(
+  (await post({ action: "send", kind: "urgent", eventId: "gate" })).status,
+  200,
+);
+const ownerView = await (
+  await req("state/" + created.id, created.owner)
+).json();
+assert.ok(ownerView.acknowledgedAt);
+assert.equal(ownerView.duplicates, 1);
+assert.ok(ownerView.jobs.some((j) => j.orderId !== "1042"));
+assert.ok(
+  ownerView.jobs.some(
+    (j) => j.kind === "routine" && ["pending", "processing"].includes(j.status),
+  ),
+);
+console.log(
+  "PASS: dinner rush, reserved urgent processing, customer order isolation, acknowledgement permissions and duplicate retention.",
 );
