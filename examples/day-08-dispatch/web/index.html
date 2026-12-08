@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Dispatch · Day 8</title>
+    <meta
+      name="description"
+      content="An urgent message. A busy campaign. A notification inbox that recovers with Harper."
+    />
+    <link rel="stylesheet" href="/day/8/frame.css" />
+    <link rel="stylesheet" href="/day/8/style.css" />
+    <link rel="stylesheet" href="/day/8/code.css" />
+    <script defer src="/day/8/app.js"></script>
+    <script defer src="/day/8/code.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#playground">Skip to the demo</a>
+    <header class="site-header">
+      <nav class="top" aria-label="Main navigation">
+        <div class="brand">
+          Advent on <a href="https://www.harper.fast/">Harper</a>
+        </div>
+        <div class="page-links">
+          <a href="/">Advent hub</a
+          ><a href="#code-walkthrough">Explore the code</a
+          ><a
+            href="https://www.devmaxx.dev/advent/day/8"
+            target="_blank"
+            rel="noreferrer"
+            >DevMax Challenge ↗</a
+          >
+        </div>
+      </nav>
+    </header>
+    <main class="day-main">
+      <section class="intro">
+        <div>
+          <p class="eyebrow">DAY 08 / NOTIFICATIONS</p>
+          <h1>A little nudge.<br /><em>At the right moment.</em></h1>
+          <p class="lede">
+            Some messages can wait. Others shouldn’t have to.<br />Send a
+            campaign, interrupt delivery, and watch the inbox recover.
+          </p>
+        </div>
+        <aside class="intro-note">
+          <div class="note-top">DISPATCH / DAY 08</div>
+          <h2>A busy inbox.<br />A clear priority.</h2>
+          <p>
+            Persistent delivery. Considerate timing.<br />Urgent messages with
+            room to move.
+          </p>
+          <div class="tags">
+            <span>PERSISTENCE</span><span>PRIORITY</span
+            ><span>LIVE UPDATES</span>
+          </div>
+          <span class="connection" id="connection"
+            >CONNECTING · HARPER DELIVERY</span
+          >
+        </aside>
+      </section>
+      <div class="section-heading">
+        <div class="panel-title">
+          <span class="section-number">01 /</span>
+          <h2>The delivery desk</h2>
+        </div>
+        <p>One Harper application. Two sides of the delivery.</p>
+      </div>
+      <section class="lab" id="playground" aria-label="Notification playground">
+        <div class="toolbar">
+          <div>
+            <span class="experiment-label">YOUR PRIVATE DEMO</span>
+            <p id="session-note">Creating your delivery desk…</p>
+          </div>
+          <button id="new">Start a new demo</button>
+        </div>
+        <div id="desk">
+          <div class="workbench">
+            <section class="compose">
+              <p class="experiment-label">SEND SOMETHING</p>
+              <h2>Make a little noise.</h2>
+              <p class="muted">
+                A campaign sends 12 sample updates to this inbox. Urgent sign-in
+                messages have their own delivery slot.
+              </p>
+              <div class="actions">
+                <button class="primary" id="campaign">Launch campaign</button
+                ><button id="urgent">Send urgent message ↗</button
+                ><button id="duplicate" disabled>Retry last event</button>
+              </div>
+              <div class="settings">
+                <label
+                  ><input type="checkbox" id="quiet" /> Quiet hours
+                  <span>Hold campaigns until you switch this off.</span></label
+                ><label
+                  ><input type="checkbox" id="campaigns" checked /> Receive
+                  campaign updates
+                  <span
+                    >Switch off to suppress pending campaign messages.</span
+                  ></label
+                >
+              </div>
+              <details>
+                <summary>Try a delivery failure</summary>
+                <p class="muted">
+                  These controls simulate a provider failure or a processor
+                  interruption. The stored jobs and recovery are real.
+                </p>
+                <div class="actions">
+                  <button id="failure">Fail next 2 attempts</button
+                  ><button id="interrupt">Interrupt next delivery</button
+                  ><button id="paused">Pause processing</button>
+                </div>
+              </details>
+            </section>
+            <section class="delivery">
+              <p class="experiment-label">DELIVERY AT A GLANCE</p>
+              <div class="stats">
+                <div><strong id="pending">0</strong><span>Waiting</span></div>
+                <div>
+                  <strong id="delivered">0</strong><span>Delivered</span>
+                </div>
+                <div>
+                  <strong id="duplicates">0</strong
+                  ><span>Duplicates avoided</span>
+                </div>
+              </div>
+              <p class="muted" id="outcome">Ready when you are.</p>
+              <div id="jobs" class="jobs" aria-label="Delivery statuses"></div>
+              <details>
+                <summary>Delivery activity</summary>
+                <ol id="activity"></ol>
+              </details>
+            </section>
+          </div>
+          <div class="share">
+            <div>
+              <strong>See it arrive in another browser.</strong>
+              <p>
+                Copy this private, read-only inbox link into Safari, Chrome, or
+                Edge. No login needed.
+              </p>
+            </div>
+            <div class="link-controls">
+              <input
+                id="inbox-url"
+                aria-label="Private inbox link"
+                readonly
+              /><button id="copy">Copy inbox link</button
+              ><a id="open" target="_blank" rel="noopener noreferrer"
+                >Open inbox ↗</a
+              >
+            </div>
+          </div>
+        </div>
+        <section class="inbox">
+          <div class="section-heading">
+            <div class="panel-title">
+              <svg class="bell" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M9 21h6"/></svg>
+              <h2>Your notification inbox</h2>
+            </div>
+            <span class="pill" id="inbox-count">0 delivered</span>
+          </div>
+          <p class="muted">
+            Real messages stored in Harper. They stay here when you refresh or
+            reconnect.
+          </p>
+          <div id="messages">
+            <p class="empty">A quiet inbox. Send your first notification.</p>
+          </div>
+        </section>
+      </section>
+      <p id="notice" role="status" aria-live="polite"></p>
+      <section class="experiments">
+        <div class="panel-title">
+          <span class="section-number">02 /</span>
+          <h2>Three things to try</h2>
+        </div>
+        <div class="experiment-grid">
+          <article>
+            <span class="experiment-label">01 / MAKE ROOM</span>
+            <h3>Urgent means urgent.</h3>
+            <p>
+              Launch a campaign, then send a sign-in message. It can arrive
+              while campaign updates are still waiting.
+            </p>
+          </article>
+          <article>
+            <span class="experiment-label">02 / RESPECT THE MOMENT</span>
+            <h3>Let the inbox sleep.</h3>
+            <p>
+              Turn on quiet hours and launch a campaign. Send an urgent message.
+              Switch quiet hours off to release the waiting updates.
+            </p>
+          </article>
+          <article>
+            <span class="experiment-label">03 / PICK IT BACK UP</span>
+            <h3>A hiccup, not a lost message.</h3>
+            <p>
+              Interrupt the next delivery, then send an urgent message. After
+              its five-second claim expires, it is recovered. Retry the same
+              event and the inbox keeps just one copy.
+            </p>
+          </article>
+        </div>
+      </section>
+      <div class="scope-note">
+        <h3>What’s real here?</h3>
+        <p>
+          The inbox, stored jobs, record locks, retries, and live updates run on
+          Harper. Mobile push-provider latency and failures are simulated. Quiet
+          hours are a manual night/morning switch. This bounded demo keeps up to
+          120 deliveries together for one hour; it is not a throughput benchmark
+          or a claim of exactly-once delivery to an external phone service.
+        </p>
+      </div>
+      <section id="code-walkthrough" data-code-walkthrough="8"></section>
+      <footer class="site-footer">
+        <span>DAY 08 / DISPATCH · BUILT ON HARPER</span
+        ><a href="/">BACK TO THE ADVENT HUB ↗</a>
+      </footer>
+    </main>
+  </body>
+</html>

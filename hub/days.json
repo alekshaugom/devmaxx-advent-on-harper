@@ -86,7 +86,14 @@
   {
     "day": 8,
     "title": "Notifications",
-    "status": "planned"
+    "status": "published",
+    "example": "day-08-dispatch",
+    "summary": "A persistent notification inbox with urgent delivery, quiet hours, and recovery.",
+    "capabilities": [
+      "Persistent delivery",
+      "Record locks",
+      "Live subscriptions"
+    ]
   },
   {
     "day": 9,

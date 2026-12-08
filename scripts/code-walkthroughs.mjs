@@ -2,9 +2,17 @@ import { readFile, writeFile, copyFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { format } from 'prettier';
 const root=resolve(import.meta.dirname,'..');
-const examples={1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard'};
+const examples={1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard',8:'day-08-dispatch'};
 // Excerpts are extracted from the deployed source, never maintained as parallel implementations.
 const specs={
+8:[
+ ['schema','schema.graphql','Store the pending work',null,null,'A bounded private session holds delivery jobs and the recipient inbox in its own database.','One record makes inbox insertion and completion atomic; the demo expires after one hour.'],
+ ['accept','lib/domain.js','Accept once, return quickly','export function enqueue','// One urgent','Stable event IDs deduplicate repeated submissions before delivery begins.','The API persists pending work; it does not wait for a delivery attempt.'],
+ ['claim','lib/domain.js','Reserve urgent capacity','export function claim','export function finish','Urgent and campaign work have independent slots. Expiring claims recover interrupted work.','Quiet hours defer campaigns, while explicit recipient preferences can suppress them.'],
+ ['retry','lib/domain.js','Retry and commit the inbox','export function finish','export function action','Transient failures schedule bounded exponential retries with jitter.','Inbox insertion and completion share a locked transaction. External push providers would require additional handling.'],
+ ['lock','resources.js','Coordinate background processing','async function mutate','export class DispatchStart','Record locks serialize changes to each demo session.','This deliberately bounded model keeps the delivery state and inbox together.'],
+ ['live','resources.js','Subscribe and recover','let streams',null,'Native subscriptions update the browser; a separate background loop processes stored work.','The loop restarts with Harper and recovers expired claims. It does not depend on an open browser.']
+],
 7:[
  ['schema','schema.graphql','Keep the transcript private',null,null,'One bounded conversation record contains ordered messages and hashed credentials.','The demo caps conversations at 200 messages; raw tables are private.'],
  ['send','lib/domain.js','Retry without duplicate messages',null,null,'A client ID survives retries. Messages receive their sequence inside the conversation transaction.','A retry returns the original message; reusing its ID with different text is rejected.'],

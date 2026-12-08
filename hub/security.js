@@ -41,11 +41,12 @@ export async function boundedBody(body, maxBytes=8192, timeoutMs=5000) {
 }
 const staticPaths = new Set(['/', '/day/1', '/day/1/', '/assets/social-preview-v1.png', '/hub.css', '/hub.js', '/days.json', '/assets/harper-white.svg', '/assets/harper-black.svg', '/day/1/style.css', '/day/1/app.js', '/day/1/assets/harper-white.svg', '/day/2', '/day/2/', '/day/2/style.css', '/day/2/app.js', '/day/3', '/day/3/', '/day/3/style.css', '/day/3/app.js']);
 for(const file of ['', '/', '/style.css','/app.js','/input.js'])staticPaths.add('/day/4'+file);
-for(const day of [1,2,3,4,5,6,7])for(const file of ['code.js','code.css','code.json','assets/social-preview-v1.png'])staticPaths.add(`/day/${day}/${file}`);
-for(const day of [5,6,7])for(const file of ['', '/', '/style.css','/app.js','/frame.css'])staticPaths.add(`/day/${day}${file}`);
+for(const day of [1,2,3,4,5,6,7,8])for(const file of ['code.js','code.css','code.json','assets/social-preview-v1.png'])staticPaths.add(`/day/${day}/${file}`);
+for(const day of [5,6,7,8])for(const file of ['', '/', '/style.css','/app.js','/frame.css'])staticPaths.add(`/day/${day}${file}`);
 export function requestClass(request) {
+  if (request.pathname.startsWith('/day/8/api/')) return request.method==='POST'?'chatWrite':'chatRead';
   if (request.pathname.startsWith('/day/7/api/')) return request.method==='POST'?'chatWrite':'chatRead';
-  if (/^\/day\/[567](?:\/|$)/.test(request.pathname)) {
+  if (/^\/day\/[5678](?:\/|$)/.test(request.pathname)) {
     if(staticPaths.has(request.pathname)&&['GET','HEAD'].includes(request.method))return 'static';
     if(request.pathname==='/day/6/api/state')return 'weekendRead';
     return request.method==='POST'?'weekendWrite':'weekendRead';
@@ -110,7 +111,7 @@ export function installSecurity(server) {
           const bytes=await boundedBody(original,maxBody);
           let parsed;try {parsed=JSON.parse(bytes.toString('utf8'));}catch{return reply(400,'Provide valid JSON.');}
           let clean;
-          if(/^\/day\/[567]\/api\/[a-z]+$/.test(path)) {
+          if(/^\/day\/[5678]\/api\/[a-z]+$/.test(path)) {
             if(!parsed || typeof parsed!=='object' || Array.isArray(parsed))return reply(400,'Send a JSON object.');
             clean=parsed; // Each weekend resource validates and allowlists its own fields.
           } else if(/^\/day\/4\/api\/(create|sample|delete|list)$/.test(path)) {

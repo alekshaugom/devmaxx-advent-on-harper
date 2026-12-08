@@ -60,3 +60,5 @@ console.log('PASS: hub calendar, namespaced routes/assets, legacy links, public 
 
 // Exercise Day 7 only when explicitly included in this local build.
 if (days.some(day => day.day === 7 && (day.status === "published" || day.preview))) await import("./day07-integration.mjs");
+
+if (days.some(day => day.day === 8 && (day.status === 'published' || day.preview))) await import('./day08-integration.mjs');

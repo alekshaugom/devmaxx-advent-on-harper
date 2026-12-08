@@ -1,0 +1,248 @@
+button {
+  background: #33293e;
+  padding: 11px 15px;
+  cursor: pointer;
+  font-size: 12px;
+}
+button:disabled {
+  cursor: default;
+}
+h2 {
+  font-weight: 500;
+}
+.toolbar {
+  padding: 20px 26px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+.toolbar p {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 8px 0 0;
+}
+.workbench {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.compose,
+.delivery {
+  padding: 28px;
+}
+.compose {
+  border-right: 1px solid var(--line);
+}
+.compose h2 {
+  font-size: 28px;
+  margin: 15px 0;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 22px 0;
+}
+.settings {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.settings label {
+  display: block;
+  font-size: 13px;
+  margin: 12px 0;
+}
+.settings input {
+  accent-color: var(--mint);
+  margin-right: 8px;
+}
+.settings span {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin: 7px 0 18px 25px;
+}
+details {
+  padding: 14px 0;
+}
+summary {
+  cursor: pointer;
+  font-size: 12px;
+  color: #d9cce4;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 26px 0;
+}
+.stats strong {
+  display: block;
+  font: 36px var(--mono);
+  color: var(--mint);
+}
+.stats span {
+  font-size: 10px;
+  color: var(--muted);
+}
+.jobs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-height: 25px;
+}
+.job {
+  height: 13px;
+  width: 13px;
+  border-radius: 3px;
+  background: #77618c;
+}
+.job.delivered {
+  background: var(--mint);
+}
+.job.processing {
+  background: #edabc7;
+}
+.job.suppressed,
+.job.failed {
+  background: #58525e;
+}
+.job.urgent {
+  border: 2px solid white;
+}
+.share {
+  padding: 22px 28px;
+  border-block: 1px solid var(--line);
+  background: #302439;
+  display: flex;
+  gap: 25px;
+  align-items: center;
+  justify-content: space-between;
+}
+.share strong {
+  font-size: 14px;
+  font-weight: 500;
+}
+.share p {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+  max-width: 420px;
+}
+.link-controls {
+  flex: 1;
+  max-width: 420px;
+}
+.link-controls input {
+  width: 100%;
+  background: #201a29;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 10px;
+  color: #c9bdd7;
+  font: 10px var(--mono);
+  margin-bottom: 10px;
+}
+.link-controls a {
+  font-size: 12px;
+  padding-left: 12px;
+  color: var(--mint);
+}
+.inbox {
+  padding: 28px;
+}
+.pill {
+  font: 10px var(--mono);
+  background: #8ce7bf18;
+  color: var(--mint);
+  padding: 8px 12px;
+  border-radius: 20px;
+}
+.bell {
+  font-size: 26px;
+  color: var(--mint);
+}
+#messages {
+  max-height: 330px;
+  overflow: auto;
+  margin-top: 20px;
+}
+.message {
+  padding: 15px 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin: 8px 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  align-items: center;
+  background: #292232;
+}
+.message.urgent {
+  border-left: 3px solid var(--mint);
+}
+.message strong {
+  font-size: 13px;
+  font-weight: 500;
+}
+.message small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  margin-top: 6px;
+}
+.message time {
+  font: 10px var(--mono);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.empty {
+  padding: 30px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+}
+#notice {
+  min-height: 20px;
+  color: var(--pink);
+  font-size: 13px;
+}
+#activity {
+  max-height: 170px;
+  overflow: auto;
+  padding-left: 18px;
+  font: 10px/1.9 var(--mono);
+  color: var(--muted);
+}
+@media (max-width: 760px) {
+  .workbench {
+    grid-template-columns: 1fr;
+  }
+  .compose {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .share {
+    display: block;
+  }
+  .link-controls {
+    max-width: none;
+  }
+  .compose,
+  .delivery,
+  .inbox {
+    padding: 22px;
+  }
+  .toolbar {
+    align-items: flex-start;
+  }
+  .message {
+    align-items: flex-start;
+  }
+  .stats strong {
+    font-size: 30px;
+  }
+}

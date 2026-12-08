@@ -61,9 +61,13 @@ Run `npm run dev`, then visit [Day 5](http://localhost:10426/day/5/) and [Day 6]
 
 A support-chat widget and a separately paired support desk, with browser-cookie recovery, ordered persistent messages, and 24-hour inactivity deletion. Start with `INCLUDE_DRAFTS=1 npm run dev` and open [Day 7 locally](http://localhost:10426/day/7/). Pair another browser from the widget to try both sides. [Open Switchboard](https://2026.devmaxx-advent.harperfabric.com/day/7/). See [implementation and retention notes](examples/day-07-switchboard/README.md).
 
+## Day 8 — Dispatch
+
+A persistent notification inbox with urgent capacity, campaign preferences, quiet hours, duplicate-event protection, and recovery after interrupted delivery. Run `npm run dev` and open [Day 8 locally](http://localhost:10426/day/8/), or [open Dispatch](https://2026.devmaxx-advent.harperfabric.com/day/8/). Copy the private read-only inbox link to another browser to watch live delivery. The walkthrough uses the actual backend source. Mobile provider failures are simulated; inbox storage and retry processing are real. See [implementation notes](examples/day-08-dispatch/README.md).
+
 ## Status and approach
 
-Days 1 through 7 are published; the remaining tiles are planned. Each day will include source, a runnable demo when ready, design decisions, verification steps, and limitations. AI helps implement and review the work; tests and visible outcomes are the evidence behind the claims.
+Days 1 through 8 are published; the remaining tiles are planned. Each day will include source, a runnable demo when ready, design decisions, verification steps, and limitations. AI helps implement and review the work; tests and visible outcomes are the evidence behind the claims.
 
 Devmaxx’s quiz and simulator are separate activities. This repository is an independent companion, not an official submission or a copy of their questions, answers, or simulator solutions.
 

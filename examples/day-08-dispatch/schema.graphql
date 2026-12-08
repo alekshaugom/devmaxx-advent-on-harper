@@ -1,0 +1,8 @@
+type DispatchSession @table(database: "advent_day08", expiration: 3600) {
+  id: ID @primaryKey
+  payload: String
+}
+type DispatchQuota @table(database: "advent_day08") {
+  id: ID @primaryKey
+  payload: String
+}
