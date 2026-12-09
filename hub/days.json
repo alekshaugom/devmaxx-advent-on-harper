@@ -98,7 +98,14 @@
   {
     "day": 9,
     "title": "Ticket flash sale",
-    "status": "planned"
+    "status": "published",
+    "example": "day-09-front-row",
+    "summary": "A shared concert seat map with live holds, multi-seat reservations, and automatic expiry.",
+    "capabilities": [
+      "Record locks",
+      "WebSockets",
+      "Persistent reservations"
+    ]
   },
   {
     "day": 10,

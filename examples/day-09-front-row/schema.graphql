@@ -1,0 +1,15 @@
+# Retained only as the migration/initialization marker for the original venue.
+type FrontRowSale @table(database: "advent_day09") {
+  id: ID @primaryKey
+  payload: String
+}
+type FrontRowSeat @table(database: "advent_day09") {
+  id: ID @primaryKey
+  payload: String
+  revision: Int
+  event: String
+}
+# Missing keys are locked for coordination; no visitor data is saved here.
+type FrontRowBuyer @table(database: "advent_day09") {
+  id: ID @primaryKey
+}

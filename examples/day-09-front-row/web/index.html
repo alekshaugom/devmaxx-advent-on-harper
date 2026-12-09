@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="One venue. One shared seat map. Reserve seats together in real time on Harper."
+    />
+    <title>Front Row · Day 09</title>
+    <link rel="stylesheet" href="/day/9/frame.css" />
+    <link rel="stylesheet" href="/day/9/style.css" />
+    <script src="/day/9/app.js" type="module"></script>
+    <script src="/day/9/code.js" defer></script>
+    <link rel="stylesheet" href="/day/9/code.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <a href="/" class="brand">BUILD SEASON <span>/ 2026</span></a>
+        <nav>
+          <a
+            href="https://www.devmaxx.dev/advent/day/9"
+            target="_blank"
+            rel="noreferrer"
+            >Day 09 challenge ↗</a
+          ><a href="/">All builds ↗</a>
+        </nav>
+      </header>
+      <main>
+        <section class="hero">
+          <div>
+            <p class="eyebrow">DAY 09 / TICKET FLASH SALE</p>
+            <h1>Front <em>Row.</em></h1>
+            <p class="intro">
+              Good seats don’t stay empty.<br />Pick yours. Watch the room fill.
+            </p>
+          </div>
+          <div class="hero-note">
+            <span class="spark">✳</span>
+            <p>One venue. Everyone’s here.</p>
+            <span
+              >Open this page on another device and see seats change
+              together.</span
+            >
+          </div>
+        </section>
+        <section class="booking" aria-label="Live concert reservations">
+          <div class="event-banner">
+            <div>
+              <p class="eyebrow">THE MIDNIGHT SESSIONS</p>
+              <h2>Afterglow <span>Live at The Observatory</span></h2>
+              <p>
+                A fictional show. 24 opening reservations. No payment required.
+              </p>
+            </div>
+            <div class="live-badge" id="connection" role="status">
+              Connecting…
+            </div>
+          </div>
+          <div class="booking-grid">
+            <section class="venue" aria-label="Choose your seats">
+              <div class="venue-heading">
+                <div>
+                  <p class="eyebrow">120 SEATS / ONE SHARED ROOM</p>
+                  <h3>Find your spot.</h3>
+                </div>
+                <div class="availability">
+                  <strong id="available">—</strong><span>available</span>
+                </div>
+              </div>
+              <div class="legend">
+                <span><i class="free"></i>Available</span
+                ><span><i class="held"></i>In checkout</span
+                ><span><i class="mine"></i>Your hold</span
+                ><span><i class="sold"></i>Confirmed</span>
+              </div>
+              <div class="map-scroll">
+                <div class="map-inner">
+                  <div class="stage">
+                    <span>THE STAGE</span><small>Closer to the music</small>
+                  </div>
+                  <div
+                    class="seat-map"
+                    id="seats"
+                    aria-label="Seating map"
+                  ></div>
+                  <div class="rear">
+                    THE OBSERVATORY <span>•</span> INTIMATE BY DESIGN
+                  </div>
+                </div>
+              </div>
+              <p class="map-note">
+                Amber seats are in someone’s checkout. Confirmed seats leave the
+                available inventory. Every reservation returns to the map after
+                two hours.
+              </p>
+            </section>
+            <aside class="checkout">
+              <p class="eyebrow">YOUR NIGHT STARTS HERE</p>
+              <h3>Your selection <span id="allowance">0 / 4</span></h3>
+              <p class="checkout-help">
+                Choose up to four seats per checkout. Book more after
+                confirming. Each selection is held for five minutes.
+              </p>
+              <p id="limit-note" class="checkout-help" role="status"></p>
+              <div id="selection"></div>
+              <button id="confirm" class="primary" disabled>
+                Confirm reservation
+              </button>
+              <p class="no-payment">
+                No charge. No card. Just a place in the room.
+              </p>
+              <p id="notice" role="status" aria-live="polite"></p>
+              <div class="tickets">
+                <p class="eyebrow">
+                  CONFIRMED · <span id="ticket-count">0</span>
+                </p>
+                <div id="tickets"></div>
+              </div>
+              <div class="identity-note">
+                Your reservations stay with this browser. Other browsers and
+                devices join as different visitors.
+              </div>
+            </aside>
+          </div>
+          <div class="activity-bar">
+            <div>
+              <span class="pulse"></span><strong>In the room</strong
+              ><span>Live activity</span>
+            </div>
+            <ol id="activity" aria-label="Recent reservation activity"></ol>
+          </div>
+        </section>
+        <section class="below">
+          <div>
+            <p class="eyebrow">BETTER TOGETHER</p>
+            <h2>Watch it happen.</h2>
+            <p>
+              Share this page with a friend, or open it in a different browser.
+              Choose the same seat. Only one of you can hold it. Confirm your
+              reservation and watch it leave the available map on every screen.
+            </p>
+            <button id="share" class="secondary">
+              Copy this page’s link ↗
+            </button>
+          </div>
+          <div class="rules">
+            <div>
+              <span>01</span>
+              <p>
+                <strong>Five minutes to decide.</strong> Seat selections turn
+                amber for everyone else, with a server-enforced checkout
+                deadline.
+              </p>
+            </div>
+            <div>
+              <span>02</span>
+              <p>
+                <strong>Two hours to keep it.</strong> Confirmed reservations
+                expire automatically. You can release yours early, too.
+              </p>
+            </div>
+            <div>
+              <span>03</span>
+              <p>
+                <strong>Always the same room.</strong> WebSocket updates keep
+                browsers in sync. Reconnecting restores the current seating map.
+              </p>
+            </div>
+          </div>
+        </section>
+        <details class="scope">
+          <summary>Under the hood · what this build demonstrates</summary>
+          <p>
+            Reservations, ownership checks, deadlines and live WebSocket updates
+            run on Harper. This is a shared 120-seat demo, with no generated
+            buyers and no payment service. Each checkout locks the selected
+            seats in a consistent order and commits them together in one
+            transaction. A separate visitor lock enforces four simultaneous
+            holds. Different visitors choosing different seats do not share an
+            application lock. This demonstrates reservation correctness; it is
+            not a flash-sale throughput benchmark. Browser identities are
+            anonymous and can be reset by clearing storage.
+          </p>
+        </details>
+        <section id="code-walkthrough" data-code-walkthrough="9"></section>
+        <footer>
+          <span>DAY 09 / FRONT ROW</span
+          ><span>BUILT ON HARPER <span class="footer-star">✳</span></span>
+        </footer>
+      </main>
+    </div>
+  </body>
+</html>

@@ -2,9 +2,15 @@ import { readFile, writeFile, copyFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { format } from 'prettier';
 const root=resolve(import.meta.dirname,'..');
-const examples={1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard',8:'day-08-dispatch'};
+const examples={1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard',8:'day-08-dispatch',9:'day-09-front-row'};
 // Excerpts are extracted from the deployed source, never maintained as parallel implementations.
 const specs={
+9:[
+ ['schema','schema.graphql','One record per seat',null,null,'Each seat has independent ownership, expiry and revision data. Visitor lock keys coordinate checkout batches.','The original sale record is used only for a one-time migration, never for reservations.'],
+ ['ownership','lib/domain.js','Reserve, confirm, release',null,null,'The four-seat limit, lease identity and checkout deadline are checked inside the reservation transaction.','Repeated confirmations preserve the original expiry. Expired selections cannot confirm a newer hold.'],
+ ['lock','lib/store.js','Lock the group, commit together','export async function changeSeats','export async function expireSeat','Lock this visitor, then the selected seats in sorted order. Validate the whole group before staging writes.','Different visitors choosing disjoint seats share no application lock. A failed save or validation aborts the entire group.'],
+ ['live','resources.js','Push updates over WebSocket','let streams',null,'Subscribe to seat changes and send current snapshots after commits. Expiry locks only the affected seat.','Snapshots use the sum of seat revisions, avoiding a shared counter or activity-record lock.']
+],
 8:[
  ['schema','schema.graphql','Store the pending work',null,null,'A bounded private session holds delivery jobs and the recipient inbox in its own database.','One record makes inbox insertion and completion atomic; the demo expires after one hour.'],
  ['accept','lib/domain.js','Accept once, return quickly','export function enqueue','// One urgent','Stable event IDs deduplicate driver requests; routine orders cannot use the reserved urgent allowance.','The API persists pending work; it does not wait for a delivery attempt.'],

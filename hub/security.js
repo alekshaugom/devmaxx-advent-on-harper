@@ -41,12 +41,13 @@ export async function boundedBody(body, maxBytes=8192, timeoutMs=5000) {
 }
 const staticPaths = new Set(['/', '/day/1', '/day/1/', '/assets/social-preview-v1.png', '/hub.css', '/hub.js', '/days.json', '/assets/harper-white.svg', '/assets/harper-black.svg', '/day/1/style.css', '/day/1/app.js', '/day/1/assets/harper-white.svg', '/day/2', '/day/2/', '/day/2/style.css', '/day/2/app.js', '/day/3', '/day/3/', '/day/3/style.css', '/day/3/app.js']);
 for(const file of ['', '/', '/style.css','/app.js','/input.js'])staticPaths.add('/day/4'+file);
-for(const day of [1,2,3,4,5,6,7,8])for(const file of ['code.js','code.css','code.json','assets/social-preview-v1.png'])staticPaths.add(`/day/${day}/${file}`);
-for(const day of [5,6,7,8])for(const file of ['', '/', '/style.css','/app.js','/frame.css'])staticPaths.add(`/day/${day}${file}`);
+for(const day of [1,2,3,4,5,6,7,8,9])for(const file of ['code.js','code.css','code.json','assets/social-preview-v1.png'])staticPaths.add(`/day/${day}/${file}`);
+for(const day of [5,6,7,8,9])for(const file of ['', '/', '/style.css','/app.js','/frame.css'])staticPaths.add(`/day/${day}${file}`);
 export function requestClass(request) {
+  if (request.pathname.startsWith('/day/9/api/')) return request.method==='POST'?'chatWrite':'chatRead';
   if (request.pathname.startsWith('/day/8/api/')) return request.method==='POST'?'chatWrite':'chatRead';
   if (request.pathname.startsWith('/day/7/api/')) return request.method==='POST'?'chatWrite':'chatRead';
-  if (/^\/day\/[5678](?:\/|$)/.test(request.pathname)) {
+  if (/^\/day\/[56789](?:\/|$)/.test(request.pathname)) {
     if(staticPaths.has(request.pathname)&&['GET','HEAD'].includes(request.method))return 'static';
     if(request.pathname==='/day/6/api/state')return 'weekendRead';
     return request.method==='POST'?'weekendWrite':'weekendRead';
@@ -83,7 +84,7 @@ export function installSecurity(server) {
     const header=name=>request.headers?.get?.(name) ?? request.headers?.[name];
     const path=request.pathname ?? new URL(request.url,'http://localhost').pathname;
     const origins=new Set(['https://2026.devmaxx-advent.harperfabric.com','https://1ir-us-central1-a-1.2026.devmaxx-advent.harperfabric.com','https://4hw-us-west4-a-1.2026.devmaxx-advent.harperfabric.com','http://localhost:10426','http://127.0.0.1:10426']);
-    if(['/day/1/api/live-totals','/day/2/api/alerts'].includes(path) && origins.has(header('origin')) && !header('sec-websocket-protocol') && upgradeLimit(request.ip))return next(request,socket,head);
+    if(['/day/1/api/live-totals','/day/2/api/alerts','/day/9/api/live'].includes(path) && origins.has(header('origin')) && !header('sec-websocket-protocol') && upgradeLimit(request.ip))return next(request,socket,head);
     socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\nContent-Length: 0\r\n\r\n');
   },{name:'advent-readonly-totals-websocket',runFirst:true});
   server.http(async(request,next)=>{
@@ -111,7 +112,7 @@ export function installSecurity(server) {
           const bytes=await boundedBody(original,maxBody);
           let parsed;try {parsed=JSON.parse(bytes.toString('utf8'));}catch{return reply(400,'Provide valid JSON.');}
           let clean;
-          if(/^\/day\/[5678]\/api\/[a-z]+$/.test(path)) {
+          if(/^\/day\/[56789]\/api\/[a-z]+$/.test(path)) {
             if(!parsed || typeof parsed!=='object' || Array.isArray(parsed))return reply(400,'Send a JSON object.');
             clean=parsed; // Each weekend resource validates and allowlists its own fields.
           } else if(/^\/day\/4\/api\/(create|sample|delete|list)$/.test(path)) {

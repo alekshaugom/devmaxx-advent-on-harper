@@ -65,9 +65,15 @@ A support-chat widget and a separately paired support desk, with browser-cookie 
 
 A persistent notification inbox with urgent capacity, campaign preferences, quiet hours, duplicate-event protection, and recovery after interrupted delivery. Run `npm run dev` and open [Day 8 locally](http://localhost:10426/day/8/), or [open Dispatch](https://2026.devmaxx-advent.harperfabric.com/day/8/). Copy the private read-only inbox link to another browser to watch live delivery. The walkthrough uses the actual backend source. Mobile provider failures are simulated; inbox storage and retry processing are real. See [implementation notes](examples/day-08-dispatch/README.md).
 
+## Day 9 — Front Row
+
+A shared 120-seat concert map with real WebSocket updates. Seat selections are held for five minutes; confirmed reservations return to inventory after two hours. Each browser can hold four seats per checkout, with unlimited confirmed batches. Open the same page in different browsers to watch actual visitors reserve, confirm, and release seats. No payment service or generated traffic is involved.
+
+Run `npm run dev` and open [Front Row locally](http://localhost:10426/day/9/), or [open Front Row on Fabric](https://2026.devmaxx-advent.harperfabric.com/day/9/). [Implementation notes](examples/day-09-front-row/README.md).
+
 ## Status and approach
 
-Days 1 through 8 are published; the remaining tiles are planned. Each day will include source, a runnable demo when ready, design decisions, verification steps, and limitations. AI helps implement and review the work; tests and visible outcomes are the evidence behind the claims.
+Days 1 through 9 are published; the remaining tiles are planned. Each day will include source, a runnable demo when ready, design decisions, verification steps, and limitations. AI helps implement and review the work; tests and visible outcomes are the evidence behind the claims.
 
 Devmaxx’s quiz and simulator are separate activities. This repository is an independent companion, not an official submission or a copy of their questions, answers, or simulator solutions.
 
@@ -111,7 +117,7 @@ Fabric organization and cluster created for this project:
 | `/day/5/` | Day 5 Launch Control |
 | `/day/6/` | Day 6 Commonroom |
 | `/day/7/` | Day 7 Switchboard support chat |
-| `/day/8/` onward | Reserved for unpublished builds |
+| `/day/10/` onward | Reserved for unpublished builds |
 | `/r/:id` | Compatibility redirect for previously created Day 1 links |
 
 Deploy the combined application to the **same cluster and component** as the series grows. No new cluster or hostname per day. Each example uses a distinct database (`advent_day01`, `advent_day02`, etc.) and path prefix. These namespaces prevent accidental naming collisions, not resource or security isolation: all days share cluster capacity and the component deployment lifecycle.
