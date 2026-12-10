@@ -1,5 +1,5 @@
 export const HOLD_MS = 5 * 60 * 1000;
-export const TICKET_MS = 2 * 60 * 60 * 1000;
+export const TICKET_MS = 60 * 60 * 1000;
 export const LIMIT = 4;
 export const SEATS = Array.from(
   { length: 120 },
@@ -93,7 +93,7 @@ export function snapshot(s, owner, now) {
   };
 }
 export function act(s, owner, input, now, nonce) {
-  if (!input || !["hold", "confirm", "release"].includes(input.action))
+  if (!input || !["hold", "confirm", "release", "renew"].includes(input.action))
     fail("Choose a reservation action.");
   if (
     !Array.isArray(input.seats) ||
@@ -144,9 +144,16 @@ export function act(s, owner, input, now, nonce) {
         "That reservation has changed or expired. The map has been refreshed.",
         409,
       );
-    if (input.action === "confirm") {
+    if (input.action === "renew") {
+      if (input.seats.some((x) => s.seats[x.id].status !== "sold" ||
+          s.seats[x.id].until <= now || !Number.isFinite(x.until) ||
+          s.seats[x.id].until !== x.until))
+        fail("That ticket has changed or expired. Check your booklet before renewing.", 409);
+      for (const id of ids) s.seats[id].until = Math.max(s.seats[id].until, now + TICKET_MS);
+      log(s, `${ids.join(", ")} renewed. Another hour in the room.`, now);
+    } else if (input.action === "confirm") {
       const changed = ids.filter((id) => s.seats[id].status === "held");
-      if (!changed.length) return false; // Retrying checkout cannot extend the two-hour reservation.
+      if (!changed.length) return false; // Retrying checkout cannot extend the one-hour reservation.
       for (const id of changed)
         Object.assign(s.seats[id], {
           status: "sold",

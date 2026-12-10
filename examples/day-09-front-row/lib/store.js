@@ -29,7 +29,7 @@ export async function changeSeats(
   // Validate before acquiring any locks or reading the venue.
   if (
     !input ||
-    !["hold", "confirm", "release"].includes(input.action) ||
+    !["hold", "confirm", "release", "renew"].includes(input.action) ||
     !Array.isArray(input.seats) ||
     input.seats.length < 1 ||
     input.seats.length > 4 ||

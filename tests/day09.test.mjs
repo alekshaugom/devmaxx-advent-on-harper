@@ -50,7 +50,7 @@ test("Day 9 holds expire at the boundary; late requests cannot take a new lease"
   );
   assert.equal(s.seats.A1.status, "held");
 });
-test("Day 9 confirmation is atomic, retry-safe, private, and expires after two hours", () => {
+test("Day 9 confirmation is atomic, retry-safe, private, and expires after one hour", () => {
   const s = initial();
   reserve(s, "a", ["A1", "A2"]);
   const held = seats(s, "a");
@@ -195,4 +195,35 @@ test("Day 9 one visitor can book the venue in four-seat batches", async () => {
     ).length,
     120,
   );
+});
+
+test('Day 9 renewal is owner-only, bounded to one hour, and rejects stale or expired tickets atomically', () => {
+  assert.equal(TICKET_MS, 3600000);
+  const s = initial(); reserve(s, 'a', ['A1','A2']);
+  act(s,'a',{action:'confirm',seats:seats(s,'a')},2000,'ticket');
+  const tickets = seats(s,'a');
+  assert.throws(()=>act(s,'b',{action:'renew',seats:tickets},3000,'x'),{statusCode:409});
+  const before=JSON.stringify(s);
+  assert.throws(()=>act(s,'a',{action:'renew',seats:[tickets[0],{...tickets[1],until:0}]},3000,'x'),{statusCode:409});
+  assert.equal(JSON.stringify(s),before);
+  act(s,'a',{action:'renew',seats:tickets},3000,'renew');
+  assert.equal(s.seats.A1.until,3000+TICKET_MS);
+  assert.equal(s.seats.A2.until,3000+TICKET_MS);
+  assert.throws(()=>act(s,'a',{action:'renew',seats:tickets},4000,'retry'),{statusCode:409});
+  const renewed=seats(s,'a');
+  assert.throws(()=>act(s,'a',{action:'renew',seats:renewed},3000+TICKET_MS,'late'),{statusCode:409});
+  expire(s,3000+TICKET_MS); reserve(s,'b',['A1'],3000+TICKET_MS,'next');
+  assert.throws(()=>act(s,'a',{action:'renew',seats:renewed},3001+TICKET_MS,'late'),{statusCode:409});
+  assert.equal(s.seats.A1.owner,'b');
+});
+test('Day 9 booklet remembers confirmed seats and tracks availability without trusting history for ownership', async()=>{
+  const {remember,pastTickets}=await import('../examples/day-09-front-row/web/booklet.js');
+  const history=remember({},[{id:'A1',mine:true,status:'sold',until:1000,ticket:'t'},{id:'B1',mine:false,status:'sold',until:1000}]);
+  assert.deepEqual(Object.keys(history),['A1']);
+  assert.equal(pastTickets(history,[{id:'A1',status:'sold',mine:true,until:1000}],500).length,0);
+  assert.equal(pastTickets(history,[{id:'A1',status:'available'}],1000)[0].available,true);
+  assert.equal(pastTickets(history,[{id:'A1',status:'held',until:2000}],1000)[0].label,'Someone’s making a move');
+  assert.equal(pastTickets(history,[{id:'A1',status:'sold',until:2000}],1000)[0].label,'Claimed by someone else');
+  assert.equal(pastTickets(history,[{id:'A1',status:'sold',until:2000}],2000)[0].available,true);
+  assert.equal(remember(history,[]).A1.ticket,'t');
 });

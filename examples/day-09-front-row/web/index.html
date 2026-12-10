@@ -5,9 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="One venue. One shared seat map. Reserve seats together in real time on Harper."
+      content="Midnight Hounds live at The Observatory. Claim your seat, renew your ticket, and watch the room change in real time. A live Harper demo."
     />
-    <title>Front Row · Day 09</title>
+    <title>Midnight Hounds · Front Row · Day 09</title>
+    <meta property="og:title" content="Midnight Hounds — Who’s going to the concert?" />
+    <meta property="og:description" content="120 seats. One shared room. Claim your spot for the After Hours Tour, keep it for an hour, and come back to renew. A live Harper demo." />
     <link rel="stylesheet" href="/day/9/frame.css" />
     <link rel="stylesheet" href="/day/9/style.css" />
     <script src="/day/9/app.js" type="module"></script>
@@ -33,12 +35,12 @@
             <p class="eyebrow">DAY 09 / TICKET FLASH SALE</p>
             <h1>Front <em>Row.</em></h1>
             <p class="intro">
-              Good seats don’t stay empty.<br />Pick yours. Watch the room fill.
+              A seat is yours. Until it isn’t.<br />Claim it. Keep it. Come back for it.
             </p>
           </div>
           <div class="hero-note">
             <span class="spark">✳</span>
-            <p>One venue. Everyone’s here.</p>
+            <p>120 seats. No permanent owners.</p>
             <span
               >Open this page on another device and see seats change
               together.</span
@@ -48,10 +50,10 @@
         <section class="booking" aria-label="Live concert reservations">
           <div class="event-banner">
             <div>
-              <p class="eyebrow">THE MIDNIGHT SESSIONS</p>
-              <h2>Afterglow <span>Live at The Observatory</span></h2>
+              <p class="eyebrow">HARPER PRESENTS / THE AFTER HOURS TOUR</p>
+              <h2>Midnight Hounds <span>Live at The Observatory</span></h2>
               <p>
-                A fictional show. 24 opening reservations. No payment required.
+                Heavy riffs. Dark synths. One very loud pack. A fictional show. No payment required.
               </p>
             </div>
             <div class="live-badge" id="connection" role="status">
@@ -72,7 +74,7 @@
               <div class="legend">
                 <span><i class="free"></i>Available</span
                 ><span><i class="held"></i>In checkout</span
-                ><span><i class="mine"></i>Your hold</span
+                ><span><i class="mine"></i>Yours</span
                 ><span><i class="sold"></i>Confirmed</span>
               </div>
               <div class="map-scroll">
@@ -93,7 +95,7 @@
               <p class="map-note">
                 Amber seats are in someone’s checkout. Confirmed seats leave the
                 available inventory. Every reservation returns to the map after
-                two hours.
+                one hour unless its owner renews it.
               </p>
             </section>
             <aside class="checkout">
@@ -112,12 +114,7 @@
                 No charge. No card. Just a place in the room.
               </p>
               <p id="notice" role="status" aria-live="polite"></p>
-              <div class="tickets">
-                <p class="eyebrow">
-                  CONFIRMED · <span id="ticket-count">0</span>
-                </p>
-                <div id="tickets"></div>
-              </div>
+              <a class="booklet-link" href="#booklet">Your booklet <span id="ticket-count">0</span> ↗</a>
               <div class="identity-note">
                 Your reservations stay with this browser. Other browsers and
                 devices join as different visitors.
@@ -132,10 +129,28 @@
             <ol id="activity" aria-label="Recent reservation activity"></ol>
           </div>
         </section>
+        <section class="booklet" id="booklet" aria-label="Your seat booklet">
+          <div class="booklet-heading">
+            <div><p class="eyebrow">MIDNIGHT HOUNDS / PERSONAL EDITION</p>
+              <h2>Your seat booklet<span class="booklet-star">✳</span></h2>
+              <p>Keep a little corner of the room. Every ticket has a clock.</p>
+            </div>
+            <div class="booklet-total"><strong id="booklet-total">00</strong><span>seats are yours</span></div>
+          </div>
+          <div class="booklet-toolbar">
+            <div role="group" aria-label="Booklet filter">
+              <button id="show-current" aria-pressed="true">Yours now</button>
+              <button id="show-past" aria-pressed="false">Past seats <span id="past-count">0</span></button>
+            </div>
+            <p>Renew for one hour from now. Time never stacks.</p>
+          </div>
+          <div id="tickets" class="ticket-grid"></div>
+          <p class="booklet-footnote">Saved in this browser. Your old tickets stay here after expiry; the room decides what happens next.</p>
+        </section>
         <section class="below">
           <div>
             <p class="eyebrow">BETTER TOGETHER</p>
-            <h2>Watch it happen.</h2>
+            <h2>Someone else wants your seat.</h2>
             <p>
               Share this page with a friend, or open it in a different browser.
               Choose the same seat. Only one of you can hold it. Confirm your
@@ -157,8 +172,7 @@
             <div>
               <span>02</span>
               <p>
-                <strong>Two hours to keep it.</strong> Confirmed reservations
-                expire automatically. You can release yours early, too.
+                <strong>One hour. Make it yours.</strong> Renew from your booklet before the clock runs out. After expiry, anyone can claim the seat.
               </p>
             </div>
             <div>

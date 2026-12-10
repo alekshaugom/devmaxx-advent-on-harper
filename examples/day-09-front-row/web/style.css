@@ -709,3 +709,38 @@ footer {
   max-height: 360px;
   overflow-y: auto;
 }
+/* The booklet reads like a small collection of ticket stubs. */
+.booklet { margin-top: 36px; border: 1px solid var(--line); border-radius: 18px; background: #19151f; padding: 30px 32px; scroll-margin-top: 24px; }
+.booklet-heading { display: flex; justify-content: space-between; gap: 24px; align-items: center; }
+.booklet h2 { font: 500 32px "Space Grotesk", sans-serif; letter-spacing: -1px; margin-bottom: 12px; }
+.booklet-star { color: var(--mint); margin-left: 18px; }
+.booklet-heading p:last-child { color: var(--muted); font-size: 13px; }
+.booklet-total { display: grid; text-align: right; flex-shrink: 0; }
+.booklet-total strong { font: 500 52px "Space Grotesk", sans-serif; color: var(--mint); }
+.booklet-total span { color: var(--muted); font-size: 11px; }
+.booklet-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 20px; border-top: 1px solid var(--line); padding: 22px 0; margin-top: 14px; }
+.booklet-toolbar button { background: none; border: 1px solid transparent; border-radius: 22px; color: var(--muted); padding: 10px 15px; font-size: 12px; }
+.booklet-toolbar button[aria-pressed="true"] { background: #32283d; border-color: #5f4c6d; color: var(--ink); }
+.booklet-toolbar button span { margin-left: 8px; }
+.booklet-toolbar p, .booklet-footnote { color: var(--muted); font-size: 11px; line-height: 1.6; margin: 0; }
+#tickets.ticket-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px,1fr)); gap: 16px; max-height: 650px; overflow-y: auto; padding: 4px; }
+.ticket { background: #c7f7b4; color: #23321c; border-radius: 12px; padding: 20px; position: relative; min-width: 0; }
+.ticket-strip { font-size: 8px; letter-spacing: 1.6px; border-bottom: 1px dashed #769665; padding-bottom: 15px; }
+.ticket h3 { font: 500 46px "Space Grotesk", sans-serif; margin: 0 0 8px; letter-spacing: -2px; }
+.ticket strong { font-size: 12px; }
+.ticket-detail { font-size: 11px; line-height: 1.6; margin: 10px 0; }
+.ticket .ticket-timer { color: #314c26; font: 500 18px "Space Grotesk",sans-serif; margin: 14px 0; font-variant-numeric: tabular-nums; }
+.ticket-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding-top: 15px; border-top: 1px dashed #769665; }
+.renew { border: 0; border-radius: 5px; background: #23321c; color: #d9ffca; padding: 11px 12px; font-size: 12px; }
+.ticket-release { background: none; border: 0; color: #3f5733; padding: 8px 0; font-size: 11px; }
+.ticket button:disabled { opacity: .55; cursor: default; }
+.past-ticket { background: #241e2e; color: var(--ink); border: 1px dashed #685675; }
+.past-ticket .ticket-strip, .past-ticket .ticket-controls { border-color: #685675; }
+.past-ticket .ticket-detail { color: var(--muted); }
+.past-ticket .renew { background: #40334d; color: var(--ink); }
+.booklet-empty { grid-column: 1 / -1; padding: 32px 20px; text-align: center; border: 1px dashed #50435c; border-radius: 10px; color: var(--muted); font-size: 13px; line-height: 1.8; }
+.booklet-footnote { margin-top: 22px; }
+.booklet-link { display: flex; justify-content: space-between; border-top: 1px solid var(--line); margin-top: 24px; padding-top: 20px; color: var(--mint); font-size: 13px; }
+.booklet-link span { margin-left: auto; margin-right: 12px; }
+.seat.sold.mine { border: 1px solid #a4c991; color: var(--mint); background: #31412d; }
+@media(max-width:760px) { .booklet { padding: 24px 18px; } .booklet h2 { font-size: 25px; } .booklet-star { display: none; } .booklet-total strong { font-size: 40px; } .booklet-toolbar { flex-direction: column; align-items: flex-start; gap: 12px; } #tickets.ticket-grid { grid-template-columns: 1fr; max-height: 760px; } }

@@ -123,6 +123,12 @@ try {
     (await read(keys[10])).seats.find((s) => s.id === available[4].id).status,
     "available",
   );
+  const renewal = await act(winner, "renew", sold);
+  assert.equal(renewal.status, 200);
+  const renewed = (await renewal.json()).seats.filter(s => s.mine);
+  assert.ok(renewed.every(s => s.until > sold[0].until));
+  assert.equal((await act(winner, "renew", sold)).status, 409);
+  assert.equal((await act(keys[10], "renew", renewed)).status, 409);
   assert.equal((await act(winner, "release", sold)).status, 200);
   await until(
     () =>

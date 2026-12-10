@@ -1,3 +1,4 @@
+import { remember, pastTickets } from "./booklet.js";
 const $ = (selector) => document.querySelector(selector);
 let key,
   state,
@@ -19,6 +20,9 @@ try {
   $("#notice").textContent =
     "Enable browser storage and reload to reserve seats.";
 }
+let booklet = {}, bookletView = "current";
+const bookletKey = `front-row-booklet:${key}`;
+try { booklet = remember(JSON.parse(localStorage.getItem(bookletKey) || "{}"), []); } catch {}
 const buttons = new Map();
 for (const row of "ABCDEFGHIJ") {
   const label = () => {
@@ -54,6 +58,8 @@ function receive(next) {
   )
     return;
   state = next;
+  booklet = remember(booklet, next.seats);
+  try { localStorage.setItem(bookletKey, JSON.stringify(booklet)); } catch {}
   offset = next.serverTime - Date.now();
   render();
 }
@@ -80,10 +86,10 @@ function render() {
   for (const seat of state.seats) {
     const button = buttons.get(seat.id);
     button.className = `seat ${seat.status}${seat.mine ? " mine" : ""}`;
-    button.textContent = seat.status === "sold" ? "×" : seat.id.slice(1);
+    button.textContent = seat.status === "sold" && !seat.mine ? "×" : seat.id.slice(1);
     const description =
       seat.status === "sold"
-        ? "confirmed, unavailable"
+        ? seat.mine ? "yours, see your booklet to renew" : "confirmed, unavailable"
         : seat.status === "held"
           ? seat.mine
             ? "your hold, select to release"
@@ -102,11 +108,7 @@ function render() {
     holds,
     "Choose a seat on the map.<br>Your five-minute hold starts when you select it.",
   );
-  renderReservations(
-    "#tickets",
-    tickets,
-    "Your confirmed seats will appear here.",
-  );
+  renderBooklet(tickets);
   $("#confirm").disabled =
     pending ||
     !connected ||
@@ -167,7 +169,51 @@ function renderReservations(target, seats, empty) {
     host.append(row);
   }
 }
+function renderBooklet(tickets) {
+  const now = Date.now() + offset;
+  const past = pastTickets(booklet, state.seats, now);
+  $("#booklet-total").textContent = String(tickets.length).padStart(2, "0");
+  $("#past-count").textContent = past.length;
+  $("#show-current").setAttribute("aria-pressed", bookletView === "current");
+  $("#show-past").setAttribute("aria-pressed", bookletView === "past");
+  const host = $("#tickets"); host.replaceChildren();
+  const entries = bookletView === "current" ? tickets : past;
+  if (!entries.length) {
+    const p = document.createElement("p"); p.className = "booklet-empty";
+    p.textContent = bookletView === "current" ? "Your first ticket starts with a seat. Claim one above and make yourself at home." : "No past seats yet. When a ticket expires or you release it, its story continues here.";
+    host.append(p); return;
+  }
+  for (const seat of entries) {
+    const active = bookletView === "current";
+    const card = document.createElement("article"); card.className = `ticket ${active ? "active-ticket" : "past-ticket"}`;
+    const strip = document.createElement("p"); strip.className = "ticket-strip"; strip.textContent = active ? "MIDNIGHT HOUNDS / YOURS FOR NOW" : "MIDNIGHT HOUNDS / PREVIOUSLY YOURS";
+    const id = document.createElement("h3"); id.textContent = seat.id;
+    const title = document.createElement("strong"); title.textContent = active ? "A little piece of the room." : seat.label;
+    const detail = document.createElement("p"); detail.className = "ticket-detail";
+    detail.textContent = `${active ? "Reserved until" : "Last reserved until"} ${new Date(seat.until).toLocaleString([], {month:"short", day:"numeric", hour:"2-digit", minute:"2-digit"})}`;
+    card.append(strip, id, title, detail);
+    if (active) {
+      const timer = document.createElement("p"); timer.className = "timer ticket-timer"; timer.dataset.until = seat.until; timer.dataset.sold = "true"; card.append(timer);
+    }
+    const controls = document.createElement("div"); controls.className = "ticket-controls";
+    const button = document.createElement("button"); button.className = "renew";
+    button.textContent = active ? "Keep my seat ↗" : seat.available ? "Claim it again ↗" : seat.current.mine ? "Finish checkout above ↑" : "Currently unavailable";
+    button.setAttribute("aria-label", active ? `Renew seat ${seat.id}` : `Reclaim seat ${seat.id}`);
+    button.disabled = pending || !connected || (active ? seat.until <= now : !seat.available);
+    if (active) button.dataset.renewUntil = seat.until;
+    button.addEventListener("click", () => action(active ? "renew" : "hold", [active ? seat : seat.current]));
+    controls.append(button);
+    if (active) {
+      const release = document.createElement("button"); release.className = "ticket-release"; release.textContent = "Let it go"; release.setAttribute("aria-label", `Release seat ${seat.id}`);
+      release.disabled = pending || !connected; release.addEventListener("click", () => action("release", [seat])); controls.append(release);
+    }
+    card.append(controls); host.append(card);
+  }
+}
 function tick() {
+  for (const button of document.querySelectorAll("[data-renew-until]")) {
+    if (Number(button.dataset.renewUntil) <= Date.now() + offset) button.disabled = true;
+  }
   for (const el of document.querySelectorAll("[data-until]")) {
     const seconds = Math.max(
       0,
@@ -179,7 +225,7 @@ function tick() {
     el.textContent =
       seconds === 0
         ? "Expired · updating map…"
-        : `${el.dataset.sold === "true" ? "Returns in " : "Checkout in "}${h ? `${h}h ` : ""}${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+        : `${el.dataset.sold === "true" ? "Yours for " : "Checkout in "}${h ? `${h}h ` : ""}${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
   }
   if (
     state?.seats.some(
@@ -209,6 +255,7 @@ async function action(type, seats) {
         seats: seats.map((s) => ({
           id: s.id,
           ...(s.lease ? { lease: s.lease } : {}),
+          ...(type === "renew" ? { until: s.until } : {}),
         })),
       }),
       signal: AbortSignal.timeout(10000),
@@ -223,7 +270,9 @@ async function action(type, seats) {
     receive(result);
     $("#notice").textContent =
       type === "confirm"
-        ? "You’re on the list. Your seats are reserved for two hours."
+        ? "They’re yours for one hour. Your tickets are in your booklet below."
+        : type === "renew"
+          ? "Still yours. Your ticket now runs for one hour from renewal."
         : type === "release"
           ? "Seat released. Everyone can choose it again."
           : "Your seat is held. Confirm within five minutes.";
@@ -280,6 +329,12 @@ $("#confirm").addEventListener("click", () =>
     state.seats.filter((s) => s.mine && s.status === "held"),
   ),
 );
+for (const [selector, view] of [["#show-current", "current"], ["#show-past", "past"]]) {
+  $(selector).addEventListener("click", () => { bookletView = view; render(); });
+}
+window.addEventListener("storage", (event) => {
+  if (event.key === bookletKey) { try { booklet = remember(JSON.parse(event.newValue || "{}"), state?.seats || []); render(); } catch {} }
+});
 $("#share").addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(location.origin + "/day/9/");

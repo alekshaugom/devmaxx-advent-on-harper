@@ -67,7 +67,7 @@ A persistent notification inbox with urgent capacity, campaign preferences, quie
 
 ## Day 9 — Front Row
 
-A shared 120-seat concert map with real WebSocket updates. Seat selections are held for five minutes; confirmed reservations return to inventory after two hours. Each browser can hold four seats per checkout, with unlimited confirmed batches. Open the same page in different browsers to watch actual visitors reserve, confirm, and release seats. No payment service or generated traffic is involved.
+A shared 120-seat concert map with real WebSocket updates. Seat selections are held for five minutes; confirmed reservations last one hour and can be renewed before expiry. A personal seat booklet remembers previous tickets in the same browser and shows whether those seats are available or claimed. The fictional headliner is Midnight Hounds. Each browser can hold four seats per checkout, with unlimited confirmed batches. Open the same page in different browsers to watch actual visitors reserve, confirm, and release seats. No payment service or generated traffic is involved.
 
 Run `npm run dev` and open [Front Row locally](http://localhost:10426/day/9/), or [open Front Row on Fabric](https://2026.devmaxx-advent.harperfabric.com/day/9/). [Implementation notes](examples/day-09-front-row/README.md).
 
