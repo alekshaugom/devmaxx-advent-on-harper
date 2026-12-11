@@ -9,7 +9,7 @@ permissions:
 jobs:
   day-01:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -21,13 +21,15 @@ jobs:
       - name: Start isolated Harper
         run: |
           mkdir -p .harper
-          npm run dev > .harper/ci.log 2>&1 &
+          DAY10_IMPORT=1 DAY10_ENDPOINT_IMPORT=1 DAY10_GEOMETRY_IMPORT=1 npm run dev > .harper/ci.log 2>&1 &
           for attempt in $(seq 1 60); do
             if curl --fail --silent http://localhost:10426/day/1/api/dashboard > /dev/null; then exit 0; fi
             sleep 1
           done
           tail -40 .harper/ci.log
           exit 1
+      - name: Wait for river dataset import
+        run: node scripts/day10-wait-ready.mjs http://localhost:10426
       - run: npm run test:integration
       - run: node scripts/live-totals-check.mjs
       - run: node scripts/day02-integration.mjs
@@ -36,7 +38,16 @@ jobs:
       - run: node scripts/day04-integration.mjs
       - run: npm run test:weekend
       - run: npm run test:security
+      - name: Stop isolated preview before packaging
+        run: |
+          pkill -TERM -f "^node $GITHUB_WORKSPACE/node_modules/.bin/harper run $GITHUB_WORKSPACE/dist/advent-hub$"
+          for attempt in $(seq 1 30); do
+            if ! pgrep -f "^node $GITHUB_WORKSPACE/node_modules/.bin/harper run $GITHUB_WORKSPACE/dist/advent-hub$" > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          exit 1
       - run: npm run package
+      - run: node scripts/day10-release-check.mjs
       - name: Save verified Fabric package
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

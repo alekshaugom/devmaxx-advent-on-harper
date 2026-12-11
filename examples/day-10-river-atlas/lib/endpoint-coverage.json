@@ -1,0 +1,47 @@
+{
+  "version": "33c2ad32d4e85038",
+  "datasetVersion": "6f2162fdeee2af15",
+  "retrieved": "2026-12-10",
+  "records": 227394,
+  "evaluated": 344988,
+  "coverage": {
+    "MX": {
+      "total": 66261,
+      "unavailable": 66215,
+      "mouthOnly": 35,
+      "both": 11
+    },
+    "US": {
+      "total": 229829,
+      "mouthOnly": 1094,
+      "unavailable": 6751,
+      "both": 221967,
+      "sourceOnly": 17
+    },
+    "CA": {
+      "total": 48898,
+      "mouthOnly": 1893,
+      "unavailable": 44628,
+      "both": 1367,
+      "sourceOnly": 1010
+    }
+  },
+  "ambiguousGnisMatchesExcluded": 1240,
+  "conflictingWikidataEndpointsExcluded": 23,
+  "coincidentSourcesWithheld": 1043,
+  "sources": [
+    {
+      "name": "USGS GNIS",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/GeographicNames/DomesticNames/DomesticNames_National_Text.zip",
+      "license": "Public domain",
+      "sha256": "282bf669cb7b9c7fce83e72636b912564a86cbf3888eb4831f130cb56bc5e102"
+    },
+    {
+      "name": "Wikidata",
+      "url": "https://query.wikidata.org/",
+      "license": "CC0",
+      "sha256": "73a9e342318335bf6cc3fc7592d97538c4b2c8696df37379e8967f294b3c2cca"
+    }
+  ],
+  "method": "GNIS: unique normalized name/alias and <=50 m from a source or mouth; original NAD83 coordinates retained. Wikidata: explicit GeoNames IDs and endpoint-qualified coordinates only. No guessed towns, river-network endpoints, centroid substitutions or name-only matches. Multiple candidates and conflicting endpoint statements are excluded."
+}

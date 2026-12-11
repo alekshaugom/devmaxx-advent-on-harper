@@ -15,7 +15,7 @@ jobs:
     needs: verify
     if: github.ref == 'refs/heads/main' && vars.HARPER_CLI_TARGET != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     environment:
       name: production
       url: https://2026.devmaxx-advent.harperfabric.com/
@@ -42,6 +42,26 @@ jobs:
           restart: rolling
           harper_version: '5.4.3'
           args: replicated=true
+      - name: Wait for river directory readiness
+        run: |
+          node --input-type=module <<'JS'
+          const host='https://2026.devmaxx-advent.harperfabric.com';
+          const deadline=Date.now()+20*60*1000;
+          let ready=false;
+          while(Date.now()<deadline){
+            try{
+              const r=await fetch(host+'/day/10/api/status',{signal:AbortSignal.timeout(15000)});
+              const s=await r.json();
+              console.log(JSON.stringify({imported:s.imported,ready:s.ready,endpoints:s.endpoints?.ready,geometry:s.geometry?.ready}));
+              if(s.ready&&s.endpoints?.ready&&s.geometry?.ready){ready=true;break;}
+            }catch(e){console.log(e.message);}
+            await new Promise(r=>setTimeout(r,10000));
+          }
+          if(!ready)throw Error('River import did not finish.');
+          const r=await fetch(host+'/day/10/api/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:'Colorado River',group:true})});
+          const s=await r.json();
+          if(!r.ok || !s.items?.some(x=>x.id==='4013157'&&x.endpoint?.status==='both'))throw Error('Colorado river smoke check failed.');
+          JS
       - name: Check public pages after rollout
         run: |
           curl --fail --silent --show-error https://2026.devmaxx-advent.harperfabric.com/ > /dev/null

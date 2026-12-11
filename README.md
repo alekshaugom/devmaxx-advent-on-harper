@@ -71,6 +71,12 @@ A shared 120-seat concert map with real WebSocket updates. Seat selections are h
 
 Run `npm run dev` and open [Front Row locally](http://localhost:10426/day/9/), or [open Front Row on Fabric](https://2026.devmaxx-advent.harperfabric.com/day/9/). [Implementation notes](examples/day-09-front-row/README.md).
 
+## Day 10 — North America River Lookup
+
+A full-source river and stream directory across the United States, Canada, and Mexico, with Harper native full-text prefix and typo-tolerant search. The public interface uses one river search field; verified sections and channels are grouped underneath their parent river. The page includes source-linked river cards, request/cache counters, dataset coverage, actual storage and memory measurements, and a walkthrough of the deployed backend.
+
+Run `DAY10_IMPORT=1 DAY10_ENDPOINT_IMPORT=1 DAY10_GEOMETRY_IMPORT=1 INCLUDE_DRAFTS=1 npm run dev` for the first import, then use `INCLUDE_DRAFTS=1 npm run dev` on subsequent starts. [Review North America River Lookup locally](http://localhost:10426/day/10/) and read the [implementation and measurement notes](examples/day-10-river-atlas/README.md). Day 10 is published at https://2026.devmaxx-advent.harperfabric.com/day/10/. The release bootstraps its checkpointed dataset automatically; local capacity measurements are not a free-cluster guarantee. Day 9’s header and introductory section now follow the earlier daily frame.
+
 ## Status and approach
 
 Days 1 through 9 are published; the remaining tiles are planned. Each day will include source, a runnable demo when ready, design decisions, verification steps, and limitations. AI helps implement and review the work; tests and visible outcomes are the evidence behind the claims.
@@ -117,7 +123,8 @@ Fabric organization and cluster created for this project:
 | `/day/5/` | Day 5 Launch Control |
 | `/day/6/` | Day 6 Commonroom |
 | `/day/7/` | Day 7 Switchboard support chat |
-| `/day/10/` onward | Reserved for unpublished builds |
+| `/day/10/` | North America River Lookup |
+| `/day/11/` onward | Reserved for unpublished builds |
 | `/r/:id` | Compatibility redirect for previously created Day 1 links |
 
 Deploy the combined application to the **same cluster and component** as the series grows. No new cluster or hostname per day. Each example uses a distinct database (`advent_day01`, `advent_day02`, etc.) and path prefix. These namespaces prevent accidental naming collisions, not resource or security isolation: all days share cluster capacity and the component deployment lifecycle.

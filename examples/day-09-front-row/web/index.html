@@ -8,8 +8,14 @@
       content="Midnight Hounds live at The Observatory. Claim your seat, renew your ticket, and watch the room change in real time. A live Harper demo."
     />
     <title>Midnight Hounds · Front Row · Day 09</title>
-    <meta property="og:title" content="Midnight Hounds — Who’s going to the concert?" />
-    <meta property="og:description" content="120 seats. One shared room. Claim your spot for the After Hours Tour, keep it for an hour, and come back to renew. A live Harper demo." />
+    <meta
+      property="og:title"
+      content="Midnight Hounds — Who’s going to the concert?"
+    />
+    <meta
+      property="og:description"
+      content="120 seats. One shared room. Claim your spot for the After Hours Tour, keep it for an hour, and come back to renew. A live Harper demo."
+    />
     <link rel="stylesheet" href="/day/9/frame.css" />
     <link rel="stylesheet" href="/day/9/style.css" />
     <script src="/day/9/app.js" type="module"></script>
@@ -17,35 +23,46 @@
     <link rel="stylesheet" href="/day/9/code.css" />
   </head>
   <body>
-    <div class="shell">
-      <header class="topbar">
-        <a href="/" class="brand">BUILD SEASON <span>/ 2026</span></a>
-        <nav>
-          <a
+    <a class="skip-link" href="#seats">Skip to the seat map</a>
+    <header class="site-header">
+      <nav class="top" aria-label="Main navigation">
+        <div class="brand">
+          Advent on <a href="https://www.harper.fast/">Harper</a>
+        </div>
+        <div class="page-links">
+          <a href="/">Advent hub</a
+          ><a href="#code-walkthrough">Explore the code</a
+          ><a
             href="https://www.devmaxx.dev/advent/day/9"
             target="_blank"
             rel="noreferrer"
-            >Day 09 challenge ↗</a
-          ><a href="/">All builds ↗</a>
-        </nav>
-      </header>
+            >DevMax Challenge ↗</a
+          >
+        </div>
+      </nav>
+    </header>
+    <div class="shell day-main">
       <main>
-        <section class="hero">
+        <section class="intro day-nine-intro">
           <div>
             <p class="eyebrow">DAY 09 / TICKET FLASH SALE</p>
-            <h1>Front <em>Row.</em></h1>
-            <p class="intro">
-              A seat is yours. Until it isn’t.<br />Claim it. Keep it. Come back for it.
+            <h1>A seat for you.<br /><em>A room for everyone.</em></h1>
+            <p class="lede">
+              Claim it. Keep it. Come back for it.<br />One shared concert,
+              changing in real time.
             </p>
           </div>
-          <div class="hero-note">
-            <span class="spark">✳</span>
-            <p>120 seats. No permanent owners.</p>
-            <span
-              >Open this page on another device and see seats change
-              together.</span
+          <aside class="intro-note">
+            <div class="note-top">FRONT ROW / DAY 09</div>
+            <h2>120 seats.<br />One shared room.</h2>
+            <p>Open another browser.<br />Watch the seats change together.</p>
+            <div class="tags">
+              <span>Live reservations</span><span>Record locks</span>
+            </div>
+            <span class="connection"
+              >Powered by Harper · A fictional concert</span
             >
-          </div>
+          </aside>
         </section>
         <section class="booking" aria-label="Live concert reservations">
           <div class="event-banner">
@@ -53,7 +70,8 @@
               <p class="eyebrow">HARPER PRESENTS / THE AFTER HOURS TOUR</p>
               <h2>Midnight Hounds <span>Live at The Observatory</span></h2>
               <p>
-                Heavy riffs. Dark synths. One very loud pack. A fictional show. No payment required.
+                Heavy riffs. Dark synths. One very loud pack. A fictional show.
+                No payment required.
               </p>
             </div>
             <div class="live-badge" id="connection" role="status">
@@ -114,7 +132,9 @@
                 No charge. No card. Just a place in the room.
               </p>
               <p id="notice" role="status" aria-live="polite"></p>
-              <a class="booklet-link" href="#booklet">Your booklet <span id="ticket-count">0</span> ↗</a>
+              <a class="booklet-link" href="#booklet"
+                >Your booklet <span id="ticket-count">0</span> ↗</a
+              >
               <div class="identity-note">
                 Your reservations stay with this browser. Other browsers and
                 devices join as different visitors.
@@ -131,21 +151,29 @@
         </section>
         <section class="booklet" id="booklet" aria-label="Your seat booklet">
           <div class="booklet-heading">
-            <div><p class="eyebrow">MIDNIGHT HOUNDS / PERSONAL EDITION</p>
+            <div>
+              <p class="eyebrow">MIDNIGHT HOUNDS / PERSONAL EDITION</p>
               <h2>Your seat booklet<span class="booklet-star">✳</span></h2>
               <p>Keep a little corner of the room. Every ticket has a clock.</p>
             </div>
-            <div class="booklet-total"><strong id="booklet-total">00</strong><span>seats are yours</span></div>
+            <div class="booklet-total">
+              <strong id="booklet-total">00</strong><span>seats are yours</span>
+            </div>
           </div>
           <div class="booklet-toolbar">
             <div role="group" aria-label="Booklet filter">
               <button id="show-current" aria-pressed="true">Yours now</button>
-              <button id="show-past" aria-pressed="false">Past seats <span id="past-count">0</span></button>
+              <button id="show-past" aria-pressed="false">
+                Past seats <span id="past-count">0</span>
+              </button>
             </div>
             <p>Renew for one hour from now. Time never stacks.</p>
           </div>
           <div id="tickets" class="ticket-grid"></div>
-          <p class="booklet-footnote">Saved in this browser. Your old tickets stay here after expiry; the room decides what happens next.</p>
+          <p class="booklet-footnote">
+            Saved in this browser. Your old tickets stay here after expiry; the
+            room decides what happens next.
+          </p>
         </section>
         <section class="below">
           <div>
@@ -172,7 +200,9 @@
             <div>
               <span>02</span>
               <p>
-                <strong>One hour. Make it yours.</strong> Renew from your booklet before the clock runs out. After expiry, anyone can claim the seat.
+                <strong>One hour. Make it yours.</strong> Renew from your
+                booklet before the clock runs out. After expiry, anyone can
+                claim the seat.
               </p>
             </div>
             <div>

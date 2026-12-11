@@ -1,0 +1,594 @@
+{
+  "measuredAt": "2026-12-11T02:04:55.802Z",
+  "records": 344988,
+  "metrics": [
+    {
+      "label": "Day 10 on disk",
+      "value": "418.9 MiB",
+      "detail": "Includes 11.5 MiB of native full-text indexes and 308.9 MiB of audit logs. Allocated disk: 425.0 MiB."
+    },
+    {
+      "label": "Warm Harper process",
+      "value": "539.3 MiB",
+      "detail": "Whole hub, two HTTP workers. Earlier hub baseline: 203.9 MiB; observed difference: 335.4 MiB."
+    },
+    {
+      "label": "Median native lookup",
+      "value": "2.03 ms",
+      "detail": "30 sequential local searches; p95 27.29 ms. Browser/network and debounce time are separate."
+    }
+  ],
+  "note": "Local macOS measurements, Harper 5.4.3. Exact SQL count verified: 344,988 river records and 227,394 reported endpoint records and 344,988 geometry audit records. Post-import RSS observed 840.1 MiB; restart before search 477.1 MiB. RSS is resident memory for the complete shared process, including native code and other days; these snapshots are not an isolated allocation profile or peak-memory bound. No free-cluster capacity guarantee or worldwide-scale claim. Original 100,000-record pilot: 27.4 MiB disk and 435.2 MiB warm whole-hub RSS. Current disk includes reported coordinates and compact national-network outcomes; raw national source files are outside Harper. audit retention and compaction can reduce earlier import storage.",
+  "method": {
+    "rss": "Five ps RSS samples one second apart, median; includes all threads and native allocations.",
+    "disk": "Recursive file lengths plus allocated blocks, scoped to .harper/database/advent_day10. Source archive and application assets are separate.",
+    "benchmark": "30 sequential real HTTP requests across five river/geographic query patterns; current index coverage; 20 river or 8 place results maximum.",
+    "caveats": "macOS RSS changes with paging, GC and shared-hub activity. Baseline and treatment are sequential snapshots, not controlled process allocation attribution. Empty-index startup was transiently higher than warm restart. Production constraints not verified."
+  },
+  "endpointManifest": {
+    "version": "33c2ad32d4e85038",
+    "datasetVersion": "6f2162fdeee2af15",
+    "retrieved": "2026-12-10",
+    "records": 227394,
+    "evaluated": 344988,
+    "coverage": {
+      "MX": {
+        "total": 66261,
+        "unavailable": 66215,
+        "mouthOnly": 35,
+        "both": 11
+      },
+      "US": {
+        "total": 229829,
+        "mouthOnly": 1094,
+        "unavailable": 6751,
+        "both": 221967,
+        "sourceOnly": 17
+      },
+      "CA": {
+        "total": 48898,
+        "mouthOnly": 1893,
+        "unavailable": 44628,
+        "both": 1367,
+        "sourceOnly": 1010
+      }
+    },
+    "ambiguousGnisMatchesExcluded": 1240,
+    "conflictingWikidataEndpointsExcluded": 23,
+    "coincidentSourcesWithheld": 1043,
+    "sources": [
+      {
+        "name": "USGS GNIS",
+        "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/GeographicNames/DomesticNames/DomesticNames_National_Text.zip",
+        "license": "Public domain",
+        "sha256": "282bf669cb7b9c7fce83e72636b912564a86cbf3888eb4831f130cb56bc5e102"
+      },
+      {
+        "name": "Wikidata",
+        "url": "https://query.wikidata.org/",
+        "license": "CC0",
+        "sha256": "73a9e342318335bf6cc3fc7592d97538c4b2c8696df37379e8967f294b3c2cca"
+      }
+    ],
+    "method": "GNIS: unique normalized name/alias and <=50 m from a source or mouth; original NAD83 coordinates retained. Wikidata: explicit GeoNames IDs and endpoint-qualified coordinates only. No guessed towns, river-network endpoints, centroid substitutions or name-only matches. Multiple candidates and conflicting endpoint statements are excluded."
+  },
+  "geometryManifest": {
+    "version": "49f628f4513773f9",
+    "datasetVersion": "6f2162fdeee2af15",
+    "records": 344988,
+    "evaluated": 344988,
+    "coverage": {
+      "MX": {
+        "derived": 27857,
+        "unresolved": 38404
+      },
+      "US": {
+        "unresolved": 17156,
+        "derived": 212673
+      },
+      "CA": {
+        "unresolved": 32127,
+        "derived": 16771
+      }
+    },
+    "reasons": {
+      "national_named_extent": 257171,
+      "national_named_network_unmatched": 32316,
+      "national_mouth_unverified": 7767,
+      "national_direction_unknown": 2472,
+      "national_border_proximity": 969,
+      "multiple_primary_heads_or_outlets": 2143,
+      "national_cross_border_extent": 3,
+      "no_named_geometry_match": 40960,
+      "reported_extent_disagrees": 517,
+      "no_primary_named_channel": 73,
+      "geometry_spans_other_names": 376,
+      "multiple_geometry_matches": 27,
+      "flow_direction_unresolved": 56,
+      "mapped_extent": 10,
+      "national_anchored_points": 120,
+      "coincident_geometry_ends": 8
+    },
+    "national": {
+      "US": {
+        "completed": 266,
+        "expected": 266,
+        "networkFeatures": 25042059,
+        "namedFeatures": 4407918,
+        "sourceName": "USGS NHDPlus HR",
+        "sourceUrl": "https://www.usgs.gov/national-hydrography/nhdplus-high-resolution"
+      },
+      "CA": {
+        "completed": 1501,
+        "expected": 1501,
+        "networkFeatures": 52800486,
+        "namedFeatures": 1912816,
+        "sourceName": "Natural Resources Canada NHN",
+        "sourceUrl": "https://open.canada.ca/data/en/dataset/a4b190fe-e090-4e6d-881e-b87956c07977"
+      },
+      "MX": {
+        "completed": 37,
+        "expected": 37,
+        "networkFeatures": 6202027,
+        "namedFeatures": 96747,
+        "sourceName": "INEGI named watercourses and flow network",
+        "sourceUrl": "https://www.inegi.org.mx/app/biblioteca/ficha.html?upc=794551091968"
+      }
+    },
+    "derivedBySource": {
+      "INEGI named watercourses and flow network": 27857,
+      "USGS NHDPlus HR": 212672,
+      "GSriver continental network": 10,
+      "Natural Resources Canada NHN": 16762
+    },
+    "crosswalk": {
+      "nationalMatch": 270147,
+      "ambiguous": 985
+    },
+    "canadianMouthSource": {
+      "sourceUrl": "https://ftp.maps.canada.ca/pub/nrcan_rncan/vector/geobase_cgn_toponyme/prov_csv_eng/cgn_canada_csv_eng.zip",
+      "sha256": "ad6ca6171bbd1592ce2f2d8f1752e035910ac6c25099c785db9672bd5f252f97",
+      "sourceDatum": "NAD83(CSRS98)",
+      "outputDatum": "WGS84"
+    },
+    "usMouthSource": {
+      "sourceDatum": "NAD83",
+      "outputDatum": "WGS84",
+      "sha256": "282bf669cb7b9c7fce83e72636b912564a86cbf3888eb4831f130cb56bc5e102"
+    },
+    "mexicanNamedSource": {
+      "sourceUrl": "https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/imagen_cartografica/1_250_000/794551091968_s.zip",
+      "selectedContentSHA256": "ffe61af6ef811023d644943b0ea0d86745e2446c2352996d4377d70506efa4ac",
+      "namedLineParts": 57032,
+      "namedComponents": 56304
+    },
+    "internationalBoundaryScreen": {
+      "sourceUrl": "https://naturalearth.s3.amazonaws.com/10m_cultural/ne_10m_admin_0_countries.zip",
+      "sha256": "ce1ac7036499a0edd641fbc093cd209a98f96a49d2eca8480aaacad35138a7f6",
+      "method": "Conservative 2 km international-boundary screen using Natural Earth 1:10m countries. Used only to withhold uncertain extents, never to derive a coordinate."
+    },
+    "source": "National NHDPlus HR / NHN / INEGI regional datasets; conservative GSriver fallback",
+    "method": "Official GNIS identity or unique exact name/alias plus <=250 m to national named geometry. A directed named network supplies an approximate upstream point; independently attributed source/mouth anchors may instead support a pair without a continuous trace. Mouth requires a direct confluence, shoreline, or authoritative mouth anchor. An official GNIS mouth takes precedence over a generalized network endpoint with shared identity and <=10 km agreement. The exported point is the official mouth, not an approximate location within that tolerance. Cross-border extents, cycles, missing links and ambiguous branches withheld.",
+    "limitations": "Mapped extents are not surveyed headwaters. Mexico combines named 1:250,000 topographic watercourses with detailed 1:50,000 flow direction. Names from separate toponym labels are never propagated onto unnamed channels. The coarser named layer omits many small streams. National batch completion does not guarantee every directory record has matching geometry. Cross-border rivers remain unresolved without a validated continuous named path."
+  },
+  "nativeIndexBytes": 12061200,
+  "auditBytes": 323939214,
+  "baseline": {
+    "label": "hub-before-day10",
+    "at": "2026-12-10T18:20:03.389Z",
+    "pid": "94335",
+    "harper": "5.4.3",
+    "workers": 2,
+    "rssMedian": 213811200,
+    "rssSamples": [
+      213680128,
+      213745664,
+      213811200,
+      215711744,
+      215744512
+    ],
+    "day10": {
+      "logical": 0,
+      "allocated": 0,
+      "files": 0
+    },
+    "allDatabases": {
+      "logical": 62013940,
+      "allocated": 65720320,
+      "files": 693
+    }
+  },
+  "empty": {
+    "label": "empty-native-indexes",
+    "at": "2026-12-10T18:20:49.895Z",
+    "pid": "96755",
+    "harper": "5.4.3",
+    "workers": 2,
+    "rssMedian": 607567872,
+    "rssSamples": [
+      568967168,
+      598638592,
+      607567872,
+      607600640,
+      608272384
+    ],
+    "day10": {
+      "logical": 248168,
+      "allocated": 348160,
+      "files": 21
+    },
+    "allDatabases": {
+      "logical": 62045175,
+      "allocated": 65978368,
+      "files": 740
+    }
+  },
+  "loaded": {
+    "label": "national-after-import",
+    "at": "2026-12-11T02:02:44.802Z",
+    "pid": "71404",
+    "harper": "5.4.3",
+    "workers": 2,
+    "rssMedian": 880902144,
+    "rssSamples": [
+      766132224,
+      766771200,
+      880902144,
+      1007501312,
+      1136672768
+    ],
+    "day10": {
+      "logical": 437843320,
+      "allocated": 444264448,
+      "files": 189
+    },
+    "allDatabases": {
+      "logical": 513340171,
+      "allocated": 524648448,
+      "files": 935
+    }
+  },
+  "cold": {
+    "label": "national-restart-before-search",
+    "at": "2026-12-11T02:03:58.277Z",
+    "pid": "71946",
+    "harper": "5.4.3",
+    "workers": 2,
+    "rssMedian": 500236288,
+    "rssSamples": [
+      499220480,
+      500088832,
+      500236288,
+      500350976,
+      529711104
+    ],
+    "day10": {
+      "logical": 439227930,
+      "allocated": 445616128,
+      "files": 188
+    },
+    "allDatabases": {
+      "logical": 514298943,
+      "allocated": 525672448,
+      "files": 946
+    }
+  },
+  "warm": {
+    "label": "national-warm-search",
+    "at": "2026-12-11T02:04:55.802Z",
+    "pid": "71946",
+    "harper": "5.4.3",
+    "workers": 2,
+    "rssMedian": 565477376,
+    "rssSamples": [
+      565428224,
+      565460992,
+      565477376,
+      565493760,
+      565510144
+    ],
+    "day10": {
+      "logical": 439295697,
+      "allocated": 445685760,
+      "files": 188
+    },
+    "allDatabases": {
+      "logical": 515723360,
+      "allocated": 527269888,
+      "files": 946
+    }
+  },
+  "pilot": {
+    "label": "warm-search",
+    "at": "2026-12-10T18:23:09.374Z",
+    "pid": "97512",
+    "harper": "5.4.3",
+    "workers": 2,
+    "rssMedian": 456359936,
+    "rssSamples": [
+      456081408,
+      456343552,
+      456359936,
+      456359936,
+      456359936
+    ],
+    "day10": {
+      "logical": 28757185,
+      "allocated": 29261824,
+      "files": 89
+    },
+    "allDatabases": {
+      "logical": 84236498,
+      "allocated": 90382336,
+      "files": 796
+    }
+  },
+  "benchmark": {
+    "at": "2026-12-11T02:04:30.958Z",
+    "requests": 30,
+    "lookupMedianMs": 2.03,
+    "lookupP95Ms": 27.29,
+    "roundTripMedianMs": 4.38,
+    "roundTripP95Ms": 30.72,
+    "timings": [
+      {
+        "body": {
+          "q": "Rio"
+        },
+        "lookupMs": 4.8,
+        "roundTripMs": 7.91,
+        "results": 20
+      },
+      {
+        "body": {
+          "q": "Ottaw",
+          "country": "CA"
+        },
+        "lookupMs": 5.19,
+        "roundTripMs": 7.73,
+        "results": 6
+      },
+      {
+        "body": {
+          "q": "River",
+          "country": "US"
+        },
+        "lookupMs": 27.29,
+        "roundTripMs": 30.72,
+        "results": 20
+      },
+      {
+        "body": {
+          "kind": "region",
+          "q": "New"
+        },
+        "lookupMs": 0.71,
+        "roundTripMs": 2.78,
+        "results": 6
+      },
+      {
+        "body": {
+          "q": "Lerma"
+        },
+        "lookupMs": 1.4,
+        "roundTripMs": 3.56,
+        "results": 9
+      },
+      {
+        "body": {
+          "q": "Rio"
+        },
+        "lookupMs": 2.08,
+        "roundTripMs": 4.38,
+        "results": 20
+      },
+      {
+        "body": {
+          "q": "Ottaw",
+          "country": "CA"
+        },
+        "lookupMs": 5.08,
+        "roundTripMs": 7.22,
+        "results": 6
+      },
+      {
+        "body": {
+          "q": "River",
+          "country": "US"
+        },
+        "lookupMs": 25.36,
+        "roundTripMs": 26.63,
+        "results": 20
+      },
+      {
+        "body": {
+          "kind": "region",
+          "q": "New"
+        },
+        "lookupMs": 0.55,
+        "roundTripMs": 2.88,
+        "results": 6
+      },
+      {
+        "body": {
+          "q": "Lerma"
+        },
+        "lookupMs": 1.22,
+        "roundTripMs": 3.55,
+        "results": 9
+      },
+      {
+        "body": {
+          "q": "Rio"
+        },
+        "lookupMs": 2.42,
+        "roundTripMs": 4.76,
+        "results": 20
+      },
+      {
+        "body": {
+          "q": "Ottaw",
+          "country": "CA"
+        },
+        "lookupMs": 5.21,
+        "roundTripMs": 7.44,
+        "results": 6
+      },
+      {
+        "body": {
+          "q": "River",
+          "country": "US"
+        },
+        "lookupMs": 29.12,
+        "roundTripMs": 32.04,
+        "results": 20
+      },
+      {
+        "body": {
+          "kind": "region",
+          "q": "New"
+        },
+        "lookupMs": 0.51,
+        "roundTripMs": 2.67,
+        "results": 6
+      },
+      {
+        "body": {
+          "q": "Lerma"
+        },
+        "lookupMs": 0.92,
+        "roundTripMs": 1.79,
+        "results": 9
+      },
+      {
+        "body": {
+          "q": "Rio"
+        },
+        "lookupMs": 2.01,
+        "roundTripMs": 4.31,
+        "results": 20
+      },
+      {
+        "body": {
+          "q": "Ottaw",
+          "country": "CA"
+        },
+        "lookupMs": 5.08,
+        "roundTripMs": 7.14,
+        "results": 6
+      },
+      {
+        "body": {
+          "q": "River",
+          "country": "US"
+        },
+        "lookupMs": 24.59,
+        "roundTripMs": 27.16,
+        "results": 20
+      },
+      {
+        "body": {
+          "kind": "region",
+          "q": "New"
+        },
+        "lookupMs": 0.45,
+        "roundTripMs": 2.49,
+        "results": 6
+      },
+      {
+        "body": {
+          "q": "Lerma"
+        },
+        "lookupMs": 0.87,
+        "roundTripMs": 2.9,
+        "results": 9
+      },
+      {
+        "body": {
+          "q": "Rio"
+        },
+        "lookupMs": 1.94,
+        "roundTripMs": 4.08,
+        "results": 20
+      },
+      {
+        "body": {
+          "q": "Ottaw",
+          "country": "CA"
+        },
+        "lookupMs": 5.1,
+        "roundTripMs": 7.2,
+        "results": 6
+      },
+      {
+        "body": {
+          "q": "River",
+          "country": "US"
+        },
+        "lookupMs": 24.54,
+        "roundTripMs": 26.88,
+        "results": 20
+      },
+      {
+        "body": {
+          "kind": "region",
+          "q": "New"
+        },
+        "lookupMs": 0.43,
+        "roundTripMs": 1.14,
+        "results": 6
+      },
+      {
+        "body": {
+          "q": "Lerma"
+        },
+        "lookupMs": 0.85,
+        "roundTripMs": 2.88,
+        "results": 9
+      },
+      {
+        "body": {
+          "q": "Rio"
+        },
+        "lookupMs": 2.03,
+        "roundTripMs": 4.85,
+        "results": 20
+      },
+      {
+        "body": {
+          "q": "Ottaw",
+          "country": "CA"
+        },
+        "lookupMs": 5.02,
+        "roundTripMs": 7.51,
+        "results": 6
+      },
+      {
+        "body": {
+          "q": "River",
+          "country": "US"
+        },
+        "lookupMs": 24.54,
+        "roundTripMs": 26.99,
+        "results": 20
+      },
+      {
+        "body": {
+          "kind": "region",
+          "q": "New"
+        },
+        "lookupMs": 0.42,
+        "roundTripMs": 2.4,
+        "results": 6
+      },
+      {
+        "body": {
+          "q": "Lerma"
+        },
+        "lookupMs": 0.83,
+        "roundTripMs": 2.87,
+        "results": 9
+      }
+    ]
+  }
+}

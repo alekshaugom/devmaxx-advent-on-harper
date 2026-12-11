@@ -64,3 +64,9 @@ if (days.some(day => day.day === 7 && (day.status === "published" || day.preview
 if (days.some(day => day.day === 8 && (day.status === 'published' || day.preview))) await import('./day08-integration.mjs');
 
 if (days.some(day => day.day === 9 && (day.status === 'published' || day.preview))) await import('./day09-integration.mjs');
+
+// The river pilot is a local preview until explicitly published.
+if (days.some(day => day.day === 10 && day.href)) {
+  const { execFileSync } = await import('node:child_process');
+  execFileSync(process.execPath, [new URL('./day10-integration.mjs', import.meta.url).pathname], { stdio: 'inherit', env: process.env });
+}

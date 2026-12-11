@@ -1,0 +1,82 @@
+type AtlasRiver @table(database: "advent_day10", audit: true) {
+  id: ID @primaryKey
+  name: String
+  aliases: [String]
+  searchName: String
+  searchAliases: [String]
+  countryCode: String @indexed
+  countryCodes: [String]
+  inUS: Boolean @indexed
+  inCA: Boolean @indexed
+  inMX: Boolean @indexed
+  country: String
+  regionCode: String @indexed
+  region: String
+  lat: Float
+  lon: Float
+  riverSearch: FullText
+    @fullText(
+      fields: [{ name: "searchName", weight: 4 }, { name: "searchAliases" }]
+      stopWords: false
+      positions: false
+    )
+}
+type AtlasPlace @table(database: "advent_day10", audit: true) {
+  id: ID @primaryKey
+  name: String
+  searchName: String
+  kind: String @indexed
+  countryCode: String @indexed
+  country: String
+  regionCode: String
+  count: Int
+  placeSearch: FullText
+    @fullText(
+      fields: [{ name: "searchName" }]
+      stopWords: false
+      positions: false
+    )
+}
+type AtlasImport @table(database: "advent_day10") {
+  id: ID @primaryKey
+  version: String
+  count: Int
+  ready: Boolean
+  importedAt: String
+}
+
+# Separate enrichment avoids rewriting the audited native full-text index.
+type AtlasEndpoint @table(database: "advent_day10") {
+  id: ID @primaryKey
+  status: String
+  authority: String
+  authorityId: String
+  sourceUrl: String
+  datum: String
+  matchMethod: String
+  matchDistanceM: Float
+  sourceLat: Float
+  sourceLon: Float
+  mouthLat: Float
+  mouthLon: Float
+  qualityNote: String
+  receivingUrl: String
+}
+
+# Every North America record receives a geometry outcome, including unresolved cases.
+type AtlasGeometry @table(database: "advent_day10") {
+  id: ID @primaryKey
+  status: String
+  reason: String
+  geometryId: String
+  geometryName: String
+  sourceName: String
+  mouthEvidence: String
+  mouthSourceUrl: String
+  upstreamLat: Float
+  upstreamLon: Float
+  downstreamLat: Float
+  downstreamLon: Float
+  sourceUrl: String
+  method: String
+}

@@ -2,9 +2,17 @@ import { readFile, writeFile, copyFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { format } from 'prettier';
 const root=resolve(import.meta.dirname,'..');
-const examples={1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard',8:'day-08-dispatch',9:'day-09-front-row'};
+const examples={1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard',8:'day-08-dispatch',9:'day-09-front-row',10:'day-10-river-atlas'};
 // Excerpts are extracted from the deployed source, never maintained as parallel implementations.
 const specs={
+10:[
+ ['schema','schema.graphql','Declare the native search indexes',null,null,'Audited Harper tables store river and geographic records. FullText fields declare native indexes; they are not stored values.','Original names remain intact. Folded search fields support accent-insensitive queries; stop-word removal is disabled.'],
+ ['query','lib/search.js','Combine prefix search and geography','export function queryFor',null,'Native prefix or fuzzy-prefix matching ranks names, while indexed country and region conditions narrow the results.','The API controls fields, page sizes and offsets. Search ranking describes text relevance, not river size or popularity.'],
+ ['read','resources.js','Return a bounded page','export class AtlasSearch',null,'Consume the native async search, retain one extra result for pagination, and report actual server lookup time.','A loading or unavailable index produces an error rather than fabricated results. No public mutation or import endpoint exists.'],
+ ['coordinates','resources.js','Attach coordinates and their evidence','async function attachEndpoints','const json','Join each bounded search result to its audited upstream point, mouth evidence, and separately reported coordinates.','Approximate upstream positions come from national named geometry. Mouths require independent receiving-water evidence or an official coordinate. Unresolved rivers remain searchable.'],
+ ['enrichment','lib/import-endpoints.js','Load audited coordinate outcomes',null,null,'Offline processing evaluates U.S., Canadian, and Mexican national datasets. Harper imports compact outcomes and source attribution in committed batches.','Raw river networks stay outside the app. A version mismatch stops the import until an explicit migration; saved progress coordinates startup workers.'],
+ ['import','lib/import.js','Import once, resume safely',null,null,'An operator-enabled import streams the compressed directory into batches of 250 and checkpoints each commit.','Record locks coordinate startup workers. All search indexes are built and maintained by Harper.']
+],
 9:[
  ['schema','schema.graphql','One record per seat',null,null,'Each seat has independent ownership, expiry and revision data. Visitor lock keys coordinate checkout batches.','The original sale record is used only for a one-time migration, never for reservations.'],
  ['ownership','lib/domain.js','Reserve, confirm, release',null,null,'The four-seat limit, lease identity and checkout deadline are checked inside the reservation transaction.','Repeated confirmations preserve the original expiry. Expired selections cannot confirm a newer hold.'],

@@ -1,0 +1,22 @@
+{
+  "measuredAt": "2026-12-11T02:04:55.802Z",
+  "records": 344988,
+  "metrics": [
+    {
+      "label": "Day 10 on disk",
+      "value": "418.9 MiB",
+      "detail": "Includes 11.5 MiB of native full-text indexes and 308.9 MiB of audit logs. Allocated disk: 425.0 MiB."
+    },
+    {
+      "label": "Warm Harper process",
+      "value": "539.3 MiB",
+      "detail": "Whole hub, two HTTP workers. Earlier hub baseline: 203.9 MiB; observed difference: 335.4 MiB."
+    },
+    {
+      "label": "Median native lookup",
+      "value": "2.03 ms",
+      "detail": "30 sequential local searches; p95 27.29 ms. Browser/network and debounce time are separate."
+    }
+  ],
+  "note": "Local macOS measurements, Harper 5.4.3. Exact SQL count verified: 344,988 river records and 227,394 reported endpoint records and 344,988 geometry audit records. Post-import RSS observed 840.1 MiB; restart before search 477.1 MiB. RSS is resident memory for the complete shared process, including native code and other days; these snapshots are not an isolated allocation profile or peak-memory bound. No free-cluster capacity guarantee or worldwide-scale claim. Original 100,000-record pilot: 27.4 MiB disk and 435.2 MiB warm whole-hub RSS. Current disk includes reported coordinates and compact national-network outcomes; raw national source files are outside Harper. audit retention and compaction can reduce earlier import storage."
+}

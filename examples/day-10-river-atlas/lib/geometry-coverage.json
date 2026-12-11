@@ -1,0 +1,105 @@
+{
+  "version": "bcad0fa3cb6aaeb4",
+  "datasetVersion": "6f2162fdeee2af15",
+  "records": 344988,
+  "evaluated": 344988,
+  "coverage": {
+    "MX": {
+      "derived": 27857,
+      "unresolved": 38404
+    },
+    "US": {
+      "derived": 212672,
+      "unresolved": 17157
+    },
+    "CA": {
+      "derived": 16762,
+      "unresolved": 32136
+    }
+  },
+  "reasons": {
+    "national_named_extent": 257171,
+    "national_named_network_unmatched": 32316,
+    "national_mouth_unverified": 7188,
+    "national_direction_unknown": 2472,
+    "national_border_proximity": 969,
+    "publication_source_unavailable": 589,
+    "multiple_primary_heads_or_outlets": 2143,
+    "national_cross_border_extent": 3,
+    "no_named_geometry_match": 40960,
+    "reported_extent_disagrees": 517,
+    "no_primary_named_channel": 73,
+    "geometry_spans_other_names": 376,
+    "multiple_geometry_matches": 27,
+    "flow_direction_unresolved": 56,
+    "national_anchored_points": 120,
+    "coincident_geometry_ends": 8
+  },
+  "national": {
+    "US": {
+      "completed": 266,
+      "expected": 266,
+      "networkFeatures": 25042059,
+      "namedFeatures": 4407918,
+      "sourceName": "USGS NHDPlus HR",
+      "sourceUrl": "https://www.usgs.gov/national-hydrography/nhdplus-high-resolution"
+    },
+    "CA": {
+      "completed": 1501,
+      "expected": 1501,
+      "networkFeatures": 52800486,
+      "namedFeatures": 1912816,
+      "sourceName": "Natural Resources Canada NHN",
+      "sourceUrl": "https://open.canada.ca/data/en/dataset/a4b190fe-e090-4e6d-881e-b87956c07977"
+    },
+    "MX": {
+      "completed": 37,
+      "expected": 37,
+      "networkFeatures": 6202027,
+      "namedFeatures": 96747,
+      "sourceName": "INEGI named watercourses and flow network",
+      "sourceUrl": "https://www.inegi.org.mx/app/biblioteca/ficha.html?upc=794551091968"
+    }
+  },
+  "derivedBySource": {
+    "INEGI named watercourses and flow network": 27857,
+    "USGS NHDPlus HR": 212672,
+    "Natural Resources Canada NHN": 16762
+  },
+  "crosswalk": {
+    "nationalMatch": 270147,
+    "ambiguous": 985
+  },
+  "canadianMouthSource": {
+    "sourceUrl": "https://ftp.maps.canada.ca/pub/nrcan_rncan/vector/geobase_cgn_toponyme/prov_csv_eng/cgn_canada_csv_eng.zip",
+    "sha256": "ad6ca6171bbd1592ce2f2d8f1752e035910ac6c25099c785db9672bd5f252f97",
+    "sourceDatum": "NAD83(CSRS98)",
+    "outputDatum": "WGS84"
+  },
+  "usMouthSource": {
+    "sourceDatum": "NAD83",
+    "outputDatum": "WGS84",
+    "sha256": "282bf669cb7b9c7fce83e72636b912564a86cbf3888eb4831f130cb56bc5e102"
+  },
+  "mexicanNamedSource": {
+    "sourceUrl": "https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/imagen_cartografica/1_250_000/794551091968_s.zip",
+    "selectedContentSHA256": "ffe61af6ef811023d644943b0ea0d86745e2446c2352996d4377d70506efa4ac",
+    "namedLineParts": 57032,
+    "namedComponents": 56304
+  },
+  "internationalBoundaryScreen": {
+    "sourceUrl": "https://naturalearth.s3.amazonaws.com/10m_cultural/ne_10m_admin_0_countries.zip",
+    "sha256": "ce1ac7036499a0edd641fbc093cd209a98f96a49d2eca8480aaacad35138a7f6",
+    "method": "Conservative 2 km international-boundary screen using Natural Earth 1:10m countries. Used only to withhold uncertain extents, never to derive a coordinate."
+  },
+  "source": "National NHDPlus HR / NHN / INEGI regional datasets; conservative GSriver fallback",
+  "method": "Official GNIS identity or unique exact name/alias plus <=250 m to national named geometry. A directed named network supplies an approximate upstream point; independently attributed source/mouth anchors may instead support a pair without a continuous trace. Mouth requires a direct confluence, shoreline, or authoritative mouth anchor. An official GNIS mouth takes precedence over a generalized network endpoint with shared identity and <=10 km agreement. The exported point is the official mouth, not an approximate location within that tolerance. Cross-border extents, cycles, missing links and ambiguous branches withheld.",
+  "limitations": "Mapped extents are not surveyed headwaters. Mexico combines named 1:250,000 topographic watercourses with detailed 1:50,000 flow direction. Names from separate toponym labels are never propagated onto unnamed channels. The coarser named layer omits many small streams. National batch completion does not guarantee every directory record has matching geometry. Cross-border rivers remain unresolved without a validated continuous named path.",
+  "replacesVersions": [
+    "49f628f4513773f9"
+  ],
+  "publication": {
+    "excludedResearchOutcomes": 589,
+    "reason": "No explicit redistribution license supplied by the research dataset; national and reported-coordinate sources retained."
+  }
+}

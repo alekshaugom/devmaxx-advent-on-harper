@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Find a river. Follow a name. Explore river and stream records across the United States, Canada, and Mexico with Harper's native full-text autocomplete."
+    />
+    <title>North America River Lookup · Day 10 · Advent on Harper</title>
+    <link rel="stylesheet" href="/day/10/frame.css" />
+    <link rel="stylesheet" href="/day/10/vendor/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="/day/10/style.css" />
+    <link rel="stylesheet" href="/day/10/code.css" />
+    <script src="/day/10/vendor/leaflet/leaflet.js" defer></script>
+    <script src="/day/10/app.js" type="module"></script>
+    <script src="/day/10/code.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#playground">Skip to the river search</a>
+    <header class="site-header">
+      <nav class="top" aria-label="Main navigation">
+        <div class="brand">
+          Advent on <a href="https://www.harper.fast/">Harper</a>
+        </div>
+        <div class="page-links">
+          <a href="/">Advent hub</a
+          ><a href="#code-walkthrough">Explore the code</a
+          ><a
+            href="https://www.devmaxx.dev/advent/day/10"
+            target="_blank"
+            rel="noreferrer"
+            >DevMax Challenge ↗</a
+          >
+        </div>
+      </nav>
+    </header>
+    <main class="day-main">
+      <section class="intro">
+        <div>
+          <p class="eyebrow">DAY 10 / SEARCH AUTOCOMPLETE</p>
+          <h1>North America.<br /><em>River Lookup.</em></h1>
+          <p class="lede">
+            A few letters can take you a long way.<br />Find a familiar river,
+            or meet one you’ve never heard of.
+          </p>
+          <p class="pilot-label">NORTH AMERICA RIVER LOOKUP</p>
+        </div>
+        <aside class="intro-note">
+          <div class="note-top">FIELD NOTE / NO. 010</div>
+          <h2>Start with a name.<br />See where it leads.</h2>
+          <p>
+            Rivers, creeks, and streams.<br />Suggestions that arrive as you
+            type.
+          </p>
+          <div class="tags">
+            <span>Native full-text search</span><span>Explore on the map</span>
+          </div>
+          <span class="connection"
+            >Powered by Harper · Real GeoNames records</span
+          >
+        </aside>
+      </section>
+      <div class="section-heading">
+        <div class="panel-title">
+          <span class="section-number">01</span>
+          <h2>Find your next river</h2>
+        </div>
+        <p id="coverage-total">North America’s river directory</p>
+      </div>
+      <section class="lab atlas" id="playground" aria-label="River search">
+        <div class="atlas-ribbon">
+          <strong>NORTH AMERICA <span>/ FIELD DIRECTORY</span></strong
+          ><span id="load-state">Connecting to the pilot…</span>
+        </div>
+        <div class="search-area">
+          <div class="search-title"><h2>Search for a river</h2></div>
+          <div class="fields">
+            <div class="field river-field">
+              <label for="river-query">River name</label>
+              <div class="input-wrap">
+                <span aria-hidden="true">⌕</span
+                ><input
+                  id="river-query"
+                  type="search"
+                  placeholder="Try Rio Grande, South Platte, or Bow…"
+                  maxlength="80"
+                  autocomplete="off"
+                  spellcheck="false"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-controls="river-options"
+                  aria-expanded="false"
+                />
+              </div>
+              <div
+                id="river-options"
+                class="options"
+                role="listbox"
+                aria-label="River suggestions"
+                hidden
+              ></div>
+            </div>
+          </div>
+          <div class="search-tools">
+            <div class="examples">
+              <span>TAKE A LOOK</span
+              ><button data-example="Ottawa">Ottawa ↗</button
+              ><button data-example="Colorado">Colorado ↗</button
+              ><button data-example="Rio">Rio ↗</button>
+            </div>
+            <button id="reset">Clear search</button>
+          </div>
+          <p class="message" id="notice" role="status">
+            Loading the river directory…
+          </p>
+        </div>
+        <div class="atlas-body">
+          <div class="results-area">
+            <div class="results-heading">
+              <h3 id="results-title">A few places to begin</h3>
+              <span id="result-count"></span>
+            </div>
+            <div
+              id="results"
+              class="river-list"
+              aria-label="River results"
+            ></div>
+            <div class="pagination">
+              <button id="previous" disabled>← Previous</button
+              ><span id="page-label">Page 1</span
+              ><button id="next" disabled>Next →</button>
+            </div>
+          </div>
+          <aside class="field-card" id="detail" aria-label="Selected river">
+            <div class="card-label">YOUR FIELD CARD <span>↗</span></div>
+            <p class="card-kicker" id="detail-kind">
+              ONE NAME. ONE STARTING POINT.
+            </p>
+            <h3 id="detail-name">Follow a river.</h3>
+            <p id="detail-location">Choose a river to open its map here.</p>
+            <div id="river-map" class="river-map">
+              <p>Select a river to explore its map.</p>
+            </div>
+            <p id="map-caption" class="map-caption"></p>
+            <details class="coordinate-details">
+              <summary>Coordinates and source details</summary>
+              <div id="detail-endpoints" class="endpoint-panel"></div>
+              <details class="reference-point">
+                <summary>Original reference point</summary>
+                <dl id="detail-facts"></dl>
+              </details>
+              <p id="detail-aliases"></p>
+              <a id="source-link" target="_blank" rel="noreferrer" hidden
+                >View the GeoNames record ↗</a
+              >
+              <p class="card-note">
+                Reported endpoints can describe a river section rather than the
+                whole named river. Calculated extents are labeled separately;
+                uncertain matches remain unresolved. No nearby town is invented.
+              </p>
+            </details>
+          </aside>
+        </div>
+        <div class="atlas-foot">
+          <span
+            >DATA:
+            <a href="https://www.geonames.org/" target="_blank" rel="noreferrer"
+              >GEONAMES</a
+            >
+            ·
+            <a
+              href="https://creativecommons.org/licenses/by/4.0/"
+              target="_blank"
+              rel="noreferrer"
+              >CC BY 4.0</a
+            ></span
+          ><a href="#coverage">What’s in this pilot? ↓</a>
+        </div>
+      </section>
+      <section class="experiments" aria-labelledby="typing-heading">
+        <div class="section-heading">
+          <div class="panel-title">
+            <span class="section-number">02</span>
+            <h2 id="typing-heading">A little less waiting</h2>
+          </div>
+          <p>Real requests. Visible decisions.</p>
+        </div>
+        <div class="telemetry">
+          <div><span id="stat-inputs">0</span><small>Input changes</small></div>
+          <div>
+            <span id="stat-requests">0</span><small>Search requests</small>
+          </div>
+          <div>
+            <span id="stat-cache">0</span><small>Browser cache hits</small>
+          </div>
+          <div>
+            <span id="stat-lookup">—</span><small>Last Harper lookup</small>
+          </div>
+          <div>
+            <span id="stat-roundtrip">—</span
+            ><small>Last browser request</small>
+          </div>
+        </div>
+        <div class="controls">
+          <label
+            ><input type="checkbox" id="debounce" checked /> Wait for a short
+            typing pause (180 ms)</label
+          ><label
+            ><input type="checkbox" id="cache" checked /> Reuse recent
+            answers</label
+          ><label
+            ><input type="checkbox" id="fuzzy" /> Allow a typo (4+
+            letters)</label
+          ><button id="reset-stats">Reset counters</button>
+        </div>
+        <p class="field-note" id="request-note">
+          These counters belong to this tab. Server lookup time excludes network
+          and the typing pause.
+        </p>
+        <div class="experiment-grid">
+          <article>
+            <span class="experiment-label">01 / TYPE, THEN BACKSPACE</span>
+            <h3>An answer worth keeping.</h3>
+            <p>
+              Type “Ottawa”, pause, add a letter, then remove it. A recent
+              answer can come straight from this browser’s small cache.
+            </p>
+          </article>
+          <article>
+            <span class="experiment-label">02 / FIND YOUR BEARINGS</span>
+            <h3>A name can lead to many rivers.</h3>
+            <p>
+              Search “Rio Grande”. Location labels distinguish different rivers
+              with the same name. Records sharing a supported mapped extent are
+              grouped within the search results.
+            </p>
+          </article>
+          <article>
+            <span class="experiment-label">03 / KEEP UP WITH CHANGE</span>
+            <h3>The latest letters win.</h3>
+            <p>
+              Keep typing while a request is in flight. The browser cancels old
+              requests and rejects any late answer for an earlier search.
+            </p>
+          </article>
+        </div>
+      </section>
+      <details class="experiments coverage-disclosure" id="coverage">
+        <summary>About this directory · coverage and limitations</summary>
+        <p id="identity-coverage"></p>
+        <p id="endpoint-coverage"></p>
+        <p>
+          Coverage includes the United States, Canada, and Mexico. The total
+          counts consolidated directory entries, including creeks and
+          streams—not a census of unique rivers. Supported duplicate identities
+          are combined; uncertain identities and coordinates remain labeled.
+        </p>
+        <div class="section-heading">
+          <div class="panel-title">
+            <span class="section-number">03</span>
+            <h2>A pilot with clear edges</h2>
+          </div>
+          <p id="dataset-version">
+            River and stream records from the United States, Canada, and Mexico.
+          </p>
+        </div>
+        <div class="learning-grid">
+          <section class="panel">
+            <p class="eyebrow">COVERAGE / NOT A CENSUS</p>
+            <h2>Three countries.<br />Many different waters.</h2>
+            <div id="coverage-list" class="coverage-list"></div>
+            <p class="field-note">
+              All selected river/stream categories from the U.S., Canada, and
+              Mexico GeoNames dumps are included, plus qualifying border records
+              from Guatemala and Belize. No random sampling. Country counts use
+              each record’s primary assignment.
+            </p>
+          </section>
+          <section class="panel">
+            <p class="eyebrow">KNOW WHAT YOU’RE LOOKING AT</p>
+            <h2>A directory of names.</h2>
+            <div class="scope-note">
+              <h3>Small streams belong here, too.</h3>
+              <p>
+                GeoNames’ river categories include rivers, creeks, intermittent
+                streams and watercourses. It does not reliably identify
+                tributary order, length, or every jurisdiction a river crosses.
+              </p>
+            </div>
+            <div class="scope-note">
+              <h3>Unresolved does not mean nonexistent.</h3>
+              <p>
+                A river may be absent from GeoNames. A region may be unassigned
+                in the source. National networks can have gaps, competing
+                channels, or unclear flow direction. Mexico combines named
+                watercourses at 1:250,000 scale with a more detailed flow
+                network; the named layer omits many small streams. Cross-border
+                paths require a verified connection. These cases stay
+                unresolved; a basin outlet is never substituted for a river
+                mouth.
+              </p>
+            </div>
+            <div class="scope-note">
+              <h3>Relevance, not popularity.</h3>
+              <p>
+                Harper ranks matches to the text you typed. This demo has no
+                invented search traffic or popularity scores.
+              </p>
+            </div>
+            <p class="field-note" id="national-coverage"></p>
+          </section>
+        </div>
+      </details>
+      <section class="experiments" id="measurements">
+        <div class="section-heading">
+          <div class="panel-title">
+            <span class="section-number">04</span>
+            <h2>How much room does a river need?</h2>
+          </div>
+          <p>Measured locally in Harper 5.4.3.</p>
+        </div>
+        <div id="measurement-body" class="panel">
+          <p>
+            The pilot’s storage and memory report is being prepared.
+            Measurements include the native search indexes and identify
+            shared-hub overhead.
+          </p>
+        </div>
+      </section>
+      <details>
+        <summary>How the search works, and where the demo stops</summary>
+        <p>
+          The browser waits briefly while you type, then calls a bounded
+          application endpoint. Harper’s native full-text engine searches folded
+          names and aliases. Up to 200 source matches are grouped only when they
+          share an identical supported mapped extent. Different rivers with the
+          same name remain separate. Five suggestions appear above a page of up
+          to 20 results. Selecting a river loads an OpenStreetMap view;
+          unresolved endpoints use a labeled reference-location map.
+        </p>
+        <p>
+          Offline processing reads the national NHDPlus HR, Canadian NHN, and
+          INEGI regional datasets. An official shared identifier or a unique
+          name and location match links a directory entry to mapped geometry. A
+          calculated national extent requires a connected primary named path
+          with known direction. Separately attributed source and mouth anchors
+          can also support two coordinates on the same officially named river
+          without claiming a complete trace through every branch. The trace
+          stops before another named river. Ambiguous, disconnected, and
+          unverified cross-border paths stay unresolved. Previously validated
+          continental matches remain a fallback. Harper stores compact results
+          and provenance; the large network files never load during a search.
+        </p>
+        <p>
+          The two-minute browser cache holds at most 60 answers. Request
+          cancellation plus a sequence check keeps older results from replacing
+          the latest query. No queries are persisted as search history.
+          Full-text indexing follows committed changes; queries wait up to two
+          seconds for current index coverage and show an error if it is
+          unavailable.
+        </p>
+        <p>
+          Native English analysis applies to the folded search fields. Prefix
+          matching completes the last analyzed word; it is not a whole-name
+          literal prefix test. Typo mode is optional. This is a read-only,
+          source directory, not a navigation service or complete hydrological
+          network. The full dataset and any geometry processing stay outside the
+          browser.
+        </p>
+      </details>
+      <section
+        id="code-walkthrough"
+        data-code-walkthrough="10"
+        aria-label="Backend code walkthrough"
+      ></section>
+      <footer class="site-footer">
+        <a href="/day/9/">← Day 9: Front Row</a
+        ><span>ADVENT ON HARPER / DAY 10 · NORTH AMERICA RIVER LOOKUP</span
+        ><a href="/">Back to the calendar ↗</a>
+      </footer>
+    </main>
+  </body>
+</html>

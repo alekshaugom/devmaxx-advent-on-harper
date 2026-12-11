@@ -1,0 +1,34 @@
+{
+  "expandsVersions": [],
+  "version": "6f2162fdeee2af15",
+  "records": 344988,
+  "countries": 3,
+  "regions": 96,
+  "missingRegion": 375,
+  "sourceBytes": 80475883,
+  "compressedBytes": 6607429,
+  "source": "GeoNames",
+  "license": "CC BY 4.0",
+  "retrieved": "2026-12-10",
+  "selection": "All STM, STMS, STMI, STMD, STMH, STMM and WTRC records from US, CA and MX, plus GT/BZ records with a supported secondary country. Country filters include secondary memberships; region is the reference record assignment. No sampling; not a census of every physical river.",
+  "coverage": [
+    {
+      "code": "US",
+      "name": "United States",
+      "available": 229829,
+      "included": 229829
+    },
+    {
+      "code": "CA",
+      "name": "Canada",
+      "available": 48898,
+      "included": 48898
+    },
+    {
+      "code": "MX",
+      "name": "Mexico",
+      "available": 66261,
+      "included": 66261
+    }
+  ]
+}

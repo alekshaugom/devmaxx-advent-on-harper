@@ -1,0 +1,37 @@
+[
+  {
+    "parent": "3532104",
+    "child": "11279245",
+    "kind": "river_sections",
+    "source": "https://www.nps.gov/articles/southwest-river-environments.htm",
+    "note": "Rio Grande / R\u00edo Bravo is one river through Colorado and New Mexico to the US\u2013Mexico border and Gulf. National US and Mexican mapped paths overlap; do not merge unrelated Mexican R\u00edo Grande namesakes."
+  },
+  {
+    "parent": "6165283",
+    "child": "6165282",
+    "kind": "river_sections",
+    "source": "https://www.manitoba.ca/sd/parks/park-maps-and-locations/northeast/nueltin_lake.html",
+    "note": "Manitoba describes the Thlewiaza system draining the Nueltin Lake area through Nunavut to Hudson Bay. The two same-name national paths meet at the provincial boundary."
+  },
+  {
+    "parent": "5008126",
+    "child": "5001874",
+    "kind": "parent_river",
+    "source": "https://pubs.usgs.gov/sir/2017/5003/sir20175003.pdf",
+    "note": "USGS Saint Clair River map identifies its Middle and North delta channels. These are distributary channels, not two-ended bypasses; preserve the parent river extent."
+  },
+  {
+    "parent": "5008126",
+    "child": "5003722",
+    "kind": "parent_river",
+    "source": "https://pubs.usgs.gov/sir/2017/5003/sir20175003.pdf",
+    "note": "USGS Saint Clair River map identifies its Middle and North delta channels. These are distributary channels, not two-ended bypasses; preserve the parent river extent."
+  },
+  {
+    "parent": "5075323",
+    "child": "5073039",
+    "kind": "parent_river",
+    "source": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/USTopo/PDF/NE/NE_Doniphan_20141104_TM_geo.pdf",
+    "note": "USGS Doniphan topographic map identifies Middle Channel as part of the Platte channel system."
+  }
+]

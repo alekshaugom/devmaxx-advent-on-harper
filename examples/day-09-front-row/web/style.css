@@ -744,3 +744,17 @@ footer {
 .booklet-link span { margin-left: auto; margin-right: 12px; }
 .seat.sold.mine { border: 1px solid #a4c991; color: var(--mint); background: #31412d; }
 @media(max-width:760px) { .booklet { padding: 24px 18px; } .booklet h2 { font-size: 25px; } .booklet-star { display: none; } .booklet-total strong { font-size: 40px; } .booklet-toolbar { flex-direction: column; align-items: flex-start; gap: 12px; } #tickets.ticket-grid { grid-template-columns: 1fr; max-height: 760px; } }
+
+/* The shared daily frame owns the navigation and introduction. Concert styling stays inside the demo. */
+.site-header .brand {font:500 18px Ubuntu,sans-serif;letter-spacing:0;color:#f2eff6}
+.site-header .top {border-color:#40364c}
+.site-header .page-links {font:12px Ubuntu,sans-serif;letter-spacing:0}
+.shell.day-main {max-width:1280px;padding:0 40px 30px}
+.day-nine-intro {display:grid;grid-template-columns:1.65fr 1fr;gap:65px;align-items:center;padding:54px 0;margin:0;font-family:Ubuntu,sans-serif}
+.day-nine-intro .eyebrow {color:#8ce7bf;font:10px var(--mono);letter-spacing:2px}
+.day-nine-intro h1 {font:500 clamp(48px,5.5vw,76px)/1.03 Ubuntu,sans-serif;letter-spacing:-3px;margin:8px 0}
+.day-nine-intro h1 em {color:#8ce7bf}
+.day-nine-intro .lede {color:#a69bb3;font-size:15px;line-height:1.8;margin:24px 0 0}
+.day-nine-intro .intro-note h2 {font:500 33px/1.08 Ubuntu,sans-serif}
+@media(max-width:850px){.shell.day-main{padding:0 20px 25px}.day-nine-intro{gap:28px}.day-nine-intro h1{font-size:50px}}
+@media(max-width:560px){.day-nine-intro{grid-template-columns:1fr;padding:32px 0;gap:28px}.day-nine-intro h1{font-size:52px}}

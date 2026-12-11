@@ -109,8 +109,15 @@
   },
   {
     "day": 10,
-    "title": "Search autocomplete",
-    "status": "planned"
+    "title": "North America River Lookup",
+    "status": "published",
+    "example": "day-10-river-atlas",
+    "summary": "Search rivers in the United States, Canada, and Mexico with native full-text autocomplete and clearly labeled endpoint coverage.",
+    "capabilities": [
+      "Native full-text search",
+      "Prefix autocomplete",
+      "River maps"
+    ]
   },
   {
     "day": 11,

@@ -1,0 +1,168 @@
+[
+  {
+    "city": "Denver",
+    "q": "South Platte River",
+    "id": "5439679",
+    "country": "US",
+    "region": "US.CO"
+  },
+  {
+    "city": "New York",
+    "q": "Hudson River",
+    "id": "5121521",
+    "country": "US",
+    "region": "US.NY"
+  },
+  {
+    "city": "Chicago",
+    "q": "Chicago River",
+    "id": "4887501",
+    "country": "US",
+    "region": "US.IL"
+  },
+  {
+    "city": "New Orleans",
+    "q": "Mississippi River",
+    "id": "7932547",
+    "country": "US",
+    "region": ""
+  },
+  {
+    "city": "Portland",
+    "q": "Columbia River",
+    "id": "5720196",
+    "country": "US",
+    "region": "US.OR"
+  },
+  {
+    "city": "Austin",
+    "q": "Colorado River",
+    "id": "4682632",
+    "country": "US",
+    "region": "US.TX"
+  },
+  {
+    "city": "Calgary",
+    "q": "Bow River",
+    "id": "5906848",
+    "country": "CA",
+    "region": "CA.01"
+  },
+  {
+    "city": "Vancouver",
+    "q": "Fraser River",
+    "id": "5957633",
+    "country": "CA",
+    "region": "CA.02"
+  },
+  {
+    "city": "Ottawa",
+    "q": "Ottawa River",
+    "id": "6094833",
+    "country": "CA",
+    "region": "CA.08"
+  },
+  {
+    "city": "Montreal",
+    "q": "St. Lawrence River",
+    "id": "6156984",
+    "country": "CA",
+    "region": "CA.10"
+  },
+  {
+    "city": "Monterrey",
+    "q": "Santa Catarina",
+    "id": "3984573",
+    "country": "MX"
+  },
+  {
+    "city": "Tampico",
+    "q": "P\u00e1nuco",
+    "id": "3521940",
+    "country": "MX"
+  },
+  {
+    "city": "Lerma basin",
+    "q": "Lerma",
+    "id": "3998624",
+    "country": "MX"
+  },
+  {
+    "city": "Papaloapan basin",
+    "q": "Papaloapan",
+    "id": "3521929",
+    "country": "MX"
+  },
+  {
+    "city": "Grijalva basin",
+    "q": "Grijalva",
+    "id": "3527376",
+    "country": "MX"
+  },
+  {
+    "city": "Santiago basin",
+    "q": "Grande de Santiago",
+    "id": "4005630",
+    "country": "MX"
+  },
+  {
+    "city": "St. Louis",
+    "q": "Missouri River",
+    "id": "4398665",
+    "country": "US"
+  },
+  {
+    "city": "Ohio basin",
+    "q": "Ohio River",
+    "id": "4401696",
+    "country": "US"
+  },
+  {
+    "city": "Western Colorado basin",
+    "q": "Colorado River",
+    "id": "4013157",
+    "country": "US"
+  },
+  {
+    "city": "Colorado delta",
+    "q": "Colorado River",
+    "id": "4013157",
+    "country": "MX"
+  },
+  {
+    "city": "Rio Grande U.S. border",
+    "q": "Rio Grande",
+    "id": "3532104",
+    "country": "US"
+  },
+  {
+    "city": "Rio Grande Mexico border",
+    "q": "Rio Grande",
+    "id": "3532104",
+    "country": "MX"
+  },
+  {
+    "city": "Mackenzie basin",
+    "q": "Mackenzie River",
+    "id": "6063271",
+    "country": "CA"
+  },
+  {
+    "city": "Yukon Canada",
+    "q": "Yukon River",
+    "id": "6185818",
+    "country": "CA"
+  },
+  {
+    "city": "Yukon Alaska",
+    "q": "Yukon River",
+    "id": "5878555",
+    "country": "US"
+  },
+  {
+    "city": "Nelson basin",
+    "q": "Nelson River",
+    "id": "6086958",
+    "country": "CA"
+  }
+]
