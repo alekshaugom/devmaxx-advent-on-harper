@@ -36,7 +36,7 @@ if (!(await readdir(resolve(state, 'database'))).length) {
   const code = await new Promise(resolve => install.on('exit', resolve));
   if (code !== 0) process.exit(code || 1);
 }
-const application = await assembleHub();
+const application = await assembleHub({ archive: process.env.DAY10_RELEASE === "1" });
 execFileSync('npm', ['ci', '--omit=dev', '--ignore-scripts'], { cwd: application, stdio: 'inherit' });
 console.log('Advent hub: http://localhost:10426/');
 console.log('Day 1: http://localhost:10426/day/1/');

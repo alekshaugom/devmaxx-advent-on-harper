@@ -21,7 +21,7 @@ jobs:
       - name: Start isolated Harper
         run: |
           mkdir -p .harper
-          DAY10_IMPORT=1 DAY10_ENDPOINT_IMPORT=1 DAY10_GEOMETRY_IMPORT=1 npm run dev > .harper/ci.log 2>&1 &
+          DAY10_RELEASE=1 npm run dev > .harper/ci.log 2>&1 &
           for attempt in $(seq 1 60); do
             if curl --fail --silent http://localhost:10426/day/1/api/dashboard > /dev/null; then exit 0; fi
             sleep 1

@@ -1,5 +1,5 @@
-import { Resource, databases, transaction } from "harper";
-import { existsSync, readFileSync } from "node:fs";
+import { Resource, databases, transaction, logger } from "harper";
+import { readFileSync } from "node:fs";
 import { performance } from "node:perf_hooks";
 import { validate, queryFor, fold } from "./lib/search.js";
 import { importEndpoints } from "./lib/import-endpoints.js";
@@ -78,18 +78,30 @@ async function geometryReady() {
 }
 // Release archives explicitly enable checkpointed bootstrap; local previews remain opt-in.
 const releaseFile = new URL("./lib/release.json", import.meta.url);
-const release = existsSync(releaseFile) ? JSON.parse(readFileSync(releaseFile)) : null;
+let release = null;
+try { release = JSON.parse(readFileSync(releaseFile)); }
+catch (error) { if (error.code !== "ENOENT") throw error; }
+const bootstrapStatus = { enabled: Boolean(release?.bootstrap), phase: "idle" };
 if (release?.bootstrap) {
   if (release.datasetVersion !== dataset.version || release.geometryVersion !== geometryManifest.version)
     throw Error("Release bootstrap versions do not match.");
   const bootstrap = async () => {
     try {
+      bootstrapStatus.phase = "rivers";
+      delete bootstrapStatus.errorCode;
+      logger.info("Day 10 bootstrap: importing river directory");
       await importPilot({ River, Place, State, transaction }, dataset, places);
+      bootstrapStatus.phase = "endpoints";
+      logger.info("Day 10 bootstrap: importing reported endpoints");
       await importEndpoints({ Endpoint, State, transaction }, endpointManifest);
+      bootstrapStatus.phase = "geometry";
+      logger.info("Day 10 bootstrap: importing national geometry");
       await importEndpoints({ Endpoint: Geometry, State, transaction }, geometryManifest, {stateKey: "geometry", filename: "geometry.jsonl.gz"});
-      console.log("Day 10 release data ready.");
+      bootstrapStatus.phase = "ready";
+      logger.info("Day 10 release data ready.");
     } catch (error) {
-      console.error("Day 10 release bootstrap:", error.message);
+      bootstrapStatus.errorCode = "import_retry";
+      logger.error("Day 10 release bootstrap: " + (error.stack || error.message));
       setTimeout(bootstrap, 30000).unref();
     }
   };
@@ -162,6 +174,7 @@ export class AtlasStatus extends Resource {
       consolidatedEntries: identities.consolidatedEntries,
       mergedGroups: identities.mergedGroups,
       identityAudit: identities.audit,
+      bootstrap: bootstrapStatus,
       imported: progress?.count || 0,
       ready: Boolean(progress?.ready && progress.version === dataset.version),
       importedAt: progress?.importedAt || null,
