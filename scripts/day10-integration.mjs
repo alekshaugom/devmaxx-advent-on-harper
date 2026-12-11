@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { riverMapView } from "../examples/day-10-river-atlas/web/map-links.js";
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 const base = process.env.TEST_BASE_URL || "http://localhost:10426";
 if (!/^http:\/\/(localhost|127\.0\.0\.1):10426$/.test(base))
   throw Error(
@@ -373,6 +373,7 @@ for (const fixture of cityFixtures) {
       JSON.stringify(response.data.items.map((r) => [r.id, r.name])),
   );
 }
+await mkdir(new URL("../.harper/river-enrichment/", import.meta.url), { recursive: true });
 await writeFile(
   new URL("../.harper/river-enrichment/major-river-qa.json", import.meta.url),
   JSON.stringify(majorRiverAudit, null, 2),
