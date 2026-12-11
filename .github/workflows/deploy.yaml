@@ -81,6 +81,9 @@ jobs:
           curl --fail --silent --show-error https://2026.devmaxx-advent.harperfabric.com/day/6/assets/social-preview-v1.png > /dev/null
           curl --fail --silent --show-error https://2026.devmaxx-advent.harperfabric.com/day/7/assets/social-preview-v1.png > /dev/null
 
+          curl --fail --silent --show-error https://2026.devmaxx-advent.harperfabric.com/day/9/assets/social-preview-v1.png > /dev/null
+          curl --fail --silent --show-error https://2026.devmaxx-advent.harperfabric.com/day/10/assets/social-preview-v1.png > /dev/null
+
       - name: Verify live demo operations
         run: |
           node --input-type=module <<'JS'
