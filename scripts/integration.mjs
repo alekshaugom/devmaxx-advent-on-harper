@@ -67,8 +67,14 @@ if (days.some(day => day.day === 9 && (day.status === 'published' || day.preview
 
 // The river pilot is a local preview until explicitly published.
 if (days.some(day => day.day === 10 && day.href)) {
-  const { execFileSync } = await import('node:child_process');
-  execFileSync(process.execPath, [new URL('./day10-integration.mjs', import.meta.url).pathname], { stdio: 'inherit', env: process.env });
+  const { spawn } = await import('node:child_process');
+  // Keep the parent event loop alive so fetch can retire idle sockets while the
+  // river child runs. Blocking here left a stale pooled connection for Day 11.
+  await new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [new URL('./day10-integration.mjs', import.meta.url).pathname], { stdio: 'inherit', env: process.env });
+    child.once('error', reject);
+    child.once('exit', code => code === 0 ? resolve() : reject(new Error(`River integration exited ${code}`)));
+  });
 }
 
 if (days.some(day => day.day === 11 && day.href)) await import('./day11-integration.mjs');
