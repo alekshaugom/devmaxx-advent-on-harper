@@ -149,7 +149,8 @@ function fakeStore() {
   return {
     rows,
     Clock: {
-      async lock(id) {
+      async lock(id, options) {
+        assert.equal(options.scope, "node");
         let value = { ...(rows.get(id) || {}) };
         return {
           ...value,

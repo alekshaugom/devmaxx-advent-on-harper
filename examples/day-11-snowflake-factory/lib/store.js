@@ -29,7 +29,10 @@ export async function issueWorker(
   for (;;) {
     const started = performance.now();
     const result = await store.transaction({}, async () => {
-      const row = await store.Clock.lock(`v1:${worker}`, { timeout: 5000 });
+      const row = await store.Clock.lock(`v1:${worker}`, {
+        timeout: 5000,
+        scope: "node",
+      });
       const now = clock();
       if (
         row.lastMs !== undefined &&
