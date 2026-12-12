@@ -122,7 +122,14 @@
   {
     "day": 11,
     "title": "Unique IDs",
-    "status": "planned"
+    "status": "published",
+    "example": "day-11-snowflake-factory",
+    "summary": "Make time-sortable IDs on Harper and reveal their exact snowflake geometry.",
+    "capabilities": [
+      "Application runtime",
+      "Record locks",
+      "Persistent state"
+    ]
   },
   {
     "day": 12,

@@ -1,0 +1,10 @@
+# Private, bounded state: three worker records per assigned node, twelve recent IDs each.
+# These high-water marks MUST survive restarts and must never be expired or reset.
+type SnowflakeClock @table(database: "advent_day11") {
+  id: ID @primaryKey
+  lastMs: Long
+  recent: String
+  count: Int
+  generationMs: Float
+  revision: Long
+}

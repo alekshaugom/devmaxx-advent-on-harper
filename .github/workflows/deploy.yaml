@@ -23,6 +23,7 @@ jobs:
       contents: read
       id-token: write
     steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Download the verified application
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
@@ -83,6 +84,11 @@ jobs:
 
           curl --fail --silent --show-error https://2026.devmaxx-advent.harperfabric.com/day/9/assets/social-preview-v1.png > /dev/null
           curl --fail --silent --show-error https://2026.devmaxx-advent.harperfabric.com/day/10/assets/social-preview-v1.png > /dev/null
+
+      - name: Verify live Snowflake Factory
+        run: |
+          curl --fail --silent --show-error https://2026.devmaxx-advent.harperfabric.com/day/11/assets/social-preview-v1.png > /dev/null
+          node scripts/day11-live-check.mjs
 
       - name: Verify live demo operations
         run: |

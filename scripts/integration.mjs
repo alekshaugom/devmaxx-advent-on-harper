@@ -70,3 +70,5 @@ if (days.some(day => day.day === 10 && day.href)) {
   const { execFileSync } = await import('node:child_process');
   execFileSync(process.execPath, [new URL('./day10-integration.mjs', import.meta.url).pathname], { stdio: 'inherit', env: process.env });
 }
+
+if (days.some(day => day.day === 11 && day.href)) await import('./day11-integration.mjs');

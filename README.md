@@ -77,6 +77,10 @@ A full-source river and stream directory across the United States, Canada, and M
 
 Run `DAY10_IMPORT=1 DAY10_ENDPOINT_IMPORT=1 DAY10_GEOMETRY_IMPORT=1 INCLUDE_DRAFTS=1 npm run dev` for the first import, then use `INCLUDE_DRAFTS=1 npm run dev` on subsequent starts. [Review North America River Lookup locally](http://localhost:10426/day/10/) and read the [implementation and measurement notes](examples/day-10-river-atlas/README.md). Day 10 is published at https://2026.devmaxx-advent.harperfabric.com/day/10/. The release bootstraps its checkpointed dataset automatically; local capacity measurements are not a free-cluster guarantee. Day 9’s header and introductory section now follow the earlier daily frame.
 
+## Day 11 · Snowflake Factory
+
+Generate time-sortable IDs on Harper and turn their timestamp, worker and sequence bits into deterministic six-arm snowflakes. Inspect or vary an ID, download its exact SVG, generate a bounded snowfall, and explore isolated clock/sequence/worker failures. Run `npm run dev` and [review Day 11 locally](http://localhost:10426/day/11/). [Implementation, geometry proof and deployment scope](examples/day-11-snowflake-factory/README.md).
+
 ## Status and approach
 
 Days 1 through 9 are published; the remaining tiles are planned. Each day will include source, a runnable demo when ready, design decisions, verification steps, and limitations. AI helps implement and review the work; tests and visible outcomes are the evidence behind the claims.

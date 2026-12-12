@@ -2,9 +2,16 @@ import { readFile, writeFile, copyFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { format } from 'prettier';
 const root=resolve(import.meta.dirname,'..');
-const examples={1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard',8:'day-08-dispatch',9:'day-09-front-row',10:'day-10-river-atlas'};
+const examples={1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard',8:'day-08-dispatch',9:'day-09-front-row',10:'day-10-river-atlas',11:'day-11-snowflake-factory'};
 // Excerpts are extracted from the deployed source, never maintained as parallel implementations.
 const specs={
+11:[
+ ['schema','schema.graphql','Remember the last safe timestamp',null,null,'Three private records per assigned node retain a high-water timestamp and twelve recent specimens each.','High-water marks never expire. Keeping them is essential to restart safety.'],
+ ['generator','lib/generator.js','Pack a time-sortable ID','export function pack','// Isolated','BigInt packs timestamp, worker and sequence into 63 usable bits. JSON carries the result as a decimal string.','Clock rollback and sequence exhaustion stop generation instead of silently repeating an ID.'],
+ ['persist','lib/store.js','Reserve one millisecond per batch','export async function issueWorker',null,'Lock the logical worker, generate a bounded batch, then commit the timestamp before returning.','There is no per-ID database call. Local locks protect each worker; permanent disjoint worker ranges separate the live nodes.'],
+ ['geometry','web/crystal.js','Draw every bit into the branches',null,null,'A reversible bit permutation and 22 branch positions preserve every bit in the exact SVG geometry.','Distinct IDs have distinct vectors. Tiny raster previews may still look similar.'],
+ ['experiments','lib/generator.js','Test failure without changing the server clock','export function experiment',null,'Synthetic clock rollback, sequence overflow and duplicate worker identities exercise the same generator.','The browser simulation is labeled separately from real Harper generation and persistence.']
+],
 10:[
  ['schema','schema.graphql','Declare the native search indexes',null,null,'Audited Harper tables store river and geographic records. FullText fields declare native indexes; they are not stored values.','Original names remain intact. Folded search fields support accent-insensitive queries; stop-word removal is disabled.'],
  ['query','lib/search.js','Combine prefix search and geography','export function queryFor',null,'Native prefix or fuzzy-prefix matching ranks names, while indexed country and region conditions narrow the results.','The API controls fields, page sizes and offsets. Search ranking describes text relevance, not river size or popularity.'],

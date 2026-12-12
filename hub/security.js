@@ -41,11 +41,13 @@ export async function boundedBody(body, maxBytes=8192, timeoutMs=5000) {
 }
 const staticPaths = new Set(['/', '/day/1', '/day/1/', '/assets/social-preview-v1.png', '/hub.css', '/hub.js', '/days.json', '/assets/harper-white.svg', '/assets/harper-black.svg', '/day/1/style.css', '/day/1/app.js', '/day/1/assets/harper-white.svg', '/day/2', '/day/2/', '/day/2/style.css', '/day/2/app.js', '/day/3', '/day/3/', '/day/3/style.css', '/day/3/app.js']);
 for(const file of ['', '/', '/style.css','/app.js','/input.js'])staticPaths.add('/day/4'+file);
-for(const day of [1,2,3,4,5,6,7,8,9,10])for(const file of ['code.js','code.css','code.json','assets/social-preview-v1.png'])staticPaths.add(`/day/${day}/${file}`);
+for(const day of [1,2,3,4,5,6,7,8,9,10,11])for(const file of ['code.js','code.css','code.json','assets/social-preview-v1.png'])staticPaths.add(`/day/${day}/${file}`);
 staticPaths.add('/day/9/booklet.js');
 staticPaths.add('/day/10/measurements.json');
-for(const day of [5,6,7,8,9,10])for(const file of ['', '/', '/style.css','/app.js','/frame.css'])staticPaths.add(`/day/${day}${file}`);
+for(const file of ['crystal.js','generator.js','snowfall.js'])staticPaths.add(`/day/11/${file}`);
+for(const day of [5,6,7,8,9,10,11])for(const file of ['', '/', '/style.css','/app.js','/frame.css'])staticPaths.add(`/day/${day}${file}`);
 export function requestClass(request) {
+  if (request.pathname.startsWith('/day/11/api/')) return request.method==='POST'?'snowflakeWrite':'snowflakeRead';
   if (request.pathname.startsWith('/day/10/api/')) return 'riverRead';
   if (request.pathname.startsWith('/day/9/api/')) return request.method==='POST'?'chatWrite':'chatRead';
   if (request.pathname.startsWith('/day/8/api/')) return request.method==='POST'?'chatWrite':'chatRead';
@@ -69,6 +71,8 @@ export function requestClass(request) {
 export function installSecurity(server) {
   // Separate counters and concurrency pools: browsing cannot consume write capacity.
   const policies = {
+    snowflakeWrite:{admit:createLimiter({clientLimit:60,totalLimit:300}),active:0,concurrent:12,label:'snowflake generation requests'},
+    snowflakeRead:{admit:createLimiter({clientLimit:120,totalLimit:600}),active:0,concurrent:16,label:'snowflake reads'},
     riverRead:{admit:createLimiter({clientLimit:120,totalLimit:300}),active:0,concurrent:8,label:'river search requests'},
     chatWrite:{admit:createLimiter({clientLimit:180,totalLimit:1200}),active:0,concurrent:16,label:'chat actions'},
     chatRead:{admit:createLimiter({clientLimit:240,totalLimit:1800}),active:0,concurrent:40,label:'chat reads'},
@@ -116,7 +120,7 @@ export function installSecurity(server) {
           const bytes=await boundedBody(original,maxBody);
           let parsed;try {parsed=JSON.parse(bytes.toString('utf8'));}catch{return reply(400,'Provide valid JSON.');}
           let clean;
-          if(path==='/day/10/api/search' || /^\/day\/[56789]\/api\/[a-z]+$/.test(path)) {
+          if(path==='/day/11/api/generate' || path==='/day/10/api/search' || /^\/day\/[56789]\/api\/[a-z]+$/.test(path)) {
             if(!parsed || typeof parsed!=='object' || Array.isArray(parsed))return reply(400,'Send a JSON object.');
             clean=parsed; // Each weekend resource validates and allowlists its own fields.
           } else if(/^\/day\/4\/api\/(create|sample|delete|list)$/.test(path)) {

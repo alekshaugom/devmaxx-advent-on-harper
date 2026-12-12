@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A blizzard of IDs. Every one different. Make a Snowflake ID on Harper, reveal the data in its branches, and explore what happens when clocks go backward."
+    />
+    <link
+      rel="canonical"
+      href="https://2026.devmaxx-advent.harperfabric.com/day/11/"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Advent on Harper" />
+    <meta
+      property="og:title"
+      content="Snowflake Factory · Day 11 · Advent on Harper"
+    />
+    <meta
+      property="og:description"
+      content="A blizzard of IDs. Every one different. Generate an ID on Harper, watch its snowflake form, and paste the ID to recreate it."
+    />
+    <meta
+      property="og:url"
+      content="https://2026.devmaxx-advent.harperfabric.com/day/11/"
+    />
+    <meta
+      property="og:image"
+      content="https://2026.devmaxx-advent.harperfabric.com/day/11/assets/social-preview-v1.png"
+    />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1734" />
+    <meta property="og:image:height" content="907" />
+    <meta
+      property="og:image:alt"
+      content="Day 11 Snowflake Factory: generate an ID, draw its snowflake, and recreate the same crystal from that ID."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Snowflake Factory · Day 11 · Advent on Harper"
+    />
+    <meta
+      name="twitter:description"
+      content="A blizzard of IDs. Every one different. Make one, copy its ID, and recreate its exact crystal."
+    />
+    <meta
+      name="twitter:image"
+      content="https://2026.devmaxx-advent.harperfabric.com/day/11/assets/social-preview-v1.png"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="Day 11 Snowflake Factory: generate, draw, recreate."
+    />
+    <title>Snowflake Factory · Day 11 · Advent on Harper</title>
+    <link rel="stylesheet" href="/day/11/frame.css" />
+    <link rel="stylesheet" href="/day/11/style.css" />
+    <link rel="stylesheet" href="/day/11/code.css" />
+    <script type="module" src="/day/11/app.js"></script>
+    <script defer src="/day/11/code.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#factory">Skip to the factory</a>
+    <header class="site-header">
+      <nav class="top" aria-label="Main navigation">
+        <div class="brand">
+          Advent on <a href="https://www.harper.fast/">Harper</a>
+        </div>
+        <div class="page-links">
+          <a href="/">Advent hub</a
+          ><a href="#code-walkthrough">Explore the code</a
+          ><a
+            href="https://www.devmaxx.dev/advent/day/11"
+            target="_blank"
+            rel="noreferrer"
+            >DevMax Challenge ↗</a
+          >
+        </div>
+      </nav>
+    </header>
+    <main class="day-main">
+      <section class="intro">
+        <div>
+          <p class="eyebrow">DAY 11 / UNIQUE IDS</p>
+          <h1>A blizzard of IDs.<br /><em>Every one different.</em></h1>
+          <p class="lede">
+            A moment in time. A worker. A little sequence.<br />Three
+            ingredients, one number, a snowflake of its own.
+          </p>
+        </div>
+        <aside class="intro-note">
+          <div class="note-top">THE SNOWFLAKE FACTORY / DAY 11</div>
+          <h2>One unique ID.<br />One exact crystal.</h2>
+          <p>
+            Every bit has a place in the branches.<br />Make one. Look closer.
+            Let it snow.
+          </p>
+          <div class="tags">
+            <span>63 bits of identity</span><span>6 arms of symmetry</span>
+          </div>
+          <span class="connection"
+            >Generated on Harper · Drawn from the data</span
+          >
+        </aside>
+      </section>
+      <section id="factory" class="lab" aria-label="Snowflake Factory">
+        <div class="factory-bar">
+          <div>
+            <span class="live-dot"></span><span>SNOWFLAKE FACTORY</span>
+          </div>
+          <span id="origin">ILLUSTRATIVE SPECIMEN · NOT YET ISSUED</span>
+        </div>
+        <div class="factory-grid">
+          <div class="observatory">
+            <div class="stage-top">
+              <span>SPECIMEN / V1</span
+              ><button id="color" aria-pressed="true">Field colors on</button>
+            </div>
+            <div id="crystal" class="crystal encoded-crystal"></div>
+            <div class="identity visual-identity">
+              <span>THIS SNOWFLAKE’S ID</span
+              ><output id="snowflake-id"></output>
+              <div class="small-actions">
+                <button id="copy">Copy this snowflake’s ID</button
+                ><button id="download">Download snowflake SVG ↓</button>
+              </div>
+              <p id="copy-status" role="status">
+                <span id="copy-note">The ID is its recipe.</span>
+                <a href="#inspector">Paste it below to recreate it ↘</a>
+              </p>
+            </div>
+            <div class="stage-bottom">
+              <span>01 JAN 2026 EPOCH</span><span>41 / 10 / 12 BITS</span>
+            </div>
+          </div>
+          <div class="controls">
+            <p class="eyebrow">YOUR ONE IN A SNOWSTORM</p>
+            <h2>Meet your snowflake.</h2>
+            <p class="help">
+              This number is the blueprint. The same ID always draws the same
+              crystal.
+            </p>
+            <label for="worker">Generate with</label
+            ><select id="worker">
+              <option value="0">Boreal</option>
+              <option value="1">Alpine</option>
+              <option value="2">Polar</option>
+            </select>
+            <div class="make-actions">
+              <button id="make" class="primary">✳ Make my snowflake</button
+              ><button id="blizzard" class="secondary">Let it snow ❄</button>
+            </div>
+            <p id="status" role="status">
+              Ready when you are. The first snowflake is an example.
+            </p>
+            <dl class="parts">
+              <div class="time">
+                <dt><i></i>Time <span>41 bits</span></dt>
+                <dd id="part-time"></dd>
+              </div>
+              <div class="worker">
+                <dt><i></i>Worker <span>10 bits</span></dt>
+                <dd id="part-worker"></dd>
+              </div>
+              <div class="sequence">
+                <dt><i></i>Sequence <span>12 bits</span></dt>
+                <dd id="part-sequence"></dd>
+              </div>
+            </dl>
+            <p class="fine">
+              Three generator lanes per server. Each server has its own assigned
+              worker IDs, shown above.
+            </p>
+          </div>
+        </div>
+        <div class="measurements" aria-label="Last generation measurements">
+          <div>
+            <span>IDs this run</span><strong id="metric-count">—</strong>
+          </div>
+          <div>
+            <span>Generation · summed</span
+            ><strong id="metric-generation">—</strong>
+          </div>
+          <div>
+            <span>Save + coordinate · summed</span
+            ><strong id="metric-save">—</strong>
+          </div>
+          <div>
+            <span>Browser round trip</span
+            ><strong id="metric-browser">—</strong>
+          </div>
+        </div>
+        <p class="measurement-note" id="measurement-note">
+          Timings appear after you generate. They are measured separately;
+          browser rendering is not included.
+        </p>
+      </section>
+      <section class="collection" aria-labelledby="collection-title">
+        <div class="section-heading">
+          <div class="panel-title">
+            <span class="section-number">01</span>
+            <h2 id="collection-title">A little collection of winter.</h2>
+          </div>
+          <p id="collection-note">Your latest specimens will land here.</p>
+        </div>
+        <div id="gallery" class="gallery"></div>
+        <p class="fine">
+          The factory retains up to 12 recent specimens per worker. Older
+          snowflakes can still be redrawn from their IDs.
+        </p>
+      </section>
+      <section
+        id="inspector"
+        class="panel inspector"
+        aria-label="Draw and compare snowflakes"
+      >
+        <p class="eyebrow">CHANGE THE DATA / WATCH THE CRYSTAL CHANGE</p>
+        <h2>Paste your ID. Get your snowflake back.</h2>
+        <div class="inspector-grid">
+          <div class="inspector-controls">
+            <form id="inspect-form">
+              <label for="inspect-id">Paste your snowflake’s ID</label>
+              <div class="inspect-row">
+                <input
+                  id="inspect-id"
+                  inputmode="numeric"
+                  maxlength="19"
+                  autocomplete="off"
+                  placeholder="Paste a Snowflake ID"
+                  required
+                /><button type="submit">Draw it ↗</button>
+              </div>
+            </form>
+            <div class="tweaks" role="group" aria-label="Change an ID field">
+              <button data-tweak="time">Time +1 ms</button
+              ><button data-tweak="worker">Worker +1</button
+              ><button data-tweak="sequence">Sequence +1</button>
+            </div>
+            <p id="inspect-status" role="status">
+              Try a button. See exactly which branches change beside it.
+            </p>
+
+            <p class="fine">
+              Local drawing experiment. These variations are not newly issued
+              IDs.
+            </p>
+          </div>
+          <div class="comparison">
+            <div class="comparison-pair">
+              <figure>
+                <figcaption>REFERENCE <code id="before-id"></code></figcaption>
+                <div id="before-crystal" class="encoded-crystal"></div>
+                <p id="before-parts"></p>
+              </figure>
+              <figure>
+                <figcaption>
+                  DRAWN FROM THE ID <code id="after-id"></code>
+                </figcaption>
+                <div id="after-crystal" class="encoded-crystal"></div>
+                <p id="after-parts"></p>
+              </figure>
+            </div>
+            <p id="comparison-result" role="status"></p>
+            <div
+              class="legend"
+              role="group"
+              aria-label="Highlight crystal branches"
+            >
+              <button data-highlight="time">Time branches</button
+              ><button data-highlight="worker">Worker branches</button
+              ><button data-highlight="sequence">Sequence branches</button
+              ><button data-highlight="all" aria-pressed="true">
+                All branches
+              </button>
+            </div>
+          </div>
+        </div>
+        <details>
+          <summary>How the number becomes a snowflake</summary>
+          <div class="bit-strip" aria-label="ID binary representation">
+            <code id="bits-time" class="time"></code
+            ><code id="bits-worker" class="worker"></code
+            ><code id="bits-sequence" class="sequence"></code>
+          </div>
+          <p>
+            The 41 timestamp bits, 10 worker bits and 12 sequence bits set the
+            lengths of branches at 22 distinct positions. A reversible mix
+            spreads small changes across more branches. Every bit is preserved,
+            so different IDs have different exact SVG geometry. Tiny previews
+            can still look alike. The six matching arms repeat the same data.
+          </p>
+        </details>
+      </section>
+      <section class="experiments" aria-labelledby="lab-title">
+        <div class="section-heading">
+          <div class="panel-title">
+            <span class="section-number">02</span>
+            <h2 id="lab-title">A small disturbance in the snow.</h2>
+          </div>
+          <p>Isolated simulations · your server clock is untouched</p>
+        </div>
+        <div class="lab experiment-lab">
+          <div class="experiment-controls">
+            <p>What could possibly go wrong with a number?</p>
+            <div role="group" aria-label="Failure scenarios">
+              <button data-experiment="rollback" aria-pressed="true">
+                ↶ Clock goes backward</button
+              ><button data-experiment="burst">Sequence fills up</button
+              ><button data-experiment="worker">Two workers, one name</button>
+            </div>
+          </div>
+          <div class="experiment-body">
+            <div>
+              <p class="eyebrow" id="experiment-label">
+                CLOCK ROLLBACK / SIMULATION
+              </p>
+              <h3 id="experiment-title">
+                Same number. Same snowflake. That’s a problem.
+              </h3>
+              <ol id="experiment-steps"></ol>
+              <button id="replay">Replay the experiment ↻</button>
+              <p id="experiment-status" role="status"></p>
+            </div>
+            <div id="experiment-pictures" class="experiment-pictures"></div>
+          </div>
+        </div>
+      </section>
+      <details class="scope">
+        <summary>Under the hood · what is real, what is simulated</summary>
+        <p>
+          Generation, record locks and persistence run on Harper. A worker
+          reserves a whole millisecond bucket in a transaction, creates the IDs
+          without per-ID database calls, and saves its high-water timestamp
+          before returning. Small clock setbacks wait; larger ones stop
+          generation. Its saved state survives a normal process restart.
+        </p>
+        <p>
+          Each live server has three permanently assigned worker IDs. Unknown
+          servers cannot generate IDs until assigned their own range. Locks
+          coordinate each local database; no global replicated lock is assumed.
+          Never clone a server identity or reuse a retired range. Deleting or
+          restoring old generator state can invalidate uniqueness.
+        </p>
+        <p>
+          The failure lab uses synthetic clocks and the same generator code in
+          your browser. IDs are time-sortable, not a guarantee of perfect global
+          event ordering. They expose time and worker information and must never
+          be used as secret access tokens.
+        </p>
+        <p>
+          The gallery is bounded to 36 specimens. Batch generation is limited to
+          128 IDs per worker. Timing sums across workers can exceed elapsed
+          server time because workers can run concurrently. No throughput
+          estimate is inferred from a tiny batch.
+        </p>
+      </details>
+      <section id="code-walkthrough" data-code-walkthrough="11"></section>
+      <footer class="site-footer">
+        <span>DAY 11 / SNOWFLAKE FACTORY</span
+        ><span>ONE RUNTIME. A LITTLE WINTER.</span
+        ><a
+          href="https://www.devmaxx.dev/advent/day/11"
+          target="_blank"
+          rel="noreferrer"
+          >Inspired by Devmaxx ↗</a
+        >
+      </footer>
+    </main>
+    <dialog id="snow-dialog" aria-labelledby="snow-title">
+      <div class="snow-header">
+        <div>
+          <p class="eyebrow">THE FACTORY IS OPEN</p>
+          <h2 id="snow-title">Your IDs, in a snowstorm.</h2>
+          <p id="snow-summary"></p>
+        </div>
+        <button id="snow-close" aria-label="Close snowfall">Close ×</button>
+      </div>
+      <div class="snow-stage">
+        <canvas
+          id="snow-canvas"
+          aria-label="Animated snowflakes made from the generated IDs. Use Pick a snowflake below for keyboard access."
+        ></canvas>
+        <div class="snow-hint">
+          Each crystal is one real ID.<br />Click a falling snowflake to catch
+          it.
+        </div>
+        <div class="snow-workers" aria-hidden="true">
+          <span>BOREAL</span><span>ALPINE</span><span>POLAR</span>
+        </div>
+      </div>
+      <div class="snow-toolbar">
+        <span id="snow-progress" role="status"></span>
+        <div>
+          <button id="snow-pause">Pause snow</button
+          ><button id="snow-replay">Replay snowfall</button
+          ><button id="snow-pick">Pick a snowflake</button>
+        </div>
+      </div>
+      <div id="snow-caught" hidden>
+        <div id="caught-crystal"></div>
+        <div>
+          <p class="eyebrow">CAUGHT ONE</p>
+          <code id="caught-id"></code>
+          <p id="caught-parts"></p>
+          <button id="snow-inspect" class="primary">
+            Explore this snowflake ↗
+          </button>
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>
