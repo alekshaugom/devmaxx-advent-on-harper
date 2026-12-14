@@ -34,7 +34,9 @@ async function ready() {
       // concurrent local workers converge on identical, content-versioned keys.
       for (const [id, file] of files) {
         await transaction({}, async () => {
-          const entry = await Asset.lock(id, { timeout: 30000 });
+          // Immutable keys converge on the same verified bytes on every node.
+          // Only local import workers need serialization, not cluster consensus.
+          const entry = await Asset.lock(id, { timeout: 30000, scope: "node" });
           if (entry.digest === file.sha256 && entry.bytes === file.bytes)
             return;
           const bytes = await readFile(
@@ -63,6 +65,7 @@ async function ready() {
       await transaction({}, async () => {
         const publication = await Publication.lock(release.version, {
           timeout: 30000,
+          scope: "node",
         });
         for (const [id, file] of files) {
           const row = await Asset.get(id);
