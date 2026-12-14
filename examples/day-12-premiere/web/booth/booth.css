@@ -163,6 +163,10 @@ h1 span {
 .booth.open #camera {
   display: block;
 }
+/* Mirror the live view for framing; recorded and uploaded takes play normally. */
+.booth.open:not(.preview) #camera {
+  transform: scaleX(-1);
+}
 #welcome {
   text-align: center;
   z-index: 1;
