@@ -1,0 +1,87 @@
+{
+  "voice": "Kokoro af_heart",
+  "duration": 94,
+  "chapters": [
+    {
+      "chapter": "The moment",
+      "start": 0.15,
+      "end": 9.059125,
+      "slotEnd": 9.72,
+      "synthesisSpeed": 0.8081,
+      "fineTempoRatio": 1.0129,
+      "text": "Reality is stateful. A goal changes the score. A person makes a choice. What happens next depends on what's true now."
+    },
+    {
+      "chapter": "The evolution",
+      "start": 9.870000000000001,
+      "end": 24.343875,
+      "slotEnd": 25,
+      "synthesisSpeed": 0.9137,
+      "fineTempoRatio": 1.0174,
+      "text": "First, we asked applications for information. Then, real-time messaging told us when something happened. Now, people, systems, and agents need to take part: to see the current state, change it, and see the result."
+    },
+    {
+      "chapter": "The burden",
+      "start": 25.15,
+      "end": 33.804833333333335,
+      "slotEnd": 34.46,
+      "synthesisSpeed": 1.0638,
+      "fineTempoRatio": 1.0898,
+      "text": "Keeping that shared picture together takes work. Separate databases, caches, messaging, and application logic mean more connections to keep in sync."
+    },
+    {
+      "chapter": "The platform",
+      "start": 34.61,
+      "end": 43.665958333333336,
+      "slotEnd": 44.32,
+      "synthesisSpeed": 0.968,
+      "fineTempoRatio": 1.0475,
+      "text": "Harper LiveState brings state, logic, and messaging together in one runtime: to hold what's true, share changes, and govern what happens next."
+    },
+    {
+      "chapter": "Held",
+      "start": 44.47,
+      "end": 53.80891666666666,
+      "slotEnd": 54.46,
+      "synthesisSpeed": 0.6679,
+      "fineTempoRatio": 1.0687,
+      "text": "Join late, and the current state is still there. State outlives a connection, so you can pick up from what's true now."
+    },
+    {
+      "chapter": "Live and distributed",
+      "start": 54.61,
+      "end": 63.842708333333334,
+      "slotEnd": 64.5,
+      "synthesisSpeed": 0.9399,
+      "fineTempoRatio": 1.0009,
+      "text": "Changes reach the people and systems following them, across regions. Updates take time to travel, and the consistency model should be explicit."
+    },
+    {
+      "chapter": "Interactive and programmable",
+      "start": 64.65,
+      "end": 76.179625,
+      "slotEnd": 76.84,
+      "synthesisSpeed": 1.0519,
+      "fineTempoRatio": 1.088,
+      "text": "Participation goes both ways. A fan votes. An agent acts, with permission. Rules beside the data validate each change. The shared state moves forward, with a result everyone can use."
+    },
+    {
+      "chapter": "The value",
+      "start": 76.99000000000001,
+      "end": 84.26225000000001,
+      "slotEnd": 84.92,
+      "synthesisSpeed": 1.15,
+      "fineTempoRatio": 1.1329,
+      "text": "Less effort stitching pieces together. More room for experiences where people, systems, and agents participate in the same changing moment."
+    },
+    {
+      "chapter": "The invitation",
+      "start": 85.07000000000001,
+      "end": 92.538875,
+      "slotEnd": 94,
+      "synthesisSpeed": 0.8192,
+      "fineTempoRatio": 0.9929,
+      "text": "Harper LiveState. See what's happening. Take part. Reality is stateful. Your software should be too."
+    }
+  ]
+}

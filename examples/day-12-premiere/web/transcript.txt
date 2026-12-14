@@ -1,0 +1,19 @@
+Harper LiveState — AI narration
+
+Reality is stateful. A goal changes the score. A person makes a choice. What happens next depends on what's true now.
+
+First, we asked applications for information. Then, real-time messaging told us when something happened. Now, people, systems, and agents need to take part: to see the current state, change it, and see the result.
+
+Keeping that shared picture together takes work. Separate databases, caches, messaging, and application logic mean more connections to keep in sync.
+
+Harper LiveState brings state, logic, and messaging together in one runtime: to hold what's true, share changes, and govern what happens next.
+
+Join late, and the current state is still there. State outlives a connection, so you can pick up from what's true now.
+
+Changes reach the people and systems following them, across regions. Updates take time to travel, and the consistency model should be explicit.
+
+Participation goes both ways. A fan votes. An agent acts, with permission. Rules beside the data validate each change. The shared state moves forward, with a result everyone can use.
+
+Less effort stitching pieces together. More room for experiences where people, systems, and agents participate in the same changing moment.
+
+Harper LiveState. See what's happening. Take part. Reality is stateful. Your software should be too.

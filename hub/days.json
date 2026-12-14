@@ -133,8 +133,15 @@
   },
   {
     "day": 12,
-    "title": "Video streaming",
-    "status": "planned"
+    "title": "Premiere",
+    "status": "published",
+    "example": "day-12-premiere",
+    "summary": "Stream a real film from Harper Blobs, change the connection, and inspect adaptive playback and premiere capacity.",
+    "capabilities": [
+      "Blob storage",
+      "Adaptive streaming",
+      "Publication integrity"
+    ]
   },
   {
     "day": 13,

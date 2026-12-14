@@ -1,0 +1,112 @@
+WEBVTT
+
+00:00.000 --> 00:01.660
+Reality is stateful.
+
+00:02.060 --> 00:03.580
+A goal changes the score.
+
+00:04.220 --> 00:05.460
+A person makes a choice.
+
+00:06.340 --> 00:08.700
+What happens next depends on what's true now.
+
+00:09.860 --> 00:12.300
+First, we asked applications for information.
+
+00:13.260 --> 00:15.880
+Then, real -time messaging
+told us when something
+
+00:15.880 --> 00:19.820
+happened. Now, people,
+systems and agents need to
+
+00:19.820 --> 00:22.580
+take part. To see the current state, change
+
+00:22.580 --> 00:23.920
+it and see the result.
+
+00:24.580 --> 00:27.200
+Keeping that shared picture
+together takes work.
+
+00:27.600 --> 00:31.880
+Separate databases, caches,
+messaging and application logic mean
+
+00:31.880 --> 00:33.640
+more connections to keep in sync.
+
+00:34.540 --> 00:37.960
+Harper LiveState brings state,
+logic and messaging together
+
+00:37.960 --> 00:38.920
+in one runtime.
+
+00:39.640 --> 00:42.300
+To hold what's true, share changes and govern
+
+00:42.300 --> 00:43.260
+what happens next.
+
+00:44.140 --> 00:47.320
+Join late and the current state is still
+
+00:47.320 --> 00:51.560
+there. State outlives a connection so you can
+
+00:51.560 --> 00:53.500
+pick up from what's true now.
+
+00:54.400 --> 00:57.420
+Changes reach the people
+and systems following them
+
+00:57.420 --> 01:01.440
+across regions. Updates
+take time to travel and
+
+01:01.440 --> 01:03.420
+the consistency model should be explicit.
+
+01:04.440 --> 01:06.280
+Participation goes both ways.
+
+01:06.720 --> 01:07.400
+A fan votes.
+
+01:07.940 --> 01:09.260
+An agent acts with permission.
+
+01:09.980 --> 01:12.020
+Rules beside the data validate each change.
+
+01:12.020 --> 01:14.780
+The shared state moves forward with a result
+
+01:14.780 --> 01:15.880
+everyone can use.
+
+01:16.920 --> 01:18.440
+Less effort stitching pieces together.
+
+01:18.920 --> 01:21.760
+More room for experiences
+where people, systems and
+
+01:21.760 --> 01:24.040
+agents participate in the
+same changing moment.
+
+01:25.040 --> 01:27.540
+Harper LiveState. See what's happening.
+
+01:28.120 --> 01:30.340
+Take part. Reality is stateful.
+
+01:30.780 --> 01:32.140
+Your software should be too.

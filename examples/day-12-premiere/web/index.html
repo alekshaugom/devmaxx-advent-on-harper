@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Watch a real adaptive stream, change the connection, and inspect the decisions. Premiere: DevMax Day 12, built on Harper."
+    />
+    <title>Premiere · Day 12 on Harper</title>
+    <link
+      rel="canonical"
+      href="https://2026.devmaxx-advent.harperfabric.com/day/12/"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Advent on Harper" />
+    <meta property="og:title" content="Premiere · Day 12 · Advent on Harper" />
+    <meta
+      property="og:description"
+      content="One film. Every connection. Watch adaptive streaming from Harper Blobs, change the connection, and inspect the system behind the picture."
+    />
+    <meta
+      property="og:url"
+      content="https://2026.devmaxx-advent.harperfabric.com/day/12/"
+    />
+    <meta
+      property="og:image"
+      content="https://2026.devmaxx-advent.harperfabric.com/day/12/assets/social-preview-v1.png"
+    />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1734" />
+    <meta property="og:image:height" content="907" />
+    <meta
+      property="og:image:alt"
+      content="Day 12 Premiere: one film, every connection. Encode, store, stream — Advent on Harper."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Premiere · Day 12 · Advent on Harper" />
+    <meta
+      name="twitter:description"
+      content="One film. Every connection. Try real adaptive streaming built on Harper."
+    />
+    <meta
+      name="twitter:image"
+      content="https://2026.devmaxx-advent.harperfabric.com/day/12/assets/social-preview-v1.png"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="Day 12 Premiere: encode, store, stream. One film, every connection."
+    />
+
+    <link rel="stylesheet" href="/day/12/frame.css" />
+    <link rel="stylesheet" href="/day/12/style.css" />
+    <link rel="stylesheet" href="/day/12/theme.css" />
+    <link rel="stylesheet" href="/day/12/code.css" />
+    <script defer src="/day/12/vendor/hls.min.js"></script>
+    <script type="module" src="/day/12/app.js"></script>
+    <script defer src="/day/12/code.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#screen">Skip to the premiere</a>
+    <header class="site-header">
+      <nav class="top" aria-label="Main navigation">
+        <div class="brand">
+          Advent on <a href="https://www.harper.fast/">Harper</a>
+        </div>
+        <div class="page-links">
+          <a href="/">Advent hub</a><a href="#design">The system</a
+          ><a href="#capacity">Premiere at scale</a
+          ><a
+            href="https://www.devmaxx.dev/advent/day/12"
+            target="_blank"
+            rel="noreferrer"
+            >DevMax Challenge ↗</a
+          >
+        </div>
+      </nav>
+    </header>
+    <main class="day-main">
+      <section class="intro">
+        <div>
+          <p class="eyebrow">
+            <span class="dot"></span> DAY 12 — VIDEO STREAMING
+          </p>
+          <h1>Premiere<span class="period">.</span></h1>
+          <p class="lede">
+            One film. Every connection.<br /><span
+              >See what it takes to keep the story moving.</span
+            >
+          </p>
+        </div>
+        <div class="ticket">
+          <span>YOU’RE INVITED</span><strong>Reality is stateful.</strong>
+          <div>HARPER LIVESTATE · 01:34</div>
+          <p>
+            A film about participation.<br />A streaming system you can take
+            apart.
+          </p>
+          <span class="ticket-bottom">ADMIT EVERY CONNECTION <i>↗</i></span>
+        </div>
+        <div class="scribble">
+          the film is real.<br />so are the downloads. ⤵
+        </div>
+      </section>
+      <section
+        id="screen"
+        class="screen-layout"
+        aria-label="Streaming premiere"
+      >
+        <div class="screen-main">
+          <div class="screen-top">
+            <span><i class="dot"></i> NOW SHOWING</span
+            ><span>HLS / FIVE RENDITIONS / HARPER BLOBS</span>
+          </div>
+          <div class="video-wrap">
+            <video
+              id="film"
+              controls
+              playsinline
+              preload="none"
+              poster="/day/12/assets/poster.jpg"
+            >
+              <track
+                kind="captions"
+                src="/day/12/captions.vtt"
+                srclang="en"
+                label="English"
+              />
+            </video>
+            <div id="cover" class="cover">
+              <button id="start" class="play-big" aria-label="Play premiere">
+                ▶</button
+              ><span>WATCH THE PREMIERE</span>
+            </div>
+          </div>
+          <div class="screen-bottom">
+            <div>
+              <strong>Reality is stateful.</strong
+              ><span>Harper LiveState · AI narration</span>
+            </div>
+            <div class="film-links">
+              <button id="captions" aria-pressed="false">Captions CC</button
+              ><a href="/day/12/transcript.txt" target="_blank">Transcript ↗</a
+              ><button id="restart">Restart film ↺</button>
+            </div>
+          </div>
+        </div>
+        <aside class="signal">
+          <div class="section-label">
+            YOUR CONNECTION <span id="status" role="status">Preparing</span>
+          </div>
+          <h2>
+            Change the connection.<br />
+            Keep watching.
+          </h2>
+          <div class="network" role="group" aria-label="Connection speed">
+            <button data-mbps="20" aria-pressed="true">
+              <strong>Wi-Fi</strong><span>20 Mbps</span></button
+            ><button data-mbps="5" aria-pressed="false">
+              <strong>Home</strong><span>5 Mbps</span></button
+            ><button data-mbps="2" aria-pressed="false">
+              <strong>Phone</strong><span>2 Mbps</span>
+            </button>
+          </div>
+          <p class="hint" id="network-note">
+            Actual segment responses are paced to 20 Mbps. Existing buffered
+            video keeps playing.
+          </p>
+          <div class="quality-row">
+            <label for="quality">Playback quality</label
+            ><select id="quality">
+              <option value="-1">Auto · adapts to delivery</option>
+            </select>
+          </div>
+          <div class="gauge">
+            <div><span id="resolution">—</span><small>PLAYING NOW</small></div>
+            <div>
+              <span id="buffer">0.0<em>s</em></span
+              ><small>BUFFER AHEAD</small>
+            </div>
+          </div>
+          <div class="buffer-track"><div id="buffer-fill"></div></div>
+          <div class="signal-note">
+            <i class="dot"></i
+            ><span id="adaptive-note"
+              >The player starts small, then earns a higher quality.</span
+            >
+          </div>
+          <p class="tiny">
+            The speed control limits real HTTP segment bodies per request. It is
+            a controlled experiment, not your measured internet plan.
+          </p>
+        </aside>
+      </section>
+      <section class="delivery" aria-labelledby="delivery-title">
+        <div class="delivery-head">
+          <div>
+            <p class="eyebrow">THE FILM, SIX SECONDS AT A TIME</p>
+            <h2 id="delivery-title">Follow the delivery.</h2>
+            <p class="tiny">Select a segment to jump there.</p>
+          </div>
+          <div class="legend">
+            <span><i class="key low"></i>240–480p</span
+            ><span><i class="key high"></i>720–1080p</span
+            ><span><i class="key queued"></i>Not fetched</span>
+          </div>
+        </div>
+        <div
+          id="segments"
+          class="segments"
+          aria-label="Downloaded video segments"
+        ></div>
+        <div class="ruler">
+          <span>00:00</span><span>00:24</span><span>00:48</span
+          ><span>01:12</span><span>01:34</span>
+        </div>
+        <div class="metrics">
+          <div>
+            <span>TIME TO FIRST PLAY</span><strong id="startup">—</strong
+            ><small>Measured from your play click</small>
+          </div>
+          <div>
+            <span>REBUFFERING</span><strong id="stalls">0.0 s</strong
+            ><small>Excludes startup and seeking</small>
+          </div>
+          <div>
+            <span>VIDEO RECEIVED</span><strong id="received">0 MB</strong
+            ><small id="received-detail">0 completed segment requests</small>
+          </div>
+          <div>
+            <span>LAST SEGMENT</span><strong id="last">—</strong
+            ><small id="last-detail">Waiting for playback</small>
+          </div>
+        </div>
+        <details class="receipt">
+          <summary>
+            Inspect delivery receipts
+            <span id="saved">Measurements stay visible here</span>
+          </summary>
+          <p>
+            These are observed player requests. Playback summaries are
+            browser-reported and saved to Harper for one hour; they are not a
+            server-side audience count.
+          </p>
+          <ol id="receipts">
+            <li>Press play to see the requests behind the picture.</li>
+          </ol>
+        </details>
+        <div class="cache-probe">
+          <div>
+            <strong>Same bytes. A lighter repeat request.</strong>
+            <p>
+              Probe an unpaced segment, then ask again with its ETag. A 304
+              response reuses the saved copy.
+            </p>
+          </div>
+          <button id="probe">Probe origin caching ↗</button
+          ><span id="probe-result" role="status">Ready to inspect</span>
+        </div>
+        <div id="error" role="alert" hidden></div>
+      </section>
+      <section id="design" class="design">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">A WORKING PIPELINE</p>
+            <h2>From one film<br />to many ways to watch.</h2>
+          </div>
+          <p>
+            The bytes, the release record, and the application live in Harper.
+            FFmpeg prepares the media; the player chooses which version to
+            request.
+          </p>
+        </div>
+        <div class="pipeline">
+          <article>
+            <span class="step">01 / PREPARE</span>
+            <div class="pipeline-icon reel">◉</div>
+            <h3>Encode once.</h3>
+            <p>
+              Five H.264/AAC renditions. Keyframes line up every six seconds so
+              a player can switch without restarting.
+            </p>
+            <span class="chip">FFmpeg worker · offline build</span>
+          </article>
+          <div class="pipe-arrow">→</div>
+          <article>
+            <span class="step">02 / PUBLISH</span>
+            <div class="pipeline-icon stacked">▱<br />▱<br />▱</div>
+            <h3>Keep a complete release.</h3>
+            <p>
+              Checksummed segments and the original are Harper Blobs. A ready
+              record publishes the release only after every asset passes
+              verification.
+            </p>
+            <span class="chip" id="asset-proof">Verifying release…</span>
+          </article>
+          <div class="pipe-arrow">→</div>
+          <article>
+            <span class="step">03 / DELIVER</span>
+            <div class="pipeline-icon stream-icon">▂ ▄ ▆ █</div>
+            <h3>Adapt as you go.</h3>
+            <p>
+              HLS chooses from actual download timings. Immutable URLs support
+              caching; a seek fetches the relevant segment.
+            </p>
+            <span class="chip">Real playback · real measurements</span>
+          </article>
+        </div>
+        <details class="tradeoffs">
+          <summary>Design decisions & failure behavior</summary>
+          <div class="decision-grid">
+            <p>
+              <strong>Six seconds is a tradeoff.</strong> Shorter segments adapt
+              sooner and start faster, but create more requests. This release
+              uses six-second segments; the capacity model lets you compare two
+              and ten.
+            </p>
+            <p>
+              <strong>Publication is a boundary.</strong> Importing can resume
+              per asset after a failure. Versioned URLs prevent a stale playlist
+              from mixing two releases. A missing local asset returns an error,
+              never invented video.
+            </p>
+            <p>
+              <strong>Storage is not transcoding.</strong> A reproducible FFmpeg
+              job prepares this film before deployment. A production upload
+              service would add authenticated ingest, durable work leases,
+              retries, and resource-isolated encoders.
+            </p>
+            <p>
+              <strong>Scale needs a delivery layer.</strong> This player reads
+              the Harper origin directly. CDN edges and an origin shield belong
+              to the capacity model below; there is no deployed CDN claim or
+              two-million-viewer load test.
+            </p>
+          </div>
+        </details>
+      </section>
+      <section id="capacity" class="capacity">
+        <div class="capacity-head">
+          <div>
+            <p class="eyebrow">THE DEVMax DESIGN CHALLENGE</p>
+            <h2>What if two million<br />people press play?</h2>
+            <p>
+              A capacity model using the exercise’s connection mix, rates, and
+              premiere burst. Change a decision. See the consequence.
+            </p>
+          </div>
+          <span class="model-stamp"
+            >MODELED SCENARIO<br /><strong>Not a load test</strong></span
+          >
+        </div>
+        <div class="model-layout">
+          <div class="model-controls">
+            <label for="delivery-mode">Delivery architecture</label
+            ><select id="delivery-mode">
+              <option value="shield">CDN + origin shield</option>
+              <option value="edge">CDN edges only</option>
+              <option value="origin">Origin only</option></select
+            ><label for="ladder">Available renditions</label
+            ><select id="ladder">
+              <option value="all">Five · 0.5 / 1 / 1.5 / 3 / 6 Mbps</option>
+              <option value="two">Two · 3 / 6 Mbps</option>
+              <option value="one">One · 6 Mbps</option></select
+            ><label for="segment-length">Segment length</label
+            ><select id="segment-length">
+              <option value="6">6 seconds</option>
+              <option value="2">2 seconds</option>
+              <option value="10">10 seconds</option></select
+            ><label for="budget">Monthly budget · demo assumption</label
+            ><input
+              id="budget"
+              type="number"
+              min="0"
+              max="1000000"
+              step="1000"
+              value="120000"
+            /><button id="compare">Show the fragile setup ↗</button>
+          </div>
+          <div class="model-results">
+            <div id="model-flow" class="model-flow"></div>
+            <div class="model-cards" id="model-cards"></div>
+            <div id="model-verdict" class="model-verdict" role="status"></div>
+            <div id="model-groups" class="model-groups"></div>
+            <p class="model-footnote">
+              2M viewers · 50% at 20 Mbps, 30% at 5 Mbps, 20% at 2 Mbps · 3,000
+              edges · double-rate buffer filling · 40 Gbps origin. Cost uses 2M
+              monthly watch-hours and the exercise’s rounded November 2026
+              rates. The editable $120k budget is our demo assumption.
+            </p>
+            <details>
+              <summary>Inspect the math and scope</summary>
+              <p id="math"></p>
+              <p>
+                Startup = 1 second setup + first whole segment on a 2 Mbps
+                phone. Players choose the highest rendition within 80% of their
+                connection. Costs include video delivery, catalog storage,
+                segment requests and the shield’s modeled $18. Additional
+                compute, taxes and regional pricing are excluded. These
+                calculations do not change the real player above.
+              </p>
+              <a
+                href="https://www.devmaxx.dev/advent/day/12"
+                target="_blank"
+                rel="noreferrer"
+                >Read the original exercise ↗</a
+              >
+            </details>
+          </div>
+        </div>
+      </section>
+      <section id="code-walkthrough" data-code-walkthrough="12"></section>
+      <footer>
+        <span
+          >12 / PREMIERE <span class="footer-dot">✳</span> BUILT ON HARPER</span
+        ><a href="/">Back to the Advent calendar ↗</a
+        ><span>One film. An inspectable system.</span>
+      </footer>
+    </main>
+  </body>
+</html>

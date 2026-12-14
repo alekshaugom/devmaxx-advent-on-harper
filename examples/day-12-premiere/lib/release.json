@@ -1,0 +1,659 @@
+{
+  "version": "30adb006c2b99edc",
+  "title": "Reality is stateful",
+  "duration": 94,
+  "segmentSeconds": 6,
+  "levels": [
+    {
+      "height": 240,
+      "width": 426,
+      "bitrate": 534752,
+      "peakBitrate": 602352,
+      "segments": 16,
+      "durations": [
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        4.0
+      ]
+    },
+    {
+      "height": 360,
+      "width": 640,
+      "bitrate": 1043104,
+      "peakBitrate": 1181893,
+      "segments": 16,
+      "durations": [
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        4.0
+      ]
+    },
+    {
+      "height": 480,
+      "width": 854,
+      "bitrate": 1551520,
+      "peakBitrate": 1771963,
+      "segments": 16,
+      "durations": [
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        4.0
+      ]
+    },
+    {
+      "height": 720,
+      "width": 1280,
+      "bitrate": 3081232,
+      "peakBitrate": 3509333,
+      "segments": 16,
+      "durations": [
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        4.0
+      ]
+    },
+    {
+      "height": 1080,
+      "width": 1920,
+      "bitrate": 6138496,
+      "peakBitrate": 6793067,
+      "segments": 16,
+      "durations": [
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        6.0,
+        4.0
+      ]
+    }
+  ],
+  "files": [
+    {
+      "name": "1080p-000.ts",
+      "bytes": 4928232,
+      "sha256": "223529d812bc1cf91faf0213d6f1ef4b8b1fb20367768d92081a5be311246157",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "1080p-001.ts",
+      "bytes": 4153860,
+      "sha256": "0a442d7b936263a7346704df0b5e56e7d64f77fe39ce144239c3dc9bb1f30a4e",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "1080p-002.ts",
+      "bytes": 4620476,
+      "sha256": "a635e62dcfa46f5bff33c95026acbcb2fe79aa2139d2d3f8900f115afdf45c7d",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "1080p-003.ts",
+      "bytes": 4620664,
+      "sha256": "6478d75f8b941f350b3eec7d06b34f4767a940646fb4d1c8dcf58d1140fe7dc7",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "1080p-004.ts",
+      "bytes": 4607316,
+      "sha256": "7a647b1610f6d2efbe0a41881fb8163557cbf248b64a13ac840b2d6e3b6a13fe",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "1080p-005.ts",
+      "bytes": 4750760,
+      "sha256": "62a6d235c6f367ecd1350b20ff90dd6ae6e934eb020fc4fce71887e8b85395bb",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "1080p-006.ts",
+      "bytes": 4477784,
+      "sha256": "71bfe7aa9b11021e00beb2be636d35fc9f67357fc53c71b87063a6b90f1e2cfc",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "1080p-007.ts",
+      "bytes": 5094800,
+      "sha256": "6ca6ecad9f3edc2859d8320ba21e0390f6e4a6884d4bc075abc6f1850c8d7aff",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "1080p-008.ts",
+      "bytes": 4555616,
+      "sha256": "8dd39d1683d1e6fdac1104d59bef72b8cd5b368b13ce77e37798186618396dc3",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "1080p-009.ts",
+      "bytes": 4796632,
+      "sha256": "6b7e29353cf943e91265f28bd9bd51078f58c1083c0b7814b86f1fc93462d7ca",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "1080p-010.ts",
+      "bytes": 4114004,
+      "sha256": "db91240c6c14995a2e4d22dc63a55eb4d7cc857a8738c71a4a09bbc00701e60c",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "1080p-011.ts",
+      "bytes": 4508804,
+      "sha256": "440e1a8cdd861a0c275534c8844bf5be411d7c48b3778fb5c67b71aaf0fa5ca6",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "1080p-012.ts",
+      "bytes": 4906612,
+      "sha256": "6d27e43e1ef2e4c9b48f7aec0f87953d574f613e5efbb9b70c29b233458132ec",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "1080p-013.ts",
+      "bytes": 4550352,
+      "sha256": "21cae353f71174627ca81bac81f19a4ce61890cf1da17b7fa44a824a7fce369a",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "1080p-014.ts",
+      "bytes": 4379084,
+      "sha256": "e4046c1745c4c3ef6eb680565411ec3db7f32bb60050a2ee6793773cbc48e1a1",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "1080p-015.ts",
+      "bytes": 3062332,
+      "sha256": "145c073df217bc1ee20d1fc6b3d73703fe006a44af9344121846b464a1ec139a",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "1080p.m3u8",
+      "bytes": 637,
+      "sha256": "612bb0f192a481197e9aeec22ddc92ed9bff570655e22a844d2c65e63e5c9324",
+      "type": "application/vnd.apple.mpegurl"
+    },
+    {
+      "name": "240p-000.ts",
+      "bytes": 442740,
+      "sha256": "88803c9336c54f5bca8241bd3de1a5bcc917b0aa165484e0a57e8f0e9d0dfcb2",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "240p-001.ts",
+      "bytes": 351936,
+      "sha256": "da890ac372a0ede35c4f7a6467755653ebeba217b37b4a4e7f40249fda284c74",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "240p-002.ts",
+      "bytes": 405140,
+      "sha256": "4f13e9bb27bdf8397ebdcd60af242652c9a97a0678f61e3d4d072d5de5c89159",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "240p-003.ts",
+      "bytes": 409652,
+      "sha256": "8d2eef72c57a652a79912ebf60f760850d22b9575b15c105f48e86d593a1a177",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "240p-004.ts",
+      "bytes": 396868,
+      "sha256": "59e3e2c27cdaedc935c227ef3ede3066c2a7eb2b0a4f9347db291bcb659ce5fc",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "240p-005.ts",
+      "bytes": 444996,
+      "sha256": "63213ecb7eb2fb16925c953fb46cfb71a7e32f6a324e685f916114189f30ad40",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "240p-006.ts",
+      "bytes": 371864,
+      "sha256": "4cbc0abd6a4719b519ad9b7a5023b57cb084d867f50bbe4c99f06cef73b77638",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "240p-007.ts",
+      "bytes": 424316,
+      "sha256": "9921b4b6deb0c167f735d887d123e79d261c1a1e750432f2592ba123eb09be69",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "240p-008.ts",
+      "bytes": 401944,
+      "sha256": "730d0b5d6f2fcdb9fd80c5d62b2b4cc6c09293874f8c40f2d519169df1517546",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "240p-009.ts",
+      "bytes": 401756,
+      "sha256": "3807437cd86ba7e7560d40d91598c51f2a15f19f0c437cfcd8263a084c07ff06",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "240p-010.ts",
+      "bytes": 391792,
+      "sha256": "42ab59c6ef389317bd6e93feec32a5c528eecffda8971879252556d02c7ba7d4",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "240p-011.ts",
+      "bytes": 377504,
+      "sha256": "3756e632758f0df63af925e8281d7c20b276b9dac76eea89d8989b5acdf4c0fb",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "240p-012.ts",
+      "bytes": 451764,
+      "sha256": "d06b617f8895acfdf55c984641331cc9f3f60652a3cda2ec80f2b8db5cabfd58",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "240p-013.ts",
+      "bytes": 400816,
+      "sha256": "bcbaced93a214e4d06aae10db300456a78cf7c76b7742a85dc7b682e8be1ecf4",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "240p-014.ts",
+      "bytes": 355132,
+      "sha256": "5330e42f10053e5ff2554ea93f06952eadc9095d7c56a00e79aa5edd7085df47",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "240p-015.ts",
+      "bytes": 255116,
+      "sha256": "40f55630d250e403942ffc2f6b49d34e9d5ff9b9ea301980d26df8419a55a858",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "240p.m3u8",
+      "bytes": 621,
+      "sha256": "ba77559cbb3deff2b90bfd982abb4820427a9d558bef14592f180d0fa3e7fdb4",
+      "type": "application/vnd.apple.mpegurl"
+    },
+    {
+      "name": "360p-000.ts",
+      "bytes": 864236,
+      "sha256": "ee3589893cefb58ae878821fcab4a0aa351046bee0dcde294ad7f4c51ec2a4d2",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "360p-001.ts",
+      "bytes": 682628,
+      "sha256": "95027ff706dbaa87d0e2f2bb840ff08b47e90cf0f12cdf44e47f698f101d3d3b",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "360p-002.ts",
+      "bytes": 788472,
+      "sha256": "20ad63123df8f87cbcfdc7c45f1dfef143e5b21a2c6966cde69d2205bc4613ff",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "360p-003.ts",
+      "bytes": 791480,
+      "sha256": "9c7fcc322e56e5c2f124650ed9bec233850daaf495e75d36d9016d55cd6789ec",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "360p-004.ts",
+      "bytes": 781140,
+      "sha256": "3d4822c54eecaea4ecb121538cda9f4b6e62886c7ae802e1f63410dd8d28e2d4",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "360p-005.ts",
+      "bytes": 886420,
+      "sha256": "8d5183311ac2744fece67b0e478bcac4159b09dce6b16af9392f6f6216058a0f",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "360p-006.ts",
+      "bytes": 692780,
+      "sha256": "5bb191c4968114297f8feb06d2a2e3e56e9e56d4b1ca1495a8a6d867f8bfc76f",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "360p-007.ts",
+      "bytes": 872696,
+      "sha256": "afac3f032a7aeb4ff3c3a6ccccd13e3c7fce169556ef410e97c86ed1e0ccd7ef",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "360p-008.ts",
+      "bytes": 770236,
+      "sha256": "65316354230fd8151776ee5ae292488167998db44fbf0864231a65fd2477a20e",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "360p-009.ts",
+      "bytes": 799188,
+      "sha256": "df2176c77358263499b190aab980a4ab6f027b1754c8b973aec65a64b4c39b5e",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "360p-010.ts",
+      "bytes": 764408,
+      "sha256": "60fb7712841991824570633e1ae5551c8799668b2353aec7f5d5ff7423138f87",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "360p-011.ts",
+      "bytes": 704624,
+      "sha256": "030eb32b8563b352ec9b2137c3eb61861c4101261172da5eb6b5995e491aee3c",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "360p-012.ts",
+      "bytes": 861040,
+      "sha256": "2d69f49190351d4566b7120b695ae71825dccd58c8b8f8a34570955edce3ac29",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "360p-013.ts",
+      "bytes": 796180,
+      "sha256": "f93590ba9d88ee36360a4139cbc50970912efacdb57506557a16282ea37bb039",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "360p-014.ts",
+      "bytes": 691464,
+      "sha256": "5f629739f3430ba120cb47682ef19b18ce631213286f5c8577cf543e22a8095d",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "360p-015.ts",
+      "bytes": 509480,
+      "sha256": "0c9cb5a8b4ced08786d58a4977870f74cb528bd01fe8cf63b90d2f0fc201af36",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "360p.m3u8",
+      "bytes": 621,
+      "sha256": "6bb585362143d88af625f276ab0aaa6f287b70cd82aba062f357ec8f49a3e0cf",
+      "type": "application/vnd.apple.mpegurl"
+    },
+    {
+      "name": "480p-000.ts",
+      "bytes": 1284228,
+      "sha256": "5cbaf707a7cbe8b1195764a0c54765dc0266b0110fdfce9ab4f8e1d9d45e2b8f",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "480p-001.ts",
+      "bytes": 1014260,
+      "sha256": "544e6624d9e1b52711553a699ed7f3f5a53370c0e40230f8338d2084800a8059",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "480p-002.ts",
+      "bytes": 1172368,
+      "sha256": "0175ea151cd98ebf9cedac1628d96381d40c0f874873116719a53da60a5a4dd4",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "480p-003.ts",
+      "bytes": 1174248,
+      "sha256": "79f58ba63e54030e60d299518c5ca36d2de762c8ccc0f33dfcda5c702fb98689",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "480p-004.ts",
+      "bytes": 1161840,
+      "sha256": "2b202af86b02ad078acb7f356020fb7fcf68e3fd7f174cd82f481da368eea86e",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "480p-005.ts",
+      "bytes": 1328972,
+      "sha256": "d07344bbc37521becd428181eeee7d4a9cb812ba2826c947b33ff13b3a616d3e",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "480p-006.ts",
+      "bytes": 1036444,
+      "sha256": "cd14c5948b6807b87761b718a079207cdb7adb51187e580d3b485e2a015d07a1",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "480p-007.ts",
+      "bytes": 1288364,
+      "sha256": "73fe6b2616c924afc35ff2c09393a5feafa5d4d9b4b9b9d0b39a9b24d658a07b",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "480p-008.ts",
+      "bytes": 1154132,
+      "sha256": "e87cc754df0f6a965acecbbdc035d5672d4be06dcb164548882db708cb4637fb",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "480p-009.ts",
+      "bytes": 1186280,
+      "sha256": "599ee303795f727b9eef7d77e03220009d3ca0806f81763a8c763c337a53cbc8",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "480p-010.ts",
+      "bytes": 1128752,
+      "sha256": "b3d47072029b9f0344407577171eb079ab32bf80a8964eea5020855dcd926dd5",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "480p-011.ts",
+      "bytes": 1043776,
+      "sha256": "71274b6a37b391b5c0e7b6d755507327be883bcbeec777e16d626baa90f01459",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "480p-012.ts",
+      "bytes": 1287800,
+      "sha256": "ec44dcefbfa213b2083d2651457a4cdfb65eeb46f192817dd640aa614e094345",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "480p-013.ts",
+      "bytes": 1182332,
+      "sha256": "90b4e181a605fb65e6ca20f21e813fe5784c44b0fab44e03b954e791f4c9e431",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "480p-014.ts",
+      "bytes": 1022720,
+      "sha256": "8a369801503591c5433250b0b1457917a765a8c3f80d79f254f4cd3897904634",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "480p-015.ts",
+      "bytes": 763844,
+      "sha256": "bf8d0b803f686d94f541e607f52ba0fd59b3b552aed3876c196d465af9a0538c",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "480p.m3u8",
+      "bytes": 621,
+      "sha256": "ed89b702c414032912b56251fcbf0e26db6868f5e9eeda2a3c9a3b0136b16957",
+      "type": "application/vnd.apple.mpegurl"
+    },
+    {
+      "name": "720p-000.ts",
+      "bytes": 2538564,
+      "sha256": "5c1827f0d7c426f8aaebefce2fc6c123c7be6e6cc478c415debc064c2431039b",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "720p-001.ts",
+      "bytes": 2022880,
+      "sha256": "dfe75d28eba2007d73301873ebfb24b9ea2359f18c061a578d6fac1386e3a145",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "720p-002.ts",
+      "bytes": 2321988,
+      "sha256": "5204ef4c271bacdf578b93bc9ee2a395b6562c224cab6892c21d54bafa3aa908",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "720p-003.ts",
+      "bytes": 2323492,
+      "sha256": "1dfb10a96bfecc89ea5db5a6041e1c70c7aa682f34047f0525ced8af22a505e0",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "720p-004.ts",
+      "bytes": 2313340,
+      "sha256": "df4e89f997542ee11dd358b11c425a6eb002b1d42c4668a80490a65527c25491",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "720p-005.ts",
+      "bytes": 2632000,
+      "sha256": "a4d88ffb68d7a950767fbe16e870d699ce083b34924be3b546192046b22d2394",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "720p-006.ts",
+      "bytes": 2024572,
+      "sha256": "85ab7c5b4535b4e92bb05f0c79354cad68e9a0bdb9e95345a8019332bfc62ccf",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "720p-007.ts",
+      "bytes": 2607748,
+      "sha256": "db0da651a77e9f6bc119c69a7e6d023aab928007e2a5b1bd5a674101b4254939",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "720p-008.ts",
+      "bytes": 2254308,
+      "sha256": "328fe0a0fff242b0eac6040475551e81f04b966216542bc7bbe48f41a1d20445",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "720p-009.ts",
+      "bytes": 2389856,
+      "sha256": "6104f1f61b7eb53fdff9ef57e19b13aaa907228ae3fe3c7fe813148dae4fc7c2",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "720p-010.ts",
+      "bytes": 2227800,
+      "sha256": "ad1d716753ade3ebc1f737c5595c10f90442b6126a1b50c110570cccecf69f50",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "720p-011.ts",
+      "bytes": 2076836,
+      "sha256": "e2512c8bb538305125f033f9476708ef699fa1fa0d400fa547bec7eade9c1fcd",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "720p-012.ts",
+      "bytes": 2571464,
+      "sha256": "10575c731b4762ace1d920daa04ebd47207f62761f6c71c47f994663351d5426",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "720p-013.ts",
+      "bytes": 2347368,
+      "sha256": "34fab976a42ff93174dc6a9a607b264e3827df25d62009ca73de2d1d211d6477",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "720p-014.ts",
+      "bytes": 2021940,
+      "sha256": "faf71a7c339b5b42402b0be7b79079817fd838d1b7de44d09d7d3cc2dffa4595",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "720p-015.ts",
+      "bytes": 1530320,
+      "sha256": "66abe27d0eba377e8664b8ad10941035b5bbc72c399c43abcd3c68cc5fd16772",
+      "type": "video/mp2t"
+    },
+    {
+      "name": "720p.m3u8",
+      "bytes": 621,
+      "sha256": "7920e4c818f2bc1fe01ee811540dcde7107000b70bb4ae3e254d53a329d89e09",
+      "type": "application/vnd.apple.mpegurl"
+    },
+    {
+      "name": "master.m3u8",
+      "bytes": 600,
+      "sha256": "a1ee203751f495bc9552f67c0ef69e339e8a98bef3a5b7dd64c1dfe85d4025ff",
+      "type": "application/vnd.apple.mpegurl"
+    },
+    {
+      "name": "original.mp4",
+      "bytes": 20669539,
+      "sha256": "3f97be36944522562f9a3a11f55b0bbb6e8abf91e24eea91c17b6eb34223c567",
+      "type": "video/mp4"
+    }
+  ],
+  "source": "Harper LiveState film with scene-aligned Kokoro AI narration, 14 December 2026",
+  "processing": "FFmpeg / H.264 + AAC / aligned six-second GOPs / immutable HLS VOD"
+}

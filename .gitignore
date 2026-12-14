@@ -12,3 +12,9 @@ docs/*.jpg
 docs/*.png
 *.pem
 *.key
+
+# Local Day 12 speech-generation dependencies and intermediate audio.
+output/day12/voice-bootstrap/
+output/day12/tts-env/
+output/day12/voice-model/
+output/day12/*.wav

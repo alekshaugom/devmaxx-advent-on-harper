@@ -2,9 +2,15 @@ import { readFile, writeFile, copyFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { format } from 'prettier';
 const root=resolve(import.meta.dirname,'..');
-const examples={1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard',8:'day-08-dispatch',9:'day-09-front-row',10:'day-10-river-atlas',11:'day-11-snowflake-factory'};
+const examples={1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard',8:'day-08-dispatch',9:'day-09-front-row',10:'day-10-river-atlas',11:'day-11-snowflake-factory',12:'day-12-premiere'};
 // Excerpts are extracted from the deployed source, never maintained as parallel implementations.
 const specs={
+12:[
+ ['schema','schema.graphql','Keep media and publication state private',null,null,'Harper Blob fields store the original and encoded media. Publication state controls readiness.','Browser-reported playback summaries expire after one hour. Raw tables are not exported.'],
+ ['publish','resources.js','Verify assets before publication','async function ready()', 'export class PremiereCatalog','Each immutable asset is imported under a local record lock and verified against the release checksum.','A release is advertised only after every asset is present. Interrupted imports can resume; FFmpeg runs outside the request path.'],
+ ['serve','resources.js','Serve real media bytes','export class PremiereMedia','export class PremiereMeasurements','HLS playlists refer to versioned Harper Blob routes. Responses support ETags, byte ranges, and streaming.','Unpaced assets are cacheable. Controlled speed experiments use no-store and stream their actual bytes at the selected rate.'],
+ ['pace','lib/delivery.js','Pace the response body','export function pacedBlob','export function reportInput','The server yields bytes over time at a chosen bitrate. The player adapts from the transfer it observes.','This is a bounded, per-request experiment, not a shared-link network emulator or CDN.']
+],
 11:[
  ['schema','schema.graphql','Remember the last safe timestamp',null,null,'Three private records per assigned node retain a high-water timestamp and twelve recent specimens each.','High-water marks never expire. Keeping them is essential to restart safety.'],
  ['generator','lib/generator.js','Pack a time-sortable ID','export function pack','// Isolated','BigInt packs timestamp, worker and sequence into 63 usable bits. JSON carries the result as a decimal string.','Clock rollback and sequence exhaustion stop generation instead of silently repeating an ID.'],

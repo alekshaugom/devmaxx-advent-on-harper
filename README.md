@@ -81,9 +81,15 @@ Run `DAY10_IMPORT=1 DAY10_ENDPOINT_IMPORT=1 DAY10_GEOMETRY_IMPORT=1 INCLUDE_DRAF
 
 Generate time-sortable IDs on Harper and turn their timestamp, worker and sequence bits into deterministic six-arm snowflakes. Inspect or vary an ID, download its exact SVG, generate a bounded snowfall, and explore isolated clock/sequence/worker failures. Run `npm run dev` and [review Day 11 locally](http://localhost:10426/day/11/). [Implementation, geometry proof and deployment scope](examples/day-11-snowflake-factory/README.md).
 
+## Day 12 — Premiere
+
+A real adaptive HLS stream of the Harper LiveState film, with scene-aligned AI narration. Five renditions are served from Harper Blobs; connection controls pace actual segment responses. Inspect quality changes, buffering, seeking, captions, cache revalidation and one-hour playback reports. A separate, explicitly modeled premiere scenario covers the DevMax capacity and cost tradeoffs.
+
+Run `npm run dev` and [open Premiere locally](http://localhost:10426/day/12/), or [watch Premiere on Fabric](https://2026.devmaxx-advent.harperfabric.com/day/12/). [Implementation and limitations](examples/day-12-premiere/README.md).
+
 ## Status and approach
 
-Days 1 through 9 are published; the remaining tiles are planned. Each day will include source, a runnable demo when ready, design decisions, verification steps, and limitations. AI helps implement and review the work; tests and visible outcomes are the evidence behind the claims.
+Days 1 through 12 are published; the remaining tiles are planned. Each day will include source, a runnable demo when ready, design decisions, verification steps, and limitations. AI helps implement and review the work; tests and visible outcomes are the evidence behind the claims.
 
 Devmaxx’s quiz and simulator are separate activities. This repository is an independent companion, not an official submission or a copy of their questions, answers, or simulator solutions.
 
@@ -128,7 +134,9 @@ Fabric organization and cluster created for this project:
 | `/day/6/` | Day 6 Commonroom |
 | `/day/7/` | Day 7 Switchboard support chat |
 | `/day/10/` | North America River Lookup |
-| `/day/11/` onward | Reserved for unpublished builds |
+| `/day/11/` | Snowflake Factory |
+| `/day/12/` | Premiere streaming demo |
+| `/day/13/` onward | Reserved for unpublished builds |
 | `/r/:id` | Compatibility redirect for previously created Day 1 links |
 
 Deploy the combined application to the **same cluster and component** as the series grows. No new cluster or hostname per day. Each example uses a distinct database (`advent_day01`, `advent_day02`, etc.) and path prefix. These namespaces prevent accidental naming collisions, not resource or security isolation: all days share cluster capacity and the component deployment lifecycle.

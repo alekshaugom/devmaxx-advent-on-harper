@@ -1,0 +1,18 @@
+# No @export: media bytes, publication state and measurements are private.
+type PremiereAsset @table(database: "advent_day12") {
+  id: ID @primaryKey
+  content: Blob
+  bytes: Long
+  digest: String
+  mime: String
+}
+type PremiereRelease @table(database: "advent_day12") {
+  id: ID @primaryKey
+  ready: Boolean
+  publishedAt: Long
+  files: Int
+}
+type PremiereReport @table(database: "advent_day12", expiration: 3600) {
+  id: ID @primaryKey
+  payload: String
+}
