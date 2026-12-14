@@ -1,4 +1,4 @@
-import {mkdir,readFile,writeFile,copyFile,chmod,cp} from 'node:fs/promises';
+import {mkdir,readFile,writeFile,copyFile,chmod,cp,readdir,readlink,lstat} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {resolve} from 'node:path';
@@ -17,9 +17,10 @@ export async function packageEncoder(dest){
  execFileSync('tar',['-xJf',archive,'-C',cache]);
  const target=resolve(dest,'days/12/lib/encoder/bin');await mkdir(target,{recursive:true});
  for(const command of ['ffmpeg','ffprobe']){await copyFile(resolve(cache,name,'bin',command),resolve(target,command));await chmod(resolve(target,command),0o755);}
- await cp(resolve(cache,name,'lib'),resolve(target,'../lib'),{recursive:true});
+ await cp(resolve(cache,name,'lib'),resolve(target,'../lib'),{recursive:true,verbatimSymlinks:true});
  for(const file of ['LICENSE.txt'])await copyFile(resolve(cache,name,file),resolve(target,file));
  await writeFile(resolve(target,'SOURCE.txt'),`FFmpeg 8.1 GPL build. Release: ${url}\nSHA256: ${digest}\nBuild recipes and dependency source references: https://github.com/FFmpeg-Builds/FFmpeg-Builds/tree/${release}\nFFmpeg source: https://github.com/FFmpeg/FFmpeg/tree/e1b5b997de\n`);
+ for(const entry of await readdir(resolve(target,'../lib'))){const file=resolve(target,'../lib',entry);if((await lstat(file)).isSymbolicLink() && (await readlink(file)).startsWith('/'))throw Error('Encoder library link must be portable');}
  if(process.platform==='linux')for(const tool of ['ffmpeg','ffprobe'])execFileSync(resolve(target,tool),['-version'],{env:{...process.env,LD_LIBRARY_PATH:resolve(target,'../lib')},stdio:'ignore'});
  console.log('Day 12: checksum-verified Linux FFmpeg and ffprobe packaged.');
 }
