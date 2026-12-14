@@ -133,10 +133,10 @@
   },
   {
     "day": 12,
-    "title": "Premiere",
+    "title": "Ten Seconds + Premiere",
     "status": "published",
     "example": "day-12-premiere",
-    "summary": "Stream a real film from Harper Blobs, change the connection, and inspect adaptive playback and premiere capacity.",
+    "summary": "A playful video booth and an adaptive streaming premiere. Two video experiences, one day.",
     "capabilities": [
       "Blob storage",
       "Adaptive streaming",

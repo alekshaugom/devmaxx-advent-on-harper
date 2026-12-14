@@ -1,0 +1,141 @@
+/* Both experiences use Premiere’s shared navigation frame. */
+.site-header {
+  display: block;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.site-header .top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1280px;
+  margin: auto;
+  padding: 28px 40px;
+  min-height: 100px;
+  border-bottom: 1px solid #40364c;
+  gap: 20px;
+}
+.site-header .brand {
+  font:
+    500 18px Ubuntu,
+    sans-serif;
+  color: #f2eff6;
+  white-space: nowrap;
+}
+.site-header .page-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  font:
+    12px Ubuntu,
+    sans-serif;
+}
+.site-header a:hover {
+  color: var(--mint);
+}
+
+.site-header { color: #eeeaf3; height: auto; letter-spacing: 0; }
+.site-header a { color: inherit; text-decoration: none; }
+.site-header a:hover { color: #8ce7bf; text-decoration: none; }
+@media (max-width: 850px) {
+  .site-header .top { padding: 24px 20px; gap: 16px; flex-wrap: wrap; }
+  .site-header .page-links { gap: 18px; font-size: 11px; flex-wrap: wrap; }
+}
+@media (max-width: 560px) {
+  .site-header .top { display: block; min-height: 0; }
+  .site-header .page-links { margin-top: 20px; gap: 15px; }
+}
+.day-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: min(1180px, calc(100% - 40px));
+  margin: 18px auto 0;
+  padding: 8px;
+  background: #251a33f5;
+  border: 1px solid #ffffff22;
+  border-radius: 12px;
+  backdrop-filter: blur(16px);
+  font-family: Ubuntu, system-ui, sans-serif;
+}
+.day-tabs a {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 13px 20px;
+  border-radius: 7px;
+  color: #c7bbd2;
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: 700;
+}
+.day-tabs a small {
+  font:
+    11px Ubuntu,
+    system-ui,
+    sans-serif;
+  font-weight: 400;
+  color: inherit;
+  opacity: 0.8;
+}
+.day-tabs a[aria-current="page"] {
+  background: #8ce7bf;
+  color: #19372d;
+}
+.day-tabs a:hover {
+  background: #ffffff13;
+}
+.day-tabs a[aria-current="page"]:hover {
+  background: #a5efd0;
+}
+.day-tabs a:focus-visible {
+  outline: 3px solid #f3c0dc;
+  outline-offset: 2px;
+}
+@media (max-width: 500px) {
+  .day-tabs a {
+    padding: 11px;
+    font-size: 14px;
+  }
+  .day-tabs a small {
+    font-size: 10px;
+  }
+}
+.booth-wait {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  width: min(1180px, calc(100% - 40px));
+  margin: 12px auto;
+  padding: 14px 20px;
+  border: 1px solid #8ce7bf55;
+  border-radius: 10px;
+  background: #283d35;
+  color: #eff7ee;
+  font:
+    13px Ubuntu,
+    system-ui,
+    sans-serif;
+}
+.booth-wait a {
+  color: #8ce7bf;
+  white-space: nowrap;
+}
+.booth-wait[hidden] {
+  display: none;
+}
+@media (max-width: 600px) {
+  .booth-wait {
+    align-items: flex-start;
+    flex-direction: column;
+    font-size: 12px;
+  }
+}

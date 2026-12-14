@@ -85,7 +85,7 @@ Generate time-sortable IDs on Harper and turn their timestamp, worker and sequen
 
 A real adaptive HLS stream of the Harper LiveState film, with scene-aligned AI narration. Five renditions are served from Harper Blobs; connection controls pace actual segment responses. Inspect quality changes, buffering, seeking, captions, cache revalidation and one-hour playback reports. A separate, explicitly modeled premiere scenario covers the DevMax capacity and cost tradeoffs.
 
-Run `npm run dev` and [open Premiere locally](http://localhost:10426/day/12/), or [watch Premiere on Fabric](https://2026.devmaxx-advent.harperfabric.com/day/12/). [Implementation and limitations](examples/day-12-premiere/README.md).
+Day 12 opens the Video Booth: pick a prompt, record ten seconds, and share an expiring clip. Twenty active seats each allow three stored clips, with server encoding, thumbnails, deletion and 48-hour links. Premiere is the second tab. Run `npm run dev` (FFmpeg/ffprobe required) and [open Day 12 locally](http://localhost:10426/day/12/), or [open Day 12 on Fabric](https://2026.devmaxx-advent.harperfabric.com/day/12/). [Implementation and limitations](examples/day-12-premiere/README.md).
 
 ## Status and approach
 

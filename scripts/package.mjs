@@ -1,3 +1,4 @@
+import { packageEncoder } from './day12-encoder-package.mjs';
 import { mkdir, copyFile, cp, rm, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -28,12 +29,29 @@ export async function assembleHub({ archive = false } = {}) {
     if(day.day===4)await copyFile(resolve(source,'lib/input.js'),resolve(dest,'web/day/4/input.js'));
     if([5,6,7,8,9,10,11,12].includes(day.day))await copyFile(resolve(root,'shared/daily-frame.css'),resolve(dest,'web/day',String(day.day),'frame.css'));
     if(day.day===11)await copyFile(resolve(source,'lib/generator.js'),resolve(dest,'web/day/11/generator.js'));
+    if (day.day === 12) {
+      await copyFile(resolve(source,'lib/booth-routing.js'), resolve(dest,'booth-routing.js'));
+      await copyFile(resolve(source,'lib/booth-prompts.js'), resolve(dest,'web/day/12/booth/prompts.js'));
+      {
+        const web = resolve(dest,'web/day/12');
+        await mkdir(resolve(web,'premiere'), {recursive:true});
+        const tabs = '<nav class="day-tabs" aria-label="Day 12 experiences"><a href="/day/12/">Video Booth<small>Record, respond, share</small></a><a href="/day/12/premiere/" aria-current="page">Premiere<small>Explore adaptive streaming</small></a></nav>';
+        const original = await readFile(resolve(source,'web/index.html'),'utf8');
+        const header = original.match(/<header[\s\S]*?<\/header>/)[0].replace('href="#design"', 'href="/day/12/premiere/#design"').replace('href="#capacity"', 'href="/day/12/premiere/#capacity"');
+        const booth = (await readFile(resolve(source,'web/booth/index.html'),'utf8')).replace(/<header[\s\S]*?<\/header>/,header);
+        const premiere = original.replace(/<header[\s\S]*?<\/header>/,header).replace('</head>', '<link rel="stylesheet" href="/day/12/day-tabs.css"><script type="module" src="/day/12/booth-wait.js"></script></head>').replace('</header>', '</header>' + tabs);
+        await writeFile(resolve(web,'premiere/index.html'),premiere);
+        await writeFile(resolve(web,'index.html'),booth);
+        await writeFile(resolve(web,'booth/index.html'),booth);
+      }
+    }
     await writeWalkthrough(day.day,resolve(dest,'web/day',String(day.day)));
   }
   if (archive && days.some(day => day.day === 10 && day.status === 'published')) await prepareRiverRelease(dest);
   // Publication is explicit: the calendar never invents a live build based on date.
   const publicDays = calendarDays(days, includeDrafts);
   await writeFile(resolve(dest,'web/days.json'), JSON.stringify(publicDays));
+  if (archive && days.some(day => day.day === 12 && day.status === 'published')) await packageEncoder(dest);
   if (archive) execFileSync('tar', ['-czf', resolve(root,'dist/advent-hub.tar.gz'), '-C', dest, '.']);
   return dest;
 }

@@ -16,3 +16,14 @@ type PremiereReport @table(database: "advent_day12", expiration: 3600) {
   id: ID @primaryKey
   payload: String
 }
+
+# Local booth prototype. No exported tables or public gallery.
+type BoothControl @table(database: "advent_day12") {
+  id: ID @primaryKey
+  payload: String
+}
+type BoothClip @table(database: "advent_day12") {
+  id: ID @primaryKey
+  content: Blob
+  thumbnail: Blob
+}

@@ -27,6 +27,17 @@ defaults = defaults.replace('rootPath: null', `rootPath: ${JSON.stringify(state)
   .replace('  enabled: true\nlogging:', '  enabled: false\nlogging:');
 try { await writeFile(configFile, defaults, { flag: 'wx', mode: 0o600 }); }
 catch (error) { if (error.code !== 'EEXIST') throw error; }
+// Only this repository's explicitly enabled local booth may invoke its media tools.
+{
+  let config = await readFile(configFile, 'utf8');
+  for (const [variable, command] of [['BOOTH_FFMPEG','ffmpeg'], ['BOOTH_FFPROBE','ffprobe']]) {
+    const executable = process.env[variable] || execFileSync('which', [command], {encoding:'utf8'}).trim();
+    process.env[variable] = executable;
+    const entry = `    - ${JSON.stringify(executable)}`;
+    if (!config.includes(entry)) config = config.replace('  allowedSpawnCommands:\n', `  allowedSpawnCommands:\n${entry}\n`);
+  }
+  await writeFile(configFile, config, {mode:0o600});
+}
 const runtimeEnv = { ...process.env, ROOTPATH: state, DEFAULTS_MODE: 'dev' };
 if (!(await readdir(resolve(state, 'database'))).length) {
   console.log('Initializing the isolated local Harper database…');

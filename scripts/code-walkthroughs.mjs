@@ -91,10 +91,20 @@ const specs={
  ['change','resources.js','Change the origin','export class CacheChange','export class CacheInvalidate','The sale changes the origin price and version with atomic relative updates.','The sale handler does not update the cache. Active-cache subscriptions propagate the change.'],
  ['invalidate','resources.js','Invalidate a copy','export class CacheInvalidate',null,'Explicitly invalidate the selected cache entry. A subsequent read reloads it.','Invalidation does not itself fetch a replacement record.']
 ]};
-export async function walkthroughData(day){
+const boothSpecs = [
+ ['routing','lib/booth-routing.js','One booth across two regions','export async function forwardBooth',null,'The secondary region forwards booth requests to one explicit primary. Both tabs remain on the Advent website.','One writer owns admission and cleanup. If it is unavailable, the booth pauses instead of overselling seats; Premiere remains available.'],
+ ['limits','lib/booth-domain.js','Keep the booth small','export const HOUR','export function fault','Twenty active seats, three stored clips per visitor, and separate 24-hour seat and 48-hour clip lifetimes bound this demo.','Limits are enforced on the server. Browser cookies identify visitors; this is not verified identity.'],
+ ['reserve','lib/booth-domain.js','Reserve work before encoding','export function reserve','export function publish','Check seat capacity and current clip count before granting one short encoding lease.','Deleting a clip frees a slot. An expired lease allows processing to recover after an interrupted upload.'],
+ ['encode','lib/booth-encode.js','Encode a small, playable clip','export async function encodeClip',null,'FFprobe checks the input; FFmpeg produces a ten-second-or-shorter 360p MP4 and a JPEG thumbnail.','Harper stores and serves the results. FFmpeg performs the encoding; size limits and temporary-file cleanup bound its work.'],
+ ['publish','lib/booth-resources.js','Publish video and thumbnail','export class BoothPublish','export class BoothDelete','Encode the take, then save video and thumbnail as Harper Blobs and commit the clip metadata.','A seat is claimed only on successful publication. Replacing a clip does not extend the existing seat.'],
+ ['delete','lib/booth-resources.js','Delete a clip and free its slot','export class BoothDelete','export class BoothInfo','Check the visitor owns the clip, then delete its Blob record and remove the clip from the stored list.','This removes both media fields, not just the visible card. Copies downloaded by others cannot be recalled.'],
+ ['expire','lib/booth-resources.js','Expire clips under a shared lock','async function control','export class BoothState','Each operation prunes expired clips and deletes their media records. A background sweep also runs every 30 seconds.','All live booth operations route to one designated node. Its node-scoped lock serializes workers; outages pause the booth rather than opening another set of seats.'],
+ ['serve','lib/booth-resources.js','Play real stored video','export class BoothMedia','export class BoothThumbnail','Read the Harper Blob only after checking the clip still exists, and support byte ranges for playback and seeking.','Unlisted links are accessible to anyone who has the URL. Expired or deleted clips return 410, and delivery has a daily byte allowance.']
+];
+export async function walkthroughData(day,variant){
  const example=examples[day];if(!example)return null;
  const sections=[];
- for(const [id,file,title,start,end,summary,why] of specs[day]){
+ for(const [id,file,title,start,end,summary,why] of (variant==='booth'&&day===12?boothSpecs:specs[day])){
   const raw=await readFile(resolve(root,'examples',example,file),'utf8');
   const formatted=await format(raw,{parser:file.endsWith('graphql')?'graphql':'babel',printWidth:68,singleQuote:true});
   let a=start?formatted.indexOf(start):0;if(a<0)throw Error(`Missing walkthrough start: ${day} ${id} ${start}`);
@@ -107,5 +117,6 @@ export async function walkthroughData(day){
 export async function writeWalkthrough(day,dest){
  const data=await walkthroughData(day);if(!data)return;
  await writeFile(resolve(dest,'code.json'),JSON.stringify(data));
+ if(day===12)await writeFile(resolve(dest,'code-booth.json'),JSON.stringify(await walkthroughData(day,'booth')));
  for(const file of ['code.js','code.css'])await copyFile(resolve(root,'hub/walkthrough',file),resolve(dest,file));
 }

@@ -17,11 +17,12 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: npm test
       - name: Start isolated Harper
         run: |
           mkdir -p .harper
-          DAY10_RELEASE=1 npm run dev > .harper/ci.log 2>&1 &
+          BOOTH_FFMPEG=ffmpeg BOOTH_FFPROBE=ffprobe BOOTH_LOCAL=1 DAY10_RELEASE=1 npm run dev > .harper/ci.log 2>&1 &
           for attempt in $(seq 1 60); do
             if curl --fail --silent http://localhost:10426/day/1/api/dashboard > /dev/null; then exit 0; fi
             sleep 1
@@ -31,6 +32,7 @@ jobs:
       - name: Wait for river dataset import
         run: node scripts/day10-wait-ready.mjs http://localhost:10426
       - run: npm run test:integration
+      - run: node scripts/booth-integration.mjs
       - run: node scripts/live-totals-check.mjs
       - run: node scripts/day02-integration.mjs
       - run: node scripts/day02-playground-check.mjs

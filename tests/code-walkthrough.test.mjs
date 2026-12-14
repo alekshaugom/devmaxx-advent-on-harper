@@ -17,3 +17,16 @@ test('walkthroughs contain actual formatted backend excerpts only',async()=>{
  }
  assert.equal(requestClass({pathname:'/day/1/resources.js',method:'GET'}),'action');
 });
+
+test('Day 12 booth walkthrough uses its own real source and keeps Premiere separate', async () => {
+ const booth=await walkthroughData(12,'booth'), premiere=await walkthroughData(12);
+ assert.equal(booth.sections.length,8);
+ assert.ok(premiere.sections.some(s=>s.id==='pace'));
+ assert.ok(!booth.sections.some(s=>s.id==='pace'));
+ for(const section of booth.sections){
+  const raw=await readFile(new URL(`../examples/${booth.example}/${section.file}`,import.meta.url),'utf8');
+  const source=await format(raw,{parser:'babel',printWidth:68,singleQuote:true});
+  assert.ok(source.includes(section.code),section.id);
+ }
+ assert.equal(requestClass({pathname:'/day/12/code-booth.json',method:'GET'}),'static');
+});

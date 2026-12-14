@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="description" content="Pick a prompt. Record a ten-second clip. Share it for 48 hours. Explore encoding and Harper Blob storage, then watch the Premiere streaming experiment." />
+    <meta property="og:title" content="Ten Seconds + Premiere · Day 12 on Harper" />
+    <meta property="og:description" content="A playful video booth and an adaptive streaming premiere. Two video experiences, one day." />
+    <meta property="og:image" content="https://2026.devmaxx-advent.harperfabric.com/day/12/assets/social-preview-v1.png" />
+    <meta property="og:url" content="https://2026.devmaxx-advent.harperfabric.com/day/12/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>Video Booth · Day 12 on Harper</title>
+    <link rel="stylesheet" href="/day/12/frame.css" />
+    <link rel="stylesheet" href="/day/12/day-tabs.css" />
+    <link rel="stylesheet" href="/day/12/booth/booth.css" />
+    <link rel="stylesheet" href="/day/12/code.css" />
+    <script defer src="/day/12/code.js"></script>
+    <script src="/day/12/booth/booth.js" type="module"></script>
+  </head>
+  <body>
+    <header>
+      <a href="/">Advent on Harper / Day 12</a><span>VIDEO, TWO WAYS</span
+      ><span class="local">LOCAL REHEARSAL</span>
+    </header>
+    <nav class="day-tabs" aria-label="Day 12 experiences">
+      <a href="/day/12/" aria-current="page"
+        >Video Booth<small>Record, respond, share</small></a
+      ><a href="/day/12/premiere/"
+        >Premiere<small>Explore adaptive streaming</small></a
+      >
+    </nav>
+    <main>
+      <section class="intro">
+        <div>
+          <p class="eyebrow">STEP INSIDE. MAKE A LITTLE SOMETHING.</p>
+          <h1>Ten seconds<span>.</span></h1>
+          <p class="lede">Pick a question. Make a little scene. Pass it on.</p>
+          <button id="my-clips-nav" class="library-link">
+            My clips <span id="clip-count">0</span> ↓
+          </button>
+        </div>
+        <div class="ticket">
+          <span>YOUR TICKET</span><strong>1 seat. 3 clips.</strong>
+          <p>Record for 24 hours.<br />Each clip stays for 48.</p>
+          <span class="ticket-bottom">20 SEATS IN THE BOOTH ↗</span>
+        </div>
+      </section>
+      <section id="studio" class="layout">
+        <section
+          id="room-full"
+          class="quota-notice room-full"
+          hidden
+          aria-labelledby="room-full-title"
+        >
+          <p class="eyebrow">ALL 20 SEATS ARE TAKEN</p>
+          <h2 id="room-full-title">
+            The booth’s buzzing.<br />The movie’s on.
+          </h2>
+          <p>
+            You can still watch Premiere while you wait for a recording seat.
+          </p>
+          <div class="next-seat">
+            <span>NEXT SEAT SCHEDULED TO OPEN</span
+            ><strong id="next-seat-clock"></strong
+            ><time id="next-seat-countdown" class="clip-countdown"></time>
+          </div>
+          <a class="button primary" href="/day/12/premiere/"
+            >Watch Premiere while you wait ↗</a
+          ><button id="check-seats">Check seats again</button>
+          <p class="quota-note">
+            Seats open 24 hours after they’re claimed. Availability is first
+            come, first served; this countdown doesn’t reserve a seat. We’ll
+            check again when it reaches zero.
+          </p>
+        </section>
+        <section
+          id="quota-notice"
+          class="quota-notice"
+          hidden
+          aria-labelledby="quota-title"
+        >
+          <p class="eyebrow">YOUR SEAT IS FULL OF GOOD STUFF</p>
+          <div class="quota-reels" aria-hidden="true">
+            <span>01 ✓</span><span>02 ✓</span><span>03 ✓</span>
+          </div>
+          <h2 id="quota-title">Three clips.<br />Room for a new idea?</h2>
+          <p>
+            Each seat holds <strong>three clips at a time</strong>. To record or
+            upload another, delete one of your saved clips below. We remove its
+            video and thumbnail from storage to make room for your next take.
+          </p>
+          <p id="quota-seat-time"></p>
+          <button id="manage-clips" class="primary">
+            Choose a clip to delete ↓
+          </button>
+          <p class="quota-note">
+            Deleting a clip doesn’t extend your seat’s 24-hour recording window.
+            Your other clips keep their own 48-hour timers.
+          </p>
+        </section>
+        <div class="booth">
+          <div class="marquee">
+            <span class="lamp"></span> THE TEN-SECOND BOOTH
+            <span id="onair">CURTAIN CLOSED</span>
+          </div>
+          <div class="prompt-picker">
+            <label for="prompt-choice">PICK YOUR TEN-SECOND CHALLENGE</label>
+            <div class="prompt-controls">
+              <select id="prompt-choice" aria-label="Choose a prompt"></select
+              ><button id="shuffle" type="button">Surprise me ↺</button>
+            </div>
+            <p id="prompt">
+              <span id="prompt-category"></span
+              ><strong id="prompt-text"></strong>
+            </p>
+            <p class="prompt-hint">
+              You can try as many takes as you like. Your prompt is saved with
+              the clip.
+            </p>
+          </div>
+          <div class="stage">
+            <div class="curtain left"></div>
+            <div class="curtain right"></div>
+            <video
+              id="camera"
+              muted
+              playsinline
+              aria-label="Camera preview"
+            ></video>
+            <div id="welcome">
+              <span class="camera-icon">◉</span>
+              <h2>Your moment.<br />Make it a small one.</h2>
+              <p>
+                Your camera stays off until you open it.<br />Nothing is
+                uploaded until you publish.
+              </p>
+            </div>
+            <div id="countdown" hidden></div>
+            <div id="clock" hidden>10.0</div>
+          </div>
+          <div class="console">
+            <div class="buttons">
+              <button id="open" class="primary">Open the curtain ↗</button
+              ><button id="record" class="record" hidden>
+                ● Record ten seconds</button
+              ><button id="close" hidden>Close curtain</button
+              ><button id="stop" hidden>■ Finish early</button
+              ><button id="preview-play" hidden>▶ Play this take</button
+              ><button id="retake" hidden>↺ Try another take</button
+              ><button id="publish" class="primary" hidden>Save clip ↗</button>
+            </div>
+            <label id="upload-option" class="upload-option"
+              >Or choose a video · ten seconds max<input
+                id="clip-file"
+                type="file"
+                accept="video/webm,video/mp4"
+                aria-label="Choose a ten-second video"
+            /></label>
+            <label id="audio-option"
+              ><input id="sound" type="checkbox" checked /> Include microphone
+              audio</label
+            >
+            <p id="message" role="status" aria-live="polite">
+              Preview as many takes as you like. Only published clips count.
+            </p>
+          </div>
+        </div>
+        <aside>
+          <div class="seats">
+            <p class="eyebrow">A SMALL ROOM, ON PURPOSE</p>
+            <div class="seat-number">
+              <strong id="seats-left">—</strong><span>of 20 seats open</span>
+            </div>
+            <div id="seat-map" aria-hidden="true"></div>
+            <p id="seat-status">Checking the guest list…</p>
+          </div>
+          <div class="your-film">
+            <p class="eyebrow">MAKE IT A CONVERSATION</p>
+            <h2>Pick. Play.<br />Pass it on.</h2>
+            <p class="empty">
+              Answer a silly question, deliver a terrible pitch, or make
+              someone’s day. Your friends can answer the same prompt.
+            </p>
+            <p class="empty">
+              1. Record a take<br />2. Play it back<br />3. Save and share
+            </p>
+          </div>
+        </aside>
+      </section>
+      <section id="library" aria-labelledby="library-title">
+        <div class="library-heading">
+          <div>
+            <p class="eyebrow">YOUR SAVED RESPONSES</p>
+            <h2 id="library-title">My clips<span>.</span></h2>
+          </div>
+          <p>Watch here. Share a little joy.<br />Each clip lasts 48 hours.</p>
+        </div>
+        <p id="library-status" role="status"></p>
+        <div id="clips">
+          <p class="empty">
+            Your saved clips will appear here. After recording, choose “Save
+            clip.”
+          </p>
+        </div>
+      </section>
+      <section id="watch" hidden>
+        <div class="watch-card">
+          <p class="eyebrow" id="watch-category">
+            SOMETHING SMALL, JUST FOR YOU
+          </p>
+          <h2 id="watch-prompt">A ten-second take.</h2>
+          <video id="shared-video" controls playsinline preload="none"></video>
+          <button id="shared-play" class="primary">▶ Play clip</button>
+          <p id="watch-expiry"></p>
+          <time id="watch-countdown" class="clip-countdown" hidden></time>
+          <p>
+            Unlisted, not private. Anyone with this link can watch or save a
+            copy.
+          </p>
+          <a id="answer-prompt" class="button" href="/day/12/"
+            >Answer this prompt ↗</a
+          ><a class="button" href="/day/12/?view=clips">Back to my clips</a>
+        </div>
+      </section>
+      <section class="rules">
+        <div>
+          <span>01 / CLAIM A SEAT</span>
+          <p>
+            Your first published clip opens a 24-hour seat. You can keep three
+            clips at a time. Delete one to make room for a replacement during
+            that visit.
+          </p>
+        </div>
+        <div>
+          <span>02 / PASS A NOTE</span>
+          <p>
+            Every clip gets an unlisted link for 48 hours. There’s no public
+            gallery. Share thoughtfully.
+          </p>
+        </div>
+        <div>
+          <span>03 / LEAVE NO FILM BEHIND</span>
+          <p>
+            Clips expire automatically. Delete yours early whenever you want.
+            Saved copies elsewhere can’t be recalled.
+          </p>
+        </div>
+      </section>
+      <section id="code-walkthrough" data-code-walkthrough="12" data-code-variant="booth"></section>
+      <footer>
+        Camera & microphone by choice · Ten seconds maximum · 360p playback<br />Small
+        demo: share links last 48 hours. Visits are recognized by this browser’s
+        cookie, not a verified account.
+      </footer>
+    </main>
+  </body>
+</html>
