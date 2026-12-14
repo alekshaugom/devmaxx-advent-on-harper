@@ -1,3 +1,4 @@
+import { forwardNight } from './night-routing.js';
 import { boothHost, boothOrigin, forwardBooth } from './booth-routing.js';
 import { createHmac, randomBytes } from 'node:crypto';
 import { busyDetails, busyResponse } from './busy.js';
@@ -52,7 +53,11 @@ staticPaths.add('/day/12/day-tabs.css');
 staticPaths.add('/day/12/booth-wait.js');
 for (const file of ['', '/', '/index.html']) staticPaths.add('/day/12/premiere' + file);
 for (const file of ['', '/', '/index.html', '/booth.css', '/booth.js', '/prompts.js', '/draft.js', '/availability.js']) staticPaths.add('/day/12/booth' + file);
+for(const file of ['', '/', '/index.html', '/app.js', '/style.css', '/frame.css', '/code.css', '/code.js', '/code.json', '/vendor/maplibre-gl.mjs', '/vendor/maplibre-gl-shared.mjs', '/vendor/maplibre-gl-worker.mjs', '/vendor/maplibre-gl.css', '/vendor/LICENSE.txt'])staticPaths.add('/day/13'+file);
 export function requestClass(request) {
+  if(request.pathname==='/day/13/api/presence')return 'nightPresence';
+  if(request.pathname==='/day/13/api/city/join')return 'nightJoin';
+  if(request.pathname.startsWith('/day/13/api/'))return request.method==='POST'?'chatWrite':'chatRead';
   if (request.pathname.startsWith('/day/12/api/booth/')) return request.method === 'POST' ? 'boothWrite' : 'premiereRead';
   if (request.pathname.startsWith('/day/12/media/')) return 'premiereMedia';
   if (request.pathname.startsWith('/day/12/api/')) return request.method==='POST'?'premiereWrite':'premiereRead';
@@ -87,6 +92,8 @@ export function installSecurity(server) {
     snowflakeWrite:{admit:createLimiter({clientLimit:60,totalLimit:300}),active:0,concurrent:12,label:'snowflake generation requests'},
     snowflakeRead:{admit:createLimiter({clientLimit:120,totalLimit:600}),active:0,concurrent:16,label:'snowflake reads'},
     riverRead:{admit:createLimiter({clientLimit:120,totalLimit:300}),active:0,concurrent:8,label:'river search requests'},
+    nightPresence:{admit:createLimiter({clientLimit:600,totalLimit:6000}),active:0,concurrent:40,label:'city presence'},
+    nightJoin:{admit:createLimiter({clientLimit:30,totalLimit:100}),active:0,concurrent:10,label:'city joins'},
     chatWrite:{admit:createLimiter({clientLimit:180,totalLimit:1200}),active:0,concurrent:16,label:'chat actions'},
     chatRead:{admit:createLimiter({clientLimit:240,totalLimit:1800}),active:0,concurrent:40,label:'chat reads'},
     weekendWrite:{admit:createLimiter({clientLimit:40,totalLimit:80}),active:0,concurrent:8,label:'weekend demo actions'},
@@ -136,7 +143,7 @@ export function installSecurity(server) {
           const bytes=await boundedBody(original,maxBody,booth?20000:5000);
           let parsed;try {parsed=JSON.parse(bytes.toString('utf8'));}catch{return reply(400,'Provide valid JSON.');}
           let clean;
-          if(path.startsWith('/day/12/api/booth/') || path==='/day/12/api/measurements' || path==='/day/11/api/generate' || path==='/day/10/api/search' || /^\/day\/[56789]\/api\/[a-z]+$/.test(path)) {
+          if(path.startsWith('/day/13/api/') || path.startsWith('/day/12/api/booth/') || path==='/day/12/api/measurements' || path==='/day/11/api/generate' || path==='/day/10/api/search' || /^\/day\/[56789]\/api\/[a-z]+$/.test(path)) {
             if(!parsed || typeof parsed!=='object' || Array.isArray(parsed))return reply(400,'Send a JSON object.');
             clean=parsed; // Each weekend resource validates and allowlists its own fields.
           } else if(/^\/day\/4\/api\/(create|sample|delete|list)$/.test(path)) {
@@ -170,8 +177,8 @@ export function installSecurity(server) {
           return reply(error.statusCode||400,error.statusCode?error.message:'Unable to read request body.');
         }
       }
-      const response=(await forwardBooth(request,server.hostname)) || await next(request);
-      const pageHeaders = path === '/day/10/' || path === '/day/10/index.html'
+      const response=(await forwardNight(request,server.hostname)) || (await forwardBooth(request,server.hostname)) || await next(request);
+      const pageHeaders = path.startsWith('/day/13/') ? {...securityHeaders, 'Content-Security-Policy': securityHeaders['Content-Security-Policy'].replace("connect-src 'self'", "connect-src 'self' https://tiles.openfreemap.org").replace("img-src 'self' data:", "img-src 'self' data: blob:") + "; worker-src 'self'"} : path === '/day/10/' || path === '/day/10/index.html'
         ? {...securityHeaders, 'Content-Security-Policy': securityHeaders['Content-Security-Policy'].replace("img-src 'self' data:", "img-src 'self' data: https://tile.openstreetmap.org") + "; frame-src https://www.openstreetmap.org/export/embed.html"}
         : path.startsWith('/day/12/') ? {...securityHeaders, 'Content-Security-Policy': securityHeaders['Content-Security-Policy'] + "; media-src 'self' blob:"} : securityHeaders;
       if (booth) { pageHeaders['Permissions-Policy'] = 'camera=(self), microphone=(self), geolocation=(), payment=()'; pageHeaders['X-Robots-Tag']='noindex, nofollow, noarchive'; }

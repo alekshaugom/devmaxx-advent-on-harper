@@ -96,6 +96,9 @@ jobs:
           TEST_BASE_URL=https://2026.devmaxx-advent.harperfabric.com node scripts/day12-integration.mjs
           node scripts/day12-booth-live-check.mjs
 
+      - name: Verify live Night Shift shared city
+        run: node scripts/day13-live-check.mjs
+
       - name: Verify live demo operations
         run: |
           node --input-type=module <<'JS'

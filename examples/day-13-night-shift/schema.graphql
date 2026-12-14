@@ -1,0 +1,19 @@
+# One bounded, private simulation per session. Expiry is also checked on reads.
+type NightShift @table(database: "advent_day13", expiration: 3600) {
+  id: ID @primaryKey
+  payload: String
+}
+type NightShiftQuota @table(database: "advent_day13") {
+  id: ID @primaryKey
+  payload: String
+}
+
+# Shared city survives visitor sessions. Presence is separately bounded and expires.
+type NightCity @table(database: "advent_day13") {
+  id: ID @primaryKey
+  payload: String
+}
+type NightVisitor @table(database: "advent_day13", expiration: 3600) {
+  id: ID @primaryKey
+  payload: String
+}

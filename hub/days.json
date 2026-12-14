@@ -146,7 +146,14 @@
   {
     "day": 13,
     "title": "Ride sharing",
-    "status": "planned"
+    "status": "published",
+    "example": "day-13-night-shift",
+    "summary": "Run a Denver ride-sharing shift with real maps, saved trips, and a driver-phone handoff.",
+    "capabilities": [
+      "Geospatial matching",
+      "Live subscriptions",
+      "Transactional dispatch"
+    ]
   },
   {
     "day": 14,

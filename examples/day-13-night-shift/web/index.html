@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Night Shift · Denver · Day 13</title>
+    <meta
+      name="description"
+      content="Run a ride-sharing shift on real Denver streets. Live dispatch and saved trips powered by Harper."
+    />
+    <link rel="stylesheet" href="/day/13/vendor/maplibre-gl.css" />
+    <link rel="stylesheet" href="/day/13/style.css" />
+    <link rel="stylesheet" href="/day/13/frame.css" />
+    <link rel="stylesheet" href="/day/13/code.css" />
+    <script defer src="/day/13/code.js"></script>
+    <script type="module" src="/day/13/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#night-game">Skip to Night Shift</a>
+    <header class="site-header">
+      <nav class="top" aria-label="Main navigation">
+        <div class="brand">
+          Advent on <a href="https://www.harper.fast/">Harper</a>
+        </div>
+        <div class="page-links">
+          <a href="/">Advent hub</a
+          ><a href="#code-walkthrough">Explore the code</a
+          ><a
+            href="https://www.devmaxx.dev/advent/day/13"
+            target="_blank"
+            rel="noreferrer"
+            >DevMax Challenge ↗</a
+          >
+        </div>
+      </nav>
+    </header>
+    <main class="day-main">
+      <section class="intro">
+        <div>
+          <p class="eyebrow">DAY 13 / REAL-TIME RIDE SHARING</p>
+          <h1>Night Shift.<br /><em>Help Denver get home.</em></h1>
+          <p class="lede">
+            Choose a rider. Click the map to set their destination.<br />Request
+            a ride, then accept or decline on the driver’s phone.
+          </p>
+        </div>
+        <aside class="intro-note">
+          <div class="note-top">ONE CITY / EVERYONE PLAYS</div>
+          <h2>More rides.<br />More happy arrivals.</h2>
+          <p>
+            Work together on the same streets. Watch other visitors help riders
+            and grow the fleet’s earnings.
+          </p>
+          <div class="score">
+            <strong id="earnings">$0.00</strong
+            ><span id="score-detail">Fleet earnings · fictional fares</span>
+          </div>
+        </aside>
+      </section>
+      <section id="night-game" class="lab">
+        <div class="section-heading">
+          <span>01 / PLAY THE SHARED CITY</span
+          ><span id="presence-count">Joining the city…</span>
+        </div>
+        <div class="game">
+          <section class="map-panel" aria-label="Denver dispatch map">
+            <div class="toolbar">
+              <span id="counts">Join the shared city to meet the riders.</span>
+              <div>
+                <button id="pause" disabled>Pause</button
+                ><button id="speed" disabled>1× speed</button
+                ><button id="cells" aria-pressed="false">H3 cells</button
+                ><button id="whole-city">Whole city</button>
+              </div>
+            </div>
+            <div id="driver-support" class="driver-support" hidden>
+              <span
+                id="driver-support-text"
+                role="status"
+                aria-live="polite"
+              ></span
+              ><button
+                id="call-drivers"
+                title="Simulate a push notification to off-shift drivers"
+              >
+                Call more drivers</button
+              ><small>Simulated push</small>
+            </div>
+            <div class="map-wrap">
+              <div
+                id="map"
+                aria-label="Denver map: choose a person, then click a destination"
+              ></div>
+              <div
+                class="map-hint"
+                id="map-hint"
+                role="status"
+                aria-live="polite"
+              >
+                1. Choose a rider to open their phone
+              </div>
+              <div id="cursor-pin" class="cursor-pin" aria-hidden="true" hidden>
+                <span class="pin-mark"></span
+                ><span class="pin-label">Click to set destination</span>
+              </div>
+              <button id="destination-next" class="destination-next" hidden>
+                Next: Request a ride
+              </button>
+              <div class="map-warning" id="map-warning" hidden></div>
+            </div>
+            <div class="ride-tracker">
+              <span class="ride-tracker-label">RIDES IN PROGRESS</span>
+              <div id="active-rides" aria-label="Rides in progress">
+                <span id="ride-empty"
+                  >Choose a rider to start the first ride.</span
+                >
+              </div>
+            </div>
+            <div class="legend">
+              <span><i class="legend-person">●</i> Rider</span
+              ><span><i class="legend-car">▰</i> Available car</span
+              ><span><i class="legend-occupied">👤</i> Passenger onboard</span
+              ><span>Shaded boundary: service area</span>
+            </div>
+          </section>
+          <aside>
+            <div class="connection">
+              <span id="connection">Connecting to Harper…</span
+              ><button id="share" disabled>Copy shift link</button>
+            </div>
+            <section class="phone" aria-label="Ride phone">
+              <div class="phone-top">
+                <span id="phone-role">RIDER’S PHONE</span><span>DENVER</span>
+              </div>
+              <div id="mini" aria-label="Phone route mini map"></div>
+              <div class="phone-body">
+                <p id="phone-name" class="eyebrow">WELCOME TO YOUR SHIFT</p>
+                <h2 id="phone-title">Let’s hit the streets.</h2>
+                <p id="phone-status" aria-live="polite">
+                  Choose a person, place their destination, then request their
+                  ride.
+                </p>
+                <div id="trip-details"></div>
+                <div id="phone-actions">
+                  <button id="start" class="primary">
+                    Join the shared city
+                  </button>
+                </div>
+                <p id="error" role="alert" hidden></p>
+              </div>
+            </section>
+            <p class="phone-note" id="handoff-note">
+              You play both sides. Request as the rider, then accept or decline
+              on the driver’s phone.
+            </p>
+            <div id="recent" aria-live="polite"></div>
+          </aside>
+        </div>
+      </section>
+      <details id="how">
+        <summary>
+          02 / Under the hood · real dispatch, simulated journeys
+        </summary>
+        <div class="explain">
+          <p>
+            Real Denver map tiles from OpenFreeMap and OpenStreetMap. Driving
+            uses a connected City and County of Denver street network, including
+            one-way directions. Destinations snap to that network; this is a
+            bounded downtown demo, not turn-by-turn navigation or live traffic.
+          </p>
+          <p>
+            Harper saves each shift and publishes updates. A server-side fleet
+            simulator reports positions twice a second. H3 cells shortlist
+            nearby available cars, then street distance ranks that shortlist.
+            Each ride offer reserves its car until you accept or decline.
+          </p>
+          <p>
+            The Harper cast represents fictional journeys, not employee
+            locations. Fares and tips are game money. The regular crowd grows to
+            35 riders; venue rushes can temporarily bring it to 115. Up to 18
+            cars join automatically, or 30 with off-shift support. Calling
+            drivers simulates a push and awards a $5 game bonus per arrival. The public city is shared by up to 20 visitors.
+            This preview serializes reservations on one Harper node; it does not
+            claim multi-region dispatch guarantees.
+          </p>
+          <p id="metrics">Start a shift to inspect live measurements.</p>
+          <a
+            href="https://services1.arcgis.com/zdB7qR0BtYrg0Xpl/ArcGIS/rest/services/ODC_TRANS_STREET_L/FeatureServer/145"
+            target="_blank"
+            rel="noreferrer"
+            >Denver street source</a
+          >
+        </div>
+      </details>
+      <section id="code-walkthrough" data-code-walkthrough="13"></section>
+      <footer class="site-footer">
+        Advent on Harper · Day 13 <span>Built for the ride home.</span>
+      </footer>
+    </main>
+  </body>
+</html>

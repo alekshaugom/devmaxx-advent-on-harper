@@ -89,7 +89,9 @@ Day 12 opens the Video Booth: pick a prompt, record ten seconds, and share an ex
 
 ## Status and approach
 
-Days 1 through 12 are published; the remaining tiles are planned. Each day will include source, a runnable demo when ready, design decisions, verification steps, and limitations. AI helps implement and review the work; tests and visible outcomes are the evidence behind the claims.
+Days 1 through 13 are published; the remaining tiles are planned. Each day will include source, a runnable demo when ready, design decisions, verification steps, and limitations. AI helps implement and review the work; tests and visible outcomes are the evidence behind the claims.
+
+Night Shift (Day 13) is a shared city: a real Denver map, Harper-backed driver locations and trips, H3 candidate matching, one shared public city with live visitor cursors, compact ride tracking, and an explicit rider-to-driver phone handoff with Accept and Decline. Run `INCLUDE_DRAFTS=1 npm run dev`, then [play Night Shift locally](http://localhost:10426/day/13/). See [implementation and limits](examples/day-13-night-shift/README.md). Dispatch uses one authoritative Harper node; the other Fabric node forwards requests and live streams to it.
 
 Devmaxx’s quiz and simulator are separate activities. This repository is an independent companion, not an official submission or a copy of their questions, answers, or simulator solutions.
 
@@ -136,7 +138,8 @@ Fabric organization and cluster created for this project:
 | `/day/10/` | North America River Lookup |
 | `/day/11/` | Snowflake Factory |
 | `/day/12/` | Premiere streaming demo |
-| `/day/13/` onward | Reserved for unpublished builds |
+| `/day/13/` | Night Shift shared city |
+| `/day/14/` onward | Reserved for unpublished builds |
 | `/r/:id` | Compatibility redirect for previously created Day 1 links |
 
 Deploy the combined application to the **same cluster and component** as the series grows. No new cluster or hostname per day. Each example uses a distinct database (`advent_day01`, `advent_day02`, etc.) and path prefix. These namespaces prevent accidental naming collisions, not resource or security isolation: all days share cluster capacity and the component deployment lifecycle.
@@ -221,3 +224,5 @@ Independent project inspired by [Devmaxx Advent](https://www.devmaxx.dev/advent)
 The campaign table includes personal demonstration links alongside visitor-created links. Verification clicks are actual redirect requests, not evidence of independent visitors. Clicks do not represent unique people, and country estimates can be affected by proxies and VPNs. Campaign names and destinations are public; never submit private URLs or credentials.
 
 Local state, credentials, private engineering assessments, and generated deployment files are excluded from Git. The package allowlist excludes local state and Git history. See [SECURITY.md](SECURITY.md) for private reporting and demo boundaries.
+
+Day 13, Night Shift, is available at [the live Denver shared city](https://2026.devmaxx-advent.harperfabric.com/day/13/). Visitors share ride requests, driver handoffs, venue rushes, cursors, off-shift driver recruitment and fictional earnings through Harper.

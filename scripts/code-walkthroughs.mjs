@@ -2,9 +2,18 @@ import { readFile, writeFile, copyFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { format } from 'prettier';
 const root=resolve(import.meta.dirname,'..');
-const examples={1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard',8:'day-08-dispatch',9:'day-09-front-row',10:'day-10-river-atlas',11:'day-11-snowflake-factory',12:'day-12-premiere'};
+const examples={1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard',8:'day-08-dispatch',9:'day-09-front-row',10:'day-10-river-atlas',11:'day-11-snowflake-factory',12:'day-12-premiere',13:'day-13-night-shift'};
 // Excerpts are extracted from the deployed source, never maintained as parallel implementations.
 const specs={
+13:[
+ ['schema','schema.graphql','Store the city and visitor presence',null,null,'Private Harper tables hold the shared fleet, ride requests and short-lived visitor presence.','Visitor credentials are hashed; snapshots expose only public visitor labels.'],
+ ['match','lib/domain.js','Find and reserve a nearby driver','export function match','export function action','H3 cells shortlist available cars. Connected street routes rank the candidates and reserve one car for the offer.','This is a bounded Denver simulation, not live traffic or a production navigation service.'],
+ ['handoff','lib/city.js','Keep the handoff with its requester','export function cityAction','export function releaseAbandoned','A visitor can accept or decline only rides they requested. Everyone can watch the shared city.','Abandoned unaccepted offers release their cars after the visitor lease expires.'],
+ ['commit','resources.js','Commit shared decisions under a lock','async function mutate','export class NightStart','Harper locks the city record across workers before validating and saving a change.','One authoritative node serializes this bounded public city; it is not a multi-writer dispatch design.'],
+ ['presence','resources.js','Share cursors and selected riders','export class NightPresence','let streams','Validated cursor coordinates and visitor activity are persisted in Harper with a short lease.','The UI throttles cursor reports; the server limits write frequency and room size.'],
+ ['live','resources.js','Push the saved city to every visitor','export class NightEvents','let running','Native Harper subscriptions publish committed city snapshots and active visitor presence.','Cars move in the server simulation; the browser renders the saved positions.'],
+ ['routing','lib/routing.js','Keep one city across regions','export async function forwardNight',null,'The secondary node forwards API calls and live streams to one explicit primary.','If the primary is unavailable, requests fail instead of creating a conflicting city.']
+],
 12:[
  ['schema','schema.graphql','Keep media and publication state private',null,null,'Harper Blob fields store the original and encoded media. Publication state controls readiness.','Browser-reported playback summaries expire after one hour. Raw tables are not exported.'],
  ['publish','resources.js','Verify assets before publication','async function ready()', 'export class PremiereCatalog','Each immutable asset is imported under a local record lock and verified against the release checksum.','A release is advertised only after every asset is present. Interrupted imports can resume; FFmpeg runs outside the request path.'],

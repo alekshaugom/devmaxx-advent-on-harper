@@ -80,3 +80,5 @@ if (days.some(day => day.day === 10 && day.href)) {
 if (days.some(day => day.day === 11 && day.href)) await import('./day11-integration.mjs');
 
 if (days.some(day => day.day === 12 && day.href)) await import('./day12-integration.mjs');
+
+if (days.some(day => day.day === 13 && day.href)) await import("./day13-integration.mjs");

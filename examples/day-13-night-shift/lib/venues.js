@@ -1,0 +1,43 @@
+// Landmark centers, not official ride-hail pickup zones. Riders snap to connected streets nearby.
+export const venues = [
+  {
+    id: "ball",
+    streets: ["Chopper Cir"],
+    frontageRadius: 210,
+    name: "Ball Arena",
+    subtitle: "Formerly Pepsi Center",
+    icon: "🏀",
+    point: [-105.0075, 39.74865],
+    source: "https://www.ballarena.com/connect-with-us/contact-us/",
+  },
+  {
+    id: "coors",
+    streets: ["Blake St", "20Th St"],
+    frontageRadius: 230,
+    name: "Coors Field",
+    subtitle: "Rockies baseball",
+    icon: "⚾",
+    point: [-104.99417, 39.75611],
+    source: "https://www.mlb.com/rockies/ballpark",
+  },
+  {
+    id: "broncos",
+    streets: ["Mile High Stadium Cir"],
+    frontageRadius: 270,
+    name: "Broncos stadium",
+    subtitle: "Empower Field at Mile High",
+    icon: "🏈",
+    point: [-105.02, 39.74389],
+    source: "https://www.empowerfieldatmilehigh.com/contact/contact_us",
+  },
+  {
+    id: "arts",
+    streets: ["13Th St", "14Th St", "Champa St"],
+    frontageRadius: 215,
+    name: "Performing Arts",
+    subtitle: "Denver Performing Arts Complex",
+    icon: "🎭",
+    point: [-104.99844, 39.74525],
+    source: "https://www.artscomplex.com/",
+  },
+];

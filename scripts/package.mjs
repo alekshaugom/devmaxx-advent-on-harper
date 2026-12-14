@@ -14,6 +14,7 @@ export async function assembleHub({ archive = false } = {}) {
   await rm(dest, { recursive: true, force: true });
   await mkdir(dest, { recursive: true });
   for (const file of ['package.json', 'package-lock.json', 'config.yaml', 'resources.js', 'security.js', 'busy.js', 'runtime-audit.js', 'day03-input.js', 'day04-input.js']) await copyFile(resolve(root, 'hub', file), resolve(dest, file));
+  await copyFile(resolve(root,'examples/day-13-night-shift/lib/routing.js'),resolve(dest,'night-routing.js'));
   await copyFile(resolve(root, 'README.md'), resolve(dest, 'README.md'));
   await cp(resolve(root, 'hub/web'), resolve(dest, 'web'), { recursive: true });
   for (const day of days.filter(day => day.status === 'published' || (includeDrafts && day.example))) {
@@ -27,7 +28,7 @@ export async function assembleHub({ archive = false } = {}) {
     await cp(resolve(source,'lib'), resolve(target,'lib'), { recursive: true });
     await cp(resolve(source,'web'), resolve(dest,'web/day',String(day.day)), { recursive: true });
     if(day.day===4)await copyFile(resolve(source,'lib/input.js'),resolve(dest,'web/day/4/input.js'));
-    if([5,6,7,8,9,10,11,12].includes(day.day))await copyFile(resolve(root,'shared/daily-frame.css'),resolve(dest,'web/day',String(day.day),'frame.css'));
+    if([5,6,7,8,9,10,11,12,13].includes(day.day))await copyFile(resolve(root,'shared/daily-frame.css'),resolve(dest,'web/day',String(day.day),'frame.css'));
     if(day.day===11)await copyFile(resolve(source,'lib/generator.js'),resolve(dest,'web/day/11/generator.js'));
     if (day.day === 12) {
       await copyFile(resolve(source,'lib/booth-routing.js'), resolve(dest,'booth-routing.js'));
