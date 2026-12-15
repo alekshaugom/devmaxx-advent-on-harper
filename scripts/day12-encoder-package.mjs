@@ -1,4 +1,4 @@
-import {mkdir,readFile,writeFile,copyFile,chmod,cp,readdir,readlink,lstat} from 'node:fs/promises';
+import {mkdir,readFile,writeFile,copyFile,chmod,rm,readdir,lstat} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {resolve} from 'node:path';
@@ -17,10 +17,16 @@ export async function packageEncoder(dest){
  execFileSync('tar',['-xJf',archive,'-C',cache]);
  const target=resolve(dest,'days/12/lib/encoder/bin');await mkdir(target,{recursive:true});
  for(const command of ['ffmpeg','ffprobe']){await copyFile(resolve(cache,name,'bin',command),resolve(target,command));await chmod(resolve(target,command),0o755);}
- await cp(resolve(cache,name,'lib'),resolve(target,'../lib'),{recursive:true,verbatimSymlinks:true});
+ // Harper's uploader follows symlinks. Shipping all three FFmpeg aliases
+ // triples the library payload; runtime loaders only need the SONAME files.
+ const libraries=resolve(target,'../lib');await rm(libraries,{recursive:true,force:true});await mkdir(libraries,{recursive:true});
+ const names=(await readdir(resolve(cache,name,'lib'))).filter(file=>/^lib[a-z]+\.so\.\d+$/.test(file));
+ if(names.length!==7)throw Error('Unexpected FFmpeg runtime library set');
+ for(const file of names)await copyFile(resolve(cache,name,'lib',file),resolve(libraries,file));
  for(const file of ['LICENSE.txt'])await copyFile(resolve(cache,name,file),resolve(target,file));
  await writeFile(resolve(target,'SOURCE.txt'),`FFmpeg 8.1 GPL build. Release: ${url}\nSHA256: ${digest}\nBuild recipes and dependency source references: https://github.com/FFmpeg-Builds/FFmpeg-Builds/tree/${release}\nFFmpeg source: https://github.com/FFmpeg/FFmpeg/tree/e1b5b997de\n`);
- for(const entry of await readdir(resolve(target,'../lib'))){const file=resolve(target,'../lib',entry);if((await lstat(file)).isSymbolicLink() && (await readlink(file)).startsWith('/'))throw Error('Encoder library link must be portable');}
+ for(const entry of await readdir(resolve(target,'../lib'))){const file=resolve(target,'../lib',entry);if(!(await lstat(file)).isFile())throw Error('Encoder runtime library must be a regular file');}
  if(process.platform==='linux')for(const tool of ['ffmpeg','ffprobe'])execFileSync(resolve(target,tool),['-version'],{env:{...process.env,LD_LIBRARY_PATH:resolve(target,'../lib')},stdio:'ignore'});
- console.log('Day 12: checksum-verified Linux FFmpeg and ffprobe packaged.');
+ if(process.platform==='linux')execFileSync(resolve(target,'ffmpeg'),['-hide_banner','-loglevel','error','-f','lavfi','-i','color=c=black:s=64x64:r=10','-t','0.2','-c:v','libx264','-threads','1','-f','null','-'],{env:{...process.env,LD_LIBRARY_PATH:resolve(target,'../lib')},stdio:'ignore'});
+ console.log('Day 12: checksum-verified Linux FFmpeg and ffprobe packaged without duplicate library aliases.');
 }
