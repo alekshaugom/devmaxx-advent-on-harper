@@ -30,3 +30,10 @@ test('Day 12 booth walkthrough uses its own real source and keeps Premiere separ
  }
  assert.equal(requestClass({pathname:'/day/12/code-booth.json',method:'GET'}),'static');
 });
+
+test('Day 14 uses the shared frame and source-derived crawler / 3D walkthrough',async()=>{
+ const data=await walkthroughData(14);assert.equal(data.sections.length,8);
+ for(const section of data.sections){const raw=await readFile(new URL(`../examples/${data.example}/${section.file}`,import.meta.url),'utf8');const source=await format(raw,{parser:section.file.endsWith('graphql')?'graphql':'babel',printWidth:68,singleQuote:true});assert.ok(source.includes(section.code),section.id);}
+ for(const file of ['frame.css','theme.css','code.js','code.css','code.json','graph3d.js'])assert.equal(requestClass({pathname:`/day/14/${file}`,method:'GET'}),'static');
+ const html=await readFile(new URL('../examples/day-14-web-garden/web/index.html',import.meta.url),'utf8');assert.match(html,/class="day-main"/);assert.match(html,/class="intro-note"/);assert.match(html,/data-code-walkthrough="14"/);
+});

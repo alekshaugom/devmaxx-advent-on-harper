@@ -2,9 +2,19 @@ import { readFile, writeFile, copyFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { format } from 'prettier';
 const root=resolve(import.meta.dirname,'..');
-const examples={1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard',8:'day-08-dispatch',9:'day-09-front-row',10:'day-10-river-atlas',11:'day-11-snowflake-factory',12:'day-12-premiere',13:'day-13-night-shift'};
+const examples={1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard',8:'day-08-dispatch',9:'day-09-front-row',10:'day-10-river-atlas',11:'day-11-snowflake-factory',12:'day-12-premiere',13:'day-13-night-shift',14:'day-14-web-garden'};
 // Excerpts are extracted from the deployed source, never maintained as parallel implementations.
 const specs={
+14:[
+ ['schema','schema.graphql','Save a private crawl',null,null,'Private Harper tables hold the run, its discovered pages, and shared admission state.','An explicit expiry check protects access; tab session credentials are hashed before storage.'],
+ ['destination','lib/crawler.js','Validate the destination','export function normalize','export function domainOf','Restrict URLs to public HTTPS destinations and reject private network addresses.','The fetcher pins a validated DNS address to the TLS connection, rather than trusting a second lookup.'],
+ ['fetch','lib/crawler.js','Fetch with a strict budget','export async function fetchPage','export function robotRules','Make a real HTTPS request with a timeout, a streaming byte ceiling, and no automatic redirects.','No cookies, authentication, or website scripts are passed through. Every redirect is checked separately.'],
+ ['parse','lib/crawler.js','Read pages and discover links','export function parsePage','export function makeRun','Extract text and normalized links, honor page indexing preferences, and hash text for duplicate detection.','The portal renders text, not untrusted HTML. The source website’s scripts never execute in this reader.'],
+ ['schedule','lib/engine.js','Reserve the next request','async function claim()', 'async function tick()','A shared locked coordinator reserves requests, checks domain pacing and crawl rules, and leases work to one worker.','Coordination is scoped to one authoritative Harper node. Interrupted page requests are not silently repeated.'],
+ ['commit','lib/engine.js','Fetch and save the outcome','async function tick()',null,'Perform the request outside the lock, then verify the lease and persist its result.','Domain pacing is extended after completion; slow-down responses stop the crawl and impose a cooldown.'],
+ ['orbit','web/graph3d.js','Orbit a real 3D layout',null,null,'Stable three-dimensional coordinates are rotated around two axes and projected with perspective.','Depth changes node size and draw order. Geometry is a visualization of discovery, not a measured network location.'],
+ ['routes','resources.js','Expose the bounded explorer',null,null,'Authenticated session reads and actions run on the authoritative crawl node. A background timer advances the crawl.','Reading a snapshot does not perform a crawl step. Progress is polled, not pushed through a native subscription.']
+],
 13:[
  ['schema','schema.graphql','Store the city and visitor presence',null,null,'Private Harper tables hold the shared fleet, ride requests and short-lived visitor presence.','Visitor credentials are hashed; snapshots expose only public visitor labels.'],
  ['match','lib/domain.js','Find and reserve a nearby driver','export function match','export function action','H3 cells shortlist available cars. Connected street routes rank the candidates and reserve one car for the offer.','This is a bounded Denver simulation, not live traffic or a production navigation service.'],

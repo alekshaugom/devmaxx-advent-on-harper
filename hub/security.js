@@ -1,3 +1,4 @@
+import { EXPLORER_ORIGINS, explorerRedirect } from './explorer-routing.js';
 import { forwardNight } from './night-routing.js';
 import { boothHost, boothOrigin, forwardBooth } from './booth-routing.js';
 import { createHmac, randomBytes } from 'node:crypto';
@@ -50,12 +51,15 @@ for(const file of ['crystal.js','generator.js','snowfall.js'])staticPaths.add(`/
 for(const day of [5,6,7,8,9,10,11])for(const file of ['', '/', '/style.css','/app.js','/frame.css'])staticPaths.add(`/day/${day}${file}`);
 for(const file of ['', '/', '/index.html', '/style.css', '/app.js', '/model.js', '/frame.css', '/theme.css', '/assets/social-preview-v1.png', '/captions.vtt', '/transcript.txt', '/code.js', '/code.css', '/code.json', '/code-booth.json', '/assets/poster.jpg', '/assets/Figtree-Regular.ttf', '/assets/Figtree-Bold.ttf', '/assets/Caveat.ttf', '/vendor/hls.min.js', '/vendor/HLS-LICENSE.txt'])staticPaths.add('/day/12'+file);
 staticPaths.add('/day/13/assets/social-preview-v1.png');
+staticPaths.add('/day/14/assets/social-preview-v1.png');
 staticPaths.add('/day/12/day-tabs.css');
 staticPaths.add('/day/12/booth-wait.js');
 for (const file of ['', '/', '/index.html']) staticPaths.add('/day/12/premiere' + file);
 for (const file of ['', '/', '/index.html', '/booth.css', '/booth.js', '/prompts.js', '/draft.js', '/availability.js']) staticPaths.add('/day/12/booth' + file);
 for(const file of ['', '/', '/index.html', '/app.js', '/style.css', '/frame.css', '/code.css', '/code.js', '/code.json', '/vendor/maplibre-gl.mjs', '/vendor/maplibre-gl-shared.mjs', '/vendor/maplibre-gl-worker.mjs', '/vendor/maplibre-gl.css', '/vendor/LICENSE.txt'])staticPaths.add('/day/13'+file);
+for(const file of ['', '/', '/index.html', '/app.js', '/style.css', '/graph3d.js', '/frame.css', '/theme.css', '/code.css', '/code.js', '/code.json'])staticPaths.add('/day/14'+file);
 export function requestClass(request) {
+  if(request.pathname.startsWith('/day/14/api/'))return request.method==='POST'?'explorerWrite':'explorerRead';
   if(request.pathname==='/day/13/api/presence')return 'nightPresence';
   if(request.pathname==='/day/13/api/city/join')return 'nightJoin';
   if(request.pathname.startsWith('/day/13/api/'))return request.method==='POST'?'chatWrite':'chatRead';
@@ -86,6 +90,8 @@ export function requestClass(request) {
 export function installSecurity(server) {
   // Separate counters and concurrency pools: browsing cannot consume write capacity.
   const policies = {
+    explorerWrite:{admit:createLimiter({clientLimit:30,totalLimit:120}),active:0,concurrent:8,label:'explorer actions'},
+    explorerRead:{admit:createLimiter({clientLimit:180,totalLimit:1200}),active:0,concurrent:16,label:'explorer reads'},
     boothWrite:{admit:createLimiter({clientLimit:20,totalLimit:60}),active:0,concurrent:2,label:'booth requests'},
     premiereMedia:{admit:createLimiter({clientLimit:360,totalLimit:3000}),active:0,concurrent:48,label:'media requests'},
     premiereRead:{admit:createLimiter({clientLimit:60,totalLimit:300}),active:0,concurrent:12,label:'media catalog reads'},
@@ -121,9 +127,11 @@ export function installSecurity(server) {
     // so alternate URL spellings cannot bypass admission. Keep Fabric status/ops intact.
     const path=request.pathname;
     if(request.isOperationsServer || path==='/status')return next(request);
+    const crawlRedirect=explorerRedirect(path,server.hostname);if(crawlRedirect)return crawlRedirect;
     const booth = path.startsWith('/day/12/booth') || path.startsWith('/day/12/api/booth/') || path.startsWith('/day/12/premiere') || ['/day/12','/day/12/','/day/12/index.html'].includes(path);
     if (booth && !boothHost(request.headers.get('host') || '')) return reply(404,'This booth is not available on this host.');
     if (booth && request.method === 'POST' && !boothOrigin(request.headers.get('origin'))) return reply(403,'Use the booth website to publish.');
+    if(path.startsWith('/day/14/api/') && request.method==='POST' && !EXPLORER_ORIGINS.has(request.headers.get('origin')||''))return reply(403,'Use the Explorer website to start or change a crawl.');
     if(!['GET','HEAD','POST','OPTIONS'].includes(request.method))return reply(405,'Method not supported by this demo.');
     const policy=policies[requestClass(request)];
     if(policy && !policy.admit(request.ip)) {
@@ -144,7 +152,7 @@ export function installSecurity(server) {
           const bytes=await boundedBody(original,maxBody,booth?20000:5000);
           let parsed;try {parsed=JSON.parse(bytes.toString('utf8'));}catch{return reply(400,'Provide valid JSON.');}
           let clean;
-          if(path.startsWith('/day/13/api/') || path.startsWith('/day/12/api/booth/') || path==='/day/12/api/measurements' || path==='/day/11/api/generate' || path==='/day/10/api/search' || /^\/day\/[56789]\/api\/[a-z]+$/.test(path)) {
+          if(path.startsWith('/day/14/api/') || path.startsWith('/day/13/api/') || path.startsWith('/day/12/api/booth/') || path==='/day/12/api/measurements' || path==='/day/11/api/generate' || path==='/day/10/api/search' || /^\/day\/[56789]\/api\/[a-z]+$/.test(path)) {
             if(!parsed || typeof parsed!=='object' || Array.isArray(parsed))return reply(400,'Send a JSON object.');
             clean=parsed; // Each weekend resource validates and allowlists its own fields.
           } else if(/^\/day\/4\/api\/(create|sample|delete|list)$/.test(path)) {

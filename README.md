@@ -87,9 +87,15 @@ A real adaptive HLS stream of the Harper LiveState film, with scene-aligned AI n
 
 Day 12 opens the Video Booth: pick a prompt, record ten seconds, and share an expiring clip. Twenty active seats each allow three stored clips, with server encoding, thumbnails, deletion and 48-hour links. Premiere is the second tab. Run `npm run dev` (FFmpeg/ffprobe required) and [open Day 12 locally](http://localhost:10426/day/12/), or [open Day 12 on Fabric](https://2026.devmaxx-advent.harperfabric.com/day/12/). [Implementation and limitations](examples/day-12-premiere/README.md).
 
+## Day 14 — Web Garden
+
+Paste a public HTTPS URL to discover a real site as an expanding link map. Select pages in the map or list to read extracted text, inspect responses, prioritize queued pages, and search the fetched corpus. The explorer uses real bounded HTTP crawling with robots checks and persistent Harper coordination. It does not execute the source site's scripts or embed a full browser.
+
+Run `npm run dev` and [open Web Garden locally](http://localhost:10426/day/14/), or [explore on Fabric](https://2026.devmaxx-advent.harperfabric.com/day/14/). [Implementation, limits, and verification](examples/day-14-web-garden/README.md). One authoritative node coordinates shared crawl limits.
+
 ## Status and approach
 
-Days 1 through 13 are published; the remaining tiles are planned. Each day will include source, a runnable demo when ready, design decisions, verification steps, and limitations. AI helps implement and review the work; tests and visible outcomes are the evidence behind the claims.
+Days 1 through 14 are published; the remaining tiles are planned. Each day will include source, a runnable demo when ready, design decisions, verification steps, and limitations. AI helps implement and review the work; tests and visible outcomes are the evidence behind the claims.
 
 Night Shift (Day 13) is a shared city: a real Denver map, Harper-backed driver locations and trips, H3 candidate matching, one shared public city with live visitor cursors, compact ride tracking, and an explicit rider-to-driver phone handoff with Accept and Decline. Run `INCLUDE_DRAFTS=1 npm run dev`, then [play Night Shift locally](http://localhost:10426/day/13/). See [implementation and limits](examples/day-13-night-shift/README.md). Dispatch uses one authoritative Harper node; the other Fabric node forwards requests and live streams to it.
 
@@ -139,7 +145,8 @@ Fabric organization and cluster created for this project:
 | `/day/11/` | Snowflake Factory |
 | `/day/12/` | Premiere streaming demo |
 | `/day/13/` | Night Shift shared city |
-| `/day/14/` onward | Reserved for unpublished builds |
+| `/day/14/` | Web Garden website explorer |
+| `/day/15/` onward | Reserved for unpublished builds |
 | `/r/:id` | Compatibility redirect for previously created Day 1 links |
 
 Deploy the combined application to the **same cluster and component** as the series grows. No new cluster or hostname per day. Each example uses a distinct database (`advent_day01`, `advent_day02`, etc.) and path prefix. These namespaces prevent accidental naming collisions, not resource or security isolation: all days share cluster capacity and the component deployment lifecycle.

@@ -158,7 +158,14 @@
   {
     "day": 14,
     "title": "Web crawler",
-    "status": "planned"
+    "status": "published",
+    "example": "day-14-web-garden",
+    "summary": "Explore a real website as a growing map, read its pages, and search what you discover.",
+    "capabilities": [
+      "Persistent crawl state",
+      "Polite scheduling",
+      "Live exploration"
+    ]
   },
   {
     "day": 15,

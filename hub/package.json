@@ -1,1 +1,1 @@
-{"name":"advent-on-harper","version":"0.2.0","private":true,"type":"module","engines":{"node":">=24"},"dependencies":{"h3-js":"4.5.0","mmdb-lib":"3.0.5"}}
+{"name":"advent-on-harper","version":"0.2.0","private":true,"type":"module","engines":{"node":">=24"},"dependencies":{"cheerio":"1.2.0","h3-js":"4.5.0","ipaddr.js":"2.5.0","mmdb-lib":"3.0.5","robots-parser":"3.1.2","tldts":"7.6.8"}}

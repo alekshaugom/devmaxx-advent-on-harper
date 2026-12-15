@@ -1,0 +1,33 @@
+# Web Garden · Day 14
+
+Paste a public HTTPS URL and watch a real hyperlink map grow. Select a node to read extracted page text, inspect HTTP results, or prioritize a queued page. The page list supports keyboard navigation; the map supports 3D orbit/zoom. Search the fetched text and export the bounded graph as JSON.
+
+Run `npm run dev`, then open http://localhost:10426/day/14/. Follow AGENTS.md before starting or restarting the instance. The live experience is available at https://2026.devmaxx-advent.harperfabric.com/day/14/.
+
+## Real behavior
+
+Harper private `advent_day14` tables persist crawl state, the frontier, request receipts, and quota/coordinator state. A background worker fetches real HTML over HTTPS. A single local-node record lock coordinates workers and reserves each request before network work. Fetch leases expire after 20 seconds; an interrupted page request is not silently retried, and remaining queued pages resume. UI reads do not advance the crawl. Progress is polled once a second, not a native subscription. Search is a client-side substring search of this session's small retained text corpus, not a global search engine or throughput benchmark.
+
+The portal reader uses Cheerio to extract headings and text, rendered with textContent. It does not embed the original site, execute its scripts, load its images, or make tracking requests. It is not a headless/full browser, visual screenshot, or exact rendering. JavaScript-only sites may produce little text. Open original uses an ordinary separate browser tab.
+
+## Limits
+
+25 successful HTML pages, 35 total requests including robots and redirects, 100 graph nodes, 250 edges, depth 3, two minutes, one megabyte per response and ten megabytes per run. Failed downloads charge their entire reserved byte allowance. Only the same hostname is crawled, with same-host redirects capped at three hops. External HTTPS links are mapped but not followed. Tracking parameters are removed; functional query parameters are preserved. Exact content hashes detect duplicate stored text.
+
+The shared coordinator enforces 2-second domain pacing (or longer robots crawl-delay), one active crawl per connection, three starts per connection per hour, four active runs, 100 starts/day, 1,000 outbound requests/day, 100 requests/domain/day and a ten-minute (released after failure) cooldown between starts on a domain. Limits apply to the local node and all of its workers, not multiple machines. Session credentials are random 24-byte tokens retained in tab session storage; only hashes are persisted. Runs expire after 24 hours. Raw tables are private. No public gallery or content export; graph export includes public page URLs/metadata only. Set `disabled: true` in the private ExplorerControl coordinator payload to stop admission and subsequent requests (operator control).
+
+## Network policy
+
+Public DNS names over HTTPS port 443 only. Resolve all addresses, reject any non-public address, and pin the validated address to the actual TLS socket while retaining hostname verification. No inherited credentials, cookies, proxy configuration, automatic redirects, authentication, or script execution. Every redirect is normalized and checked again, with robots applied before a redirected page request. robots.txt 404/410 means absent; other unsuccessful rules fetches stop conservatively. robots rules, page noindex/nofollow, HTTP 401/403, and 429/503 are respected. A rate limit stops the crawl and imposes at least an hour's domain cooldown. Gzip, deflate, and Brotli responses are decoded with independent streaming ceilings on downloaded and expanded bytes. Premature response closure, decoder errors, and request deadlines settle the request so the scheduler cannot remain stuck. HTML and text limits apply while streaming.
+
+This is a bounded public experiment. The primary Fabric node owns all admission and crawl work; the secondary redirects the whole Day 14 experience to it, preserving same-origin browser sessions and avoiding forwarded identity headers. Unknown nodes cannot execute crawl resources. Coordinator locks use node scope. Sessions require random owner credentials, stored as hashes, and expire after 24 hours. Global quotas apply even when visitors change identity. Destination validation and pinned public DNS addresses are enforced in the application; there is no claim of a separate outbound network firewall or multi-region failover. No evasion, proxy rotation, CAPTCHA solving, or login bypass.
+
+## Verification
+
+`npm test` covers private addresses, DNS pinning decisions, URL boundaries, robots handling, parser behavior, graph bounds and coordinator concurrency/recovery. `npm run test:integration` includes Day 14 when the draft is assembled. It verifies local route availability, credential isolation, raw table privacy and blocked network targets. Real external smoke tests are separately recorded; remote sites can change or refuse access.
+
+Verified locally on December 15, 2026: 154 unit tests and the complete integration suite passed. Browser smoke tests fetched 25 HTML pages from Quotes to Scrape (bounded map: 100 URLs / 250 edges), and 17 pages from Scrape This Site before a user stop (39 URLs / 250 edges). The latter visibly skipped robots-disallowed `/lessons/` and `/faq/`, excluded noindex content from the reader/search, and detected duplicate content. Browser checks covered page navigation, text search, response details, pause/resume/stop, page-list access, persistence across a server restart, and a 390px viewport with no horizontal page overflow. These small runs are functionality evidence, not throughput or public-deployment qualification. Screenshot: local `output/day14/local-explorer.jpg` (not packaged).
+
+The page now uses the shared Build Season frame (header, typography, intro card, numbered learning sections, and footer). Its eight-section code walkthrough is generated from the actual crawler, coordinator, schema, routes, and 3D renderer using the same shared walkthrough tooling as the other days. The map uses stable 3D positions, yaw/pitch rotation, perspective projection, depth sorting, and depth-dependent size/opacity. Mouse/touch dragging orbits; wheel/pinch zooms; orbit buttons and arrow keys support keyboard navigation; Reset view restores the camera. The page list remains available for dense maps.
+
+Failed crawls release the ordinary repeat-domain cooldown immediately. Failed startups with no fetched pages also return the visitor’s hourly slot; daily start and request budgets still count. Successful crawls and manual stops without errors retain the ordinary delay. Site-requested 429/503 backoff and per-domain request pacing remain enforced.

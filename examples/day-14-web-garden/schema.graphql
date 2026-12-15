@@ -1,0 +1,9 @@
+# Private session data. An explicit expiresAt check also prevents retention refresh on writes.
+type ExplorerRun @table(database: "advent_day14", expiration: 86400) {
+  id: ID @primaryKey
+  payload: String
+}
+type ExplorerControl @table(database: "advent_day14") {
+  id: ID @primaryKey
+  payload: String
+}
