@@ -14,7 +14,7 @@
     "test:weekend": "node scripts/weekend-integration.mjs"
   },
   "devDependencies": {
-    "harper": "5.4.3",
+    "harper": "5.4.4",
     "maplibre-gl": "6.22.0",
     "prettier": "3.7.4"
   },
