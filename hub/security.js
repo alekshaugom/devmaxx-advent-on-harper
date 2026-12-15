@@ -49,6 +49,7 @@ staticPaths.add('/day/10/measurements.json');
 for(const file of ['crystal.js','generator.js','snowfall.js'])staticPaths.add(`/day/11/${file}`);
 for(const day of [5,6,7,8,9,10,11])for(const file of ['', '/', '/style.css','/app.js','/frame.css'])staticPaths.add(`/day/${day}${file}`);
 for(const file of ['', '/', '/index.html', '/style.css', '/app.js', '/model.js', '/frame.css', '/theme.css', '/assets/social-preview-v1.png', '/captions.vtt', '/transcript.txt', '/code.js', '/code.css', '/code.json', '/code-booth.json', '/assets/poster.jpg', '/assets/Figtree-Regular.ttf', '/assets/Figtree-Bold.ttf', '/assets/Caveat.ttf', '/vendor/hls.min.js', '/vendor/HLS-LICENSE.txt'])staticPaths.add('/day/12'+file);
+staticPaths.add('/day/13/assets/social-preview-v1.png');
 staticPaths.add('/day/12/day-tabs.css');
 staticPaths.add('/day/12/booth-wait.js');
 for (const file of ['', '/', '/index.html']) staticPaths.add('/day/12/premiere' + file);
