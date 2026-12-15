@@ -12,6 +12,8 @@ for(const host of hosts){
 const a=await(await req(NIGHT_PRIMARY,'api/city/join',{})).json();
 const b=await(await req(NIGHT_SECONDARY,'api/city/join',{})).json();
 assert.equal(a.id,b.id);assert.notEqual(a.state.viewer.id,b.state.viewer.id);assert.equal(b.state.shared,true);
+// A join is itself a presence update; respect the server's 200 ms write throttle.
+await new Promise(resolve=>setTimeout(resolve,250));
 await req(NIGHT_SECONDARY,'api/presence',{cursor:[-104.99,39.75],rider:null,mode:'browsing'},b.key);
 for(const host of hosts){
  const s=await(await req(host,'api/state/'+a.id,null,a.key)).json();
