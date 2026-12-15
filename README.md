@@ -93,9 +93,15 @@ Paste a public HTTPS URL to discover a real site as an expanding link map. Selec
 
 Run `npm run dev` and [open Web Garden locally](http://localhost:10426/day/14/), or [explore on Fabric](https://2026.devmaxx-advent.harperfabric.com/day/14/). [Implementation, limits, and verification](examples/day-14-web-garden/README.md). One authoritative node coordinates shared crawl limits.
 
+## Day 15 — Christmas Market
+
+100 fictional Santa Bucks, six Christmas gifts, shared daily stock, a persistent gift sack, and six ways to try to rob Santa. Purchases and refunds use Harper record locks and same-database transactions, with retained receipts and balanced ledger entries. Mrs. Claus keeps the receipt.
+
+Run `INCLUDE_DRAFTS=1 npm run dev` and [open Christmas Market locally](http://localhost:10426/day/15/). [Implementation and verification](examples/day-15-christmas-market/README.md). [Open Christmas Market on Fabric](https://2026.devmaxx-advent.harperfabric.com/day/15/).
+
 ## Status and approach
 
-Days 1 through 14 are published; the remaining tiles are planned. Each day will include source, a runnable demo when ready, design decisions, verification steps, and limitations. AI helps implement and review the work; tests and visible outcomes are the evidence behind the claims.
+Days 1 through 15 are published; the remaining tiles are planned. Each day will include source, a runnable demo when ready, design decisions, verification steps, and limitations. AI helps implement and review the work; tests and visible outcomes are the evidence behind the claims.
 
 Night Shift (Day 13) is a shared city: a real Denver map, Harper-backed driver locations and trips, H3 candidate matching, one shared public city with live visitor cursors, compact ride tracking, and an explicit rider-to-driver phone handoff with Accept and Decline. Run `INCLUDE_DRAFTS=1 npm run dev`, then [play Night Shift locally](http://localhost:10426/day/13/). See [implementation and limits](examples/day-13-night-shift/README.md). Dispatch uses one authoritative Harper node; the other Fabric node forwards requests and live streams to it.
 
@@ -146,7 +152,8 @@ Fabric organization and cluster created for this project:
 | `/day/12/` | Premiere streaming demo |
 | `/day/13/` | Night Shift shared city |
 | `/day/14/` | Web Garden website explorer |
-| `/day/15/` onward | Reserved for unpublished builds |
+| `/day/15/` | Christmas Market |
+| `/day/16/` onward | Reserved for unpublished builds |
 | `/r/:id` | Compatibility redirect for previously created Day 1 links |
 
 Deploy the combined application to the **same cluster and component** as the series grows. No new cluster or hostname per day. Each example uses a distinct database (`advent_day01`, `advent_day02`, etc.) and path prefix. These namespaces prevent accidental naming collisions, not resource or security isolation: all days share cluster capacity and the component deployment lifecycle.

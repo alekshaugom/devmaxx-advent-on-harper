@@ -2,9 +2,15 @@ import { readFile, writeFile, copyFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { format } from 'prettier';
 const root=resolve(import.meta.dirname,'..');
-const examples={1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard',8:'day-08-dispatch',9:'day-09-front-row',10:'day-10-river-atlas',11:'day-11-snowflake-factory',12:'day-12-premiere',13:'day-13-night-shift',14:'day-14-web-garden'};
+const examples={1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard',8:'day-08-dispatch',9:'day-09-front-row',10:'day-10-river-atlas',11:'day-11-snowflake-factory',12:'day-12-premiere',13:'day-13-night-shift',14:'day-14-web-garden',15:'day-15-christmas-market'};
 // Excerpts are extracted from the deployed source, never maintained as parallel implementations.
 const specs={
+15:[
+ ['schema','schema.graphql','Keep the market private',null,null,'Three private tables share one database so financial changes can commit together.','The cookie identifies a server-side wallet; it does not contain a balance.'],
+ ['locks','lib/store.js','Lock, check, then commit',null,null,'Every purchase and refund locks the wallet followed by the selected inventory record.','The default lock scope coordinates replicated tables. Coordination errors never trigger a node-local fallback.'],
+ ['ledger','lib/domain.js','Keep Mrs. Claus’s receipts',null,null,'Bounded idempotency records, full-refund guards and balanced journals preserve money and ownership.','Stock rolls over once per UTC day under its lock; wallet money never refills daily.'],
+ ['routes','resources.js','Recover a missing reply',null,null,'Same-origin cookie-authenticated routes serve the market. The failure exercise delays only a committed response.','The browser recovers with its original request key. A timeout is not proof that the transaction failed.']
+],
 14:[
  ['schema','schema.graphql','Save a private crawl',null,null,'Private Harper tables hold the run, its discovered pages, and shared admission state.','An explicit expiry check protects access; tab session credentials are hashed before storage.'],
  ['destination','lib/crawler.js','Validate the destination','export function normalize','export function domainOf','Restrict URLs to public HTTPS destinations and reject private network addresses.','The fetcher pins a validated DNS address to the TLS connection, rather than trusting a second lookup.'],

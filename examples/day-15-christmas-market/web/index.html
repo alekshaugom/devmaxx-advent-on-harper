@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Christmas Market · Day 15</title>
+    <meta
+      name="description"
+      content="100 Santa Bucks. A market full of gifts. Six ways to try to rob Santa. Real transactions on Harper."
+    />
+    <link rel="canonical" href="https://2026.devmaxx-advent.harperfabric.com/day/15/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Advent on Harper" />
+    <meta property="og:title" content="Christmas Market · Day 15 · Advent on Harper" />
+    <meta property="og:description" content="100 Santa Bucks. Six ways to try to rob Santa. Nice try. Mrs. Claus keeps the receipt." />
+    <meta property="og:url" content="https://2026.devmaxx-advent.harperfabric.com/day/15/" />
+    <meta property="og:image" content="https://2026.devmaxx-advent.harperfabric.com/day/15/assets/social-preview-v1.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1734" />
+    <meta property="og:image:height" content="907" />
+    <meta property="og:image:alt" content="Day 15 Christmas Market: Try to rob Santa. Mrs. Claus holds a receipt beside a snowy Santa &amp; Co. stall, gifts, Santa Bucks, and a golden sleigh, framed in evergreen and gold." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Christmas Market · Day 15 · Advent on Harper" />
+    <meta name="twitter:description" content="100 Santa Bucks. Six ways to try to rob Santa. Mrs. Claus keeps the receipt." />
+    <meta name="twitter:image" content="https://2026.devmaxx-advent.harperfabric.com/day/15/assets/social-preview-v1.png" />
+    <meta name="twitter:image:alt" content="Mrs. Claus guards the receipts at a snowy Christmas Market, with gifts, Santa Bucks, and a golden sleigh." />
+    <link rel="stylesheet" href="/day/15/frame.css" />
+    <link rel="stylesheet" href="/day/15/style.css" />
+    <link rel="stylesheet" href="/day/15/code.css" />
+    <script type="module" src="/day/15/app.js"></script>
+    <script type="module" src="/day/15/code.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="top" aria-label="Main navigation">
+        <div class="brand">
+          Advent on <a href="https://www.harper.fast/">Harper</a>
+        </div>
+        <div class="page-links">
+          <a href="/">Advent hub</a
+          ><a href="#code-walkthrough">Explore the code</a
+          ><a
+            href="https://www.devmaxx.dev/advent/day/15"
+            target="_blank"
+            rel="noreferrer"
+            >DevMax Challenge ↗</a
+          >
+        </div>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">OPEN FOR BUSINESS. PREPARED FOR MISCHIEF.</p>
+          <h1>
+            Christmas<br /><em>Market</em
+            ><span class="title-star" aria-hidden="true">✳</span>
+          </h1>
+          <p class="intro">
+            A little holiday shopping.<br />A little attempted robbery.
+          </p>
+          <p class="hero-detail">
+            Santa gave you 100 bucks. Buy something lovely.<br />Then see if you
+            can outsmart his bookkeeper.
+          </p>
+          <a class="market-link" href="#market">Explore the stalls</a>
+        </div>
+        <div class="village" aria-hidden="true">
+          <div class="moon"></div>
+          <div class="snow s1">·</div>
+          <div class="snow s2">·</div>
+          <div class="snow s3">·</div>
+          <div class="snow s4">·</div>
+          <svg viewBox="0 0 600 420">
+            <defs>
+              <linearGradient id="roof" x2="0" y2="1">
+                <stop stop-color="#a83e3c" />
+                <stop offset="1" stop-color="#682a31" />
+              </linearGradient>
+              <linearGradient id="fir" x2="1" y2="1">
+                <stop stop-color="#42765b" />
+                <stop offset="1" stop-color="#143e35" />
+              </linearGradient>
+            </defs>
+            <ellipse
+              cx="320"
+              cy="366"
+              rx="260"
+              ry="34"
+              fill="#b9d6ca"
+              opacity=".2"
+            />
+            <path d="M26 362Q270 318 580 363L580 400H26Z" fill="#dbe6dd" />
+            <path
+              d="M85 338L117 272H100L126 219H114L146 148L178 219H166L192 272H176L210 338Z"
+              fill="url(#fir)"
+            />
+            <path
+              d="M470 339L495 288H482L505 238H493L520 172L550 238H538L562 288H550L578 339Z"
+              fill="url(#fir)"
+            />
+            <path d="M251 201L336 139L423 201V355H251Z" fill="#a66a4e" />
+            <path
+              d="M229 204L335 120L445 204L429 224L335 153L245 223Z"
+              fill="url(#roof)"
+            />
+            <path
+              d="M229 204L335 120L445 204L437 213L335 137L238 212Z"
+              fill="#f2efdf"
+            />
+            <rect x="371" y="119" width="25" height="45" fill="#a66a4e" />
+            <rect
+              x="367"
+              y="114"
+              width="33"
+              height="11"
+              rx="3"
+              fill="#f2efdf"
+            />
+            <rect
+              x="274"
+              y="244"
+              width="53"
+              height="58"
+              rx="2"
+              fill="#ffd17d"
+            />
+            <path
+              d="M300 244V302M274 272H327"
+              stroke="#704539"
+              stroke-width="6"
+            />
+            <rect
+              x="348"
+              y="238"
+              width="54"
+              height="117"
+              rx="23"
+              fill="#633d34"
+            />
+            <rect
+              x="358"
+              y="251"
+              width="34"
+              height="37"
+              rx="15"
+              fill="#e9b86b"
+            />
+            <circle cx="390" cy="309" r="3" fill="#f1c879" />
+            <rect
+              x="264"
+              y="211"
+              width="145"
+              height="23"
+              rx="3"
+              fill="#163e35"
+              stroke="#c5aa72"
+              stroke-width="0.8"
+            />
+            <text
+              x="336"
+              y="226"
+              text-anchor="middle"
+              font-family="serif"
+              font-size="12"
+              fill="#edd8a3"
+              letter-spacing="3"
+            >
+              SANTA &amp; CO.
+            </text>
+            <path
+              d="M248 207L335 145L428 207"
+              fill="none"
+              stroke="#173c32"
+              stroke-width="2.5"
+              stroke-linejoin="round"
+            />
+            <g fill="#ffd17d">
+              <circle cx="263" cy="200" r="3" />
+              <circle cx="287" cy="183" r="3" />
+              <circle cx="311" cy="166" r="3" />
+              <circle cx="335" cy="149" r="3" />
+              <circle cx="359" cy="165" r="3" />
+              <circle cx="383" cy="181" r="3" />
+              <circle cx="407" cy="197" r="3" />
+            </g>
+            <path d="M150 307L205 269L257 307V363H150Z" fill="#617c69" />
+            <path
+              d="M137 309L204 259L270 309L263 320L204 279L146 320Z"
+              fill="#eee8d6"
+            />
+            <rect x="170" y="318" width="32" height="30" fill="#ffd17d" />
+            <rect x="218" y="319" width="22" height="44" fill="#254a3e" />
+            <rect x="416" y="319" width="37" height="35" fill="#bb5650" />
+            <path
+              d="M435 319V354M416 331H453"
+              stroke="#f1cf88"
+              stroke-width="5"
+            />
+            <rect x="453" y="336" width="29" height="25" fill="#c0a267" />
+            <path d="M468 336V361" stroke="#873a3c" stroke-width="4" />
+            <path
+              d="M312 355Q318 380 397 400H444Q361 365 382 355"
+              fill="#b5c4b4"
+            />
+            <path
+              d="M54 366H552"
+              stroke="#f5f2e6"
+              stroke-width="7"
+              stroke-linecap="round"
+            />
+          </svg>
+          <div class="village-label">
+            EST. A VERY LONG TIME AGO <span>THE NORTH POLE</span>
+          </div>
+        </div>
+      </section>
+      <section class="wallet-bar" aria-label="Your wallet">
+        <div>
+          <span class="coin">S</span>
+          <div>
+            <span class="label">YOUR SANTA BUCKS</span
+            ><strong id="balance">— <small>SB</small></strong>
+          </div>
+        </div>
+        <p>Real transactions.<br /><strong>Very pretend money.</strong></p>
+        <div>
+          <span class="label">NEXT DELIVERY · MIDNIGHT UTC</span
+          ><strong class="countdown" id="restock">Loading the sleigh…</strong>
+        </div>
+        <a href="#sack" class="sack-link"
+          >Your gift sack <span id="sack-count">0</span></a
+        >
+      </section>
+      <p id="error" role="alert" hidden></p>
+      <section id="market">
+        <div class="section-top">
+          <div>
+            <p class="eyebrow">THE STALLS</p>
+            <h2>Good things. Limited quantities.</h2>
+          </div>
+          <p>
+            Shared stock for every visitor.<br />When it’s gone, the elves need
+            a night.
+          </p>
+        </div>
+        <div id="products" class="products" aria-live="polite">
+          <p class="loading">The elves are opening the stalls…</p>
+        </div>
+      </section>
+      <section class="mischief" id="mischief">
+        <div class="mischief-heading">
+          <div>
+            <p class="eyebrow">THE NAUGHTY LIST IS ACCEPTING APPLICATIONS</p>
+            <h2>Try to rob Santa.</h2>
+            <p>
+              Double-spend. Race a refund. Lose a receipt.<br />These buttons
+              send real, bounded requests to Harper.
+            </p>
+          </div>
+          <div class="claus">
+            <span aria-hidden="true">❧</span>
+            <blockquote>
+              “Nice try. <br />Mrs. Claus keeps <br />the receipt.”
+            </blockquote>
+            <small>SANTA, HEAD OF LOSS PREVENTION</small>
+          </div>
+        </div>
+        <div class="attack-settings">
+          <label for="target">Your target</label
+          ><select id="target" aria-label="Gift to target"></select
+          ><span
+            >Purchases spend your Santa Bucks. Successful gifts are
+            refundable.</span
+          >
+        </div>
+        <div class="challenges">
+          <button data-attack="repeat">
+            <span>01 / THE DOUBLE TAP</span><strong>Caffeinated elf</strong
+            ><small>8 requests. One checkout key.</small></button
+          ><button data-attack="spend">
+            <span>02 / THE EMPTY WALLET</span><strong>Spend it twice</strong
+            ><small>8 different checkouts, all at once.</small></button
+          ><button data-attack="last">
+            <span>03 / THE SLEIGH HEIST</span><strong>Grab the last one</strong
+            ><small>8 attempts at today’s golden sleigh.</small></button
+          ><button data-attack="refund">
+            <span>04 / THE RETURN POLICY</span><strong>Refund avalanche</strong
+            ><small>8 refunds for your newest gift.</small></button
+          ><button data-attack="race">
+            <span>05 / THE CHRISTMAS SHUFFLE</span
+            ><strong>Buy. Refund. Repeat.</strong
+            ><small>Race a purchase against a refund.</small></button
+          ><button data-attack="lost">
+            <span>06 / THE MISSING RECEIPT</span><strong>Blame the Wi-Fi</strong
+            ><small>Drop the reply. Recover the checkout.</small>
+          </button>
+        </div>
+        <div id="report" class="report" role="status">
+          <span class="report-icon">⌁</span>
+          <div>
+            <strong>Mrs. Claus is ready when you are.</strong>
+            <p>
+              Pick a trick. We’ll show the requests and what actually happened.
+            </p>
+          </div>
+        </div>
+        <button id="recover" hidden>Recover interrupted checkout</button>
+        <details id="request-details" hidden>
+          <summary>Inspect the actual request results</summary>
+          <div id="request-results"></div>
+        </details>
+      </section>
+      <section id="sack" class="sack-section">
+        <div class="section-top">
+          <div>
+            <p class="eyebrow">SIGNED, SEALED, DELIGHTFULLY YOURS</p>
+            <h2>Your gift sack</h2>
+          </div>
+          <p>
+            Return a gift to get your bucks back.<br />One receipt. One refund.
+            No exceptions.
+          </p>
+        </div>
+        <div id="orders" class="orders">
+          <p class="empty">Your sack is waiting for something lovely.</p>
+        </div>
+      </section>
+      <section id="books" class="books">
+        <div class="section-top">
+          <div>
+            <p class="eyebrow">MRS. CLAUS’S DESK</p>
+            <h2>Every Santa Buck accounted for.</h2>
+          </div>
+          <span id="audit" class="audit">Checking the books…</span>
+        </div>
+        <div class="ledger-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Receipt</th>
+                <th>Movement</th>
+                <th>Your wallet</th>
+                <th>Other account</th>
+                <th>Balance check</th>
+              </tr>
+            </thead>
+            <tbody id="ledger"></tbody>
+          </table>
+        </div>
+        <p class="fineprint">
+          Amounts are stored as whole cents. Each movement has equal and
+          opposite entries. Refunds add a reversal; they never erase the
+          purchase.
+        </p>
+      </section>
+      <section class="explanation-grid">
+        <article>
+          <p class="eyebrow">HOW THE MARKET WORKS</p>
+          <h3>A lock before a look.</h3>
+          <p>
+            Harper locks your wallet and the gift’s inventory before checking
+            funds and stock. The receipt, wallet, inventory, and ledger commit
+            together. Competing requests wait their turn.
+          </p>
+        </article>
+        <article>
+          <p class="eyebrow">WHAT THE COOKIE DOES</p>
+          <h3>Your wallet stays with you.</h3>
+          <p>
+            A private browser cookie identifies your server-side wallet. Your
+            100 Santa Bucks do not refill tomorrow. Clearing cookies loses
+            access and creates a new visitor; anonymous play cannot prevent
+            that.
+          </p>
+        </article>
+        <article>
+          <p class="eyebrow">A SMALL, REAL EXPERIMENT</p>
+          <h3>Pretend bucks. Actual discipline.</h3>
+          <p>
+            No cards, Stripe, or real payments. Stock refreshes on the first
+            action after midnight UTC. Returns rejoin current stock. Views
+            refresh every four seconds. Coordination failures pause
+            transactions.
+          </p>
+        </article>
+      </section>
+      <section id="code-walkthrough" data-code-walkthrough="15"></section>
+      <footer>
+        <span>CHRISTMAS MARKET · DAY 15 · BUILT ON HARPER</span
+        ><a href="/">Back to the Advent calendar</a>
+        <p>
+          One browser wallet · 40 lifetime purchases · 120 checkout attempts
+          plus refunds · 1,000 wallets in this bounded demo.
+        </p>
+      </footer>
+    </main>
+    <div id="toast" role="status" hidden></div>
+    <svg
+      class="symbol-library"
+      aria-hidden="true"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+        <symbol id="art-house" viewBox="0 0 160 130">
+          <path d="M35 62L80 25L125 62V117H35Z" fill="#c88e59" />
+          <path
+            d="M22 65L80 15L138 65"
+            fill="none"
+            stroke="#fff3dc"
+            stroke-width="13"
+            stroke-linejoin="round"
+          />
+          <rect x="67" y="79" width="26" height="38" rx="13" fill="#6c3a30" />
+          <rect x="43" y="72" width="18" height="20" rx="3" fill="#f8db86" />
+          <rect x="101" y="72" width="18" height="20" rx="3" fill="#f8db86" />
+          <path
+            d="M39 105H60M101 105H122"
+            stroke="#fff3dc"
+            stroke-width="6"
+            stroke-linecap="round"
+          />
+          <circle cx="80" cy="54" r="10" fill="#c75046" />
+          <circle cx="49" cy="46" r="4" fill="#ce5b53" />
+          <circle cx="112" cy="46" r="4" fill="#759c75" />
+        </symbol>
+        <symbol id="art-mittens" viewBox="0 0 160 130">
+          <path
+            d="M29 92V47Q29 27 48 27Q67 27 67 47V61Q82 47 87 60Q90 69 78 82L66 97Z"
+            fill="#bc4a49"
+          />
+          <path
+            d="M88 98V55Q88 35 107 35Q126 35 126 55V67Q141 54 146 68Q147 78 132 90L126 105Z"
+            fill="#a53a3e"
+          />
+          <path
+            d="M27 93L68 97L65 115L25 110ZM87 98L129 105L126 123L84 116Z"
+            fill="#f6e7cb"
+          />
+          <path
+            d="M38 63H59M49 52V74M99 73H119M109 62V84"
+            stroke="#f3d8aa"
+            stroke-width="4"
+          />
+          <path
+            d="M35 114Q39 132 81 121"
+            fill="none"
+            stroke="#d9c4a1"
+            stroke-width="3"
+          />
+        </symbol>
+        <symbol id="art-deer" viewBox="0 0 160 130">
+          <path
+            d="M59 49L46 19M47 24L33 17M46 26L53 13M102 49L114 19M113 24L127 17M113 26L106 13"
+            stroke="#a17a4f"
+            stroke-width="7"
+            stroke-linecap="round"
+          />
+          <path
+            d="M58 59Q29 33 30 58Q35 77 59 73M102 59Q131 33 130 58Q125 77 101 73"
+            fill="#b38b5d"
+          />
+          <path d="M51 58Q80 32 109 58L102 100Q80 131 58 100Z" fill="#c39c6b" />
+          <ellipse cx="80" cy="98" rx="23" ry="18" fill="#e1c698" />
+          <circle cx="65" cy="75" r="4" fill="#293c34" />
+          <circle cx="96" cy="75" r="4" fill="#293c34" />
+          <ellipse cx="80" cy="92" rx="12" ry="10" fill="#bf4543" />
+          <path d="M62 116L97 115" stroke="#4c795d" stroke-width="10" />
+        </symbol>
+        <symbol id="art-globe" viewBox="0 0 160 130">
+          <circle
+            cx="80"
+            cy="59"
+            r="45"
+            fill="#c1dedc"
+            fill-opacity=".65"
+            stroke="#e5f3ee"
+            stroke-width="3"
+          />
+          <path d="M48 87Q80 74 112 87" fill="#eff4e5" />
+          <path d="M80 31L58 63H66L52 83H108L93 63H102Z" fill="#41765f" />
+          <path
+            d="M61 23Q43 30 41 49"
+            stroke="#fff"
+            stroke-width="5"
+            stroke-linecap="round"
+            fill="none"
+          />
+          <circle cx="110" cy="46" r="3" fill="#fff" />
+          <circle cx="51" cy="62" r="3" fill="#fff" />
+          <path d="M49 99H111L119 120H41Z" fill="#b5945d" />
+          <path d="M48 105H112" stroke="#e1c894" stroke-width="4" />
+        </symbol>
+        <symbol id="art-train" viewBox="0 0 160 130">
+          <path d="M35 57H84V99H28V70Q28 57 35 57Z" fill="#4d806b" />
+          <rect x="83" y="34" width="41" height="65" rx="3" fill="#bc514c" />
+          <path
+            d="M76 34H131"
+            stroke="#e9cb89"
+            stroke-width="8"
+            stroke-linecap="round"
+          />
+          <rect x="92" y="45" width="23" height="25" fill="#f9d787" />
+          <rect x="42" y="37" width="14" height="22" fill="#bb975e" />
+          <path d="M37 37H61" stroke="#bb975e" stroke-width="6" />
+          <path d="M23 98H134" stroke="#e9cb89" stroke-width="8" />
+          <circle
+            cx="47"
+            cy="108"
+            r="12"
+            fill="#294137"
+            stroke="#e9cb89"
+            stroke-width="4"
+          />
+          <circle
+            cx="108"
+            cy="108"
+            r="12"
+            fill="#294137"
+            stroke="#e9cb89"
+            stroke-width="4"
+          />
+          <path
+            d="M49 24Q41 12 56 12M63 20Q71 7 82 14"
+            fill="none"
+            stroke="#fff1d9"
+            stroke-width="5"
+            stroke-linecap="round"
+          />
+        </symbol>
+        <symbol id="art-sleigh" viewBox="0 0 160 130">
+          <path
+            d="M21 66Q28 98 60 98H104Q132 98 136 55Q120 68 115 49H100V79H57Q47 50 28 50Z"
+            fill="#d5aa5a"
+          />
+          <path
+            d="M21 66Q47 67 57 84H112"
+            stroke="#f3d590"
+            stroke-width="5"
+            fill="none"
+          />
+          <path
+            d="M51 99V111M111 95V111M27 114H129Q146 113 145 98"
+            stroke="#efd69c"
+            stroke-width="6"
+            fill="none"
+            stroke-linecap="round"
+          />
+          <rect x="64" y="45" width="32" height="33" fill="#b94b46" />
+          <path d="M80 45V78M64 57H96" stroke="#f1d79b" stroke-width="4" />
+          <path
+            d="M80 45Q55 22 59 40Q64 47 80 45Q104 25 99 41Q91 48 80 45"
+            stroke="#f1d79b"
+            fill="none"
+            stroke-width="3"
+          />
+        </symbol>
+      </defs>
+    </svg>
+  </body>
+</html>

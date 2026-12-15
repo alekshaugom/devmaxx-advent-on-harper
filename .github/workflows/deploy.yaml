@@ -88,6 +88,9 @@ jobs:
           curl --fail --silent --show-error https://2026.devmaxx-advent.harperfabric.com/day/9/assets/social-preview-v1.png > /dev/null
           curl --fail --silent --show-error https://2026.devmaxx-advent.harperfabric.com/day/10/assets/social-preview-v1.png > /dev/null
 
+      - name: Verify live Christmas Market and social preview
+        run: node scripts/day15-live-check.mjs
+
       - name: Verify live Snowflake Factory
         run: |
           curl --fail --silent --show-error https://2026.devmaxx-advent.harperfabric.com/day/11/assets/social-preview-v1.png > /dev/null

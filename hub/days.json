@@ -169,8 +169,15 @@
   },
   {
     "day": 15,
-    "title": "Payments",
-    "status": "planned"
+    "title": "Christmas Market",
+    "status": "published",
+    "example": "day-15-christmas-market",
+    "summary": "100 Santa Bucks, shared Christmas gifts, and real transaction challenges. Mrs. Claus keeps the receipt.",
+    "capabilities": [
+      "Record locks",
+      "Balanced ledger",
+      "Atomic transactions"
+    ]
   },
   {
     "day": 16,

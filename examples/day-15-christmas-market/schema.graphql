@@ -1,0 +1,13 @@
+# Private tables. All financial and inventory writers use record locks.
+type ChristmasWallet @table(database: "advent_day15") {
+  id: ID @primaryKey
+  payload: String
+}
+type ChristmasStock @table(database: "advent_day15") {
+  id: ID @primaryKey
+  payload: String
+}
+type ChristmasRegistry @table(database: "advent_day15") {
+  id: ID @primaryKey
+  count: Int
+}

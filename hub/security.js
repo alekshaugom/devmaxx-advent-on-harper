@@ -52,13 +52,16 @@ for(const day of [5,6,7,8,9,10,11])for(const file of ['', '/', '/style.css','/ap
 for(const file of ['', '/', '/index.html', '/style.css', '/app.js', '/model.js', '/frame.css', '/theme.css', '/assets/social-preview-v1.png', '/captions.vtt', '/transcript.txt', '/code.js', '/code.css', '/code.json', '/code-booth.json', '/assets/poster.jpg', '/assets/Figtree-Regular.ttf', '/assets/Figtree-Bold.ttf', '/assets/Caveat.ttf', '/vendor/hls.min.js', '/vendor/HLS-LICENSE.txt'])staticPaths.add('/day/12'+file);
 staticPaths.add('/day/13/assets/social-preview-v1.png');
 staticPaths.add('/day/14/assets/social-preview-v1.png');
+staticPaths.add('/day/15/assets/social-preview-v1.png');
 staticPaths.add('/day/12/day-tabs.css');
 staticPaths.add('/day/12/booth-wait.js');
 for (const file of ['', '/', '/index.html']) staticPaths.add('/day/12/premiere' + file);
 for (const file of ['', '/', '/index.html', '/booth.css', '/booth.js', '/prompts.js', '/draft.js', '/availability.js']) staticPaths.add('/day/12/booth' + file);
 for(const file of ['', '/', '/index.html', '/app.js', '/style.css', '/frame.css', '/code.css', '/code.js', '/code.json', '/vendor/maplibre-gl.mjs', '/vendor/maplibre-gl-shared.mjs', '/vendor/maplibre-gl-worker.mjs', '/vendor/maplibre-gl.css', '/vendor/LICENSE.txt'])staticPaths.add('/day/13'+file);
 for(const file of ['', '/', '/index.html', '/app.js', '/style.css', '/graph3d.js', '/frame.css', '/theme.css', '/code.css', '/code.js', '/code.json'])staticPaths.add('/day/14'+file);
+for(const file of ['', '/', '/index.html', '/app.js', '/style.css', '/frame.css', '/code.js', '/code.css', '/code.json'])staticPaths.add('/day/15'+file);
 export function requestClass(request) {
+  if(request.pathname.startsWith('/day/15/api/'))return request.method==='POST'?'marketWrite':'marketRead';
   if(request.pathname.startsWith('/day/14/api/'))return request.method==='POST'?'explorerWrite':'explorerRead';
   if(request.pathname==='/day/13/api/presence')return 'nightPresence';
   if(request.pathname==='/day/13/api/city/join')return 'nightJoin';
@@ -90,6 +93,8 @@ export function requestClass(request) {
 export function installSecurity(server) {
   // Separate counters and concurrency pools: browsing cannot consume write capacity.
   const policies = {
+    marketWrite:{admit:createLimiter({clientLimit:120,totalLimit:600}),active:0,concurrent:24,label:'Christmas Market actions'},
+    marketRead:{admit:createLimiter({clientLimit:120,totalLimit:900}),active:0,concurrent:24,label:'Christmas Market reads'},
     explorerWrite:{admit:createLimiter({clientLimit:30,totalLimit:120}),active:0,concurrent:8,label:'explorer actions'},
     explorerRead:{admit:createLimiter({clientLimit:180,totalLimit:1200}),active:0,concurrent:16,label:'explorer reads'},
     boothWrite:{admit:createLimiter({clientLimit:20,totalLimit:60}),active:0,concurrent:2,label:'booth requests'},
@@ -152,7 +157,7 @@ export function installSecurity(server) {
           const bytes=await boundedBody(original,maxBody,booth?20000:5000);
           let parsed;try {parsed=JSON.parse(bytes.toString('utf8'));}catch{return reply(400,'Provide valid JSON.');}
           let clean;
-          if(path.startsWith('/day/14/api/') || path.startsWith('/day/13/api/') || path.startsWith('/day/12/api/booth/') || path==='/day/12/api/measurements' || path==='/day/11/api/generate' || path==='/day/10/api/search' || /^\/day\/[56789]\/api\/[a-z]+$/.test(path)) {
+          if(path.startsWith('/day/15/api/') || path.startsWith('/day/14/api/') || path.startsWith('/day/13/api/') || path.startsWith('/day/12/api/booth/') || path==='/day/12/api/measurements' || path==='/day/11/api/generate' || path==='/day/10/api/search' || /^\/day\/[56789]\/api\/[a-z]+$/.test(path)) {
             if(!parsed || typeof parsed!=='object' || Array.isArray(parsed))return reply(400,'Send a JSON object.');
             clean=parsed; // Each weekend resource validates and allowlists its own fields.
           } else if(/^\/day\/4\/api\/(create|sample|delete|list)$/.test(path)) {
