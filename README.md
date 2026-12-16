@@ -99,9 +99,15 @@ Run `npm run dev` and [open Web Garden locally](http://localhost:10426/day/14/),
 
 Run `INCLUDE_DRAFTS=1 npm run dev` and [open Christmas Market locally](http://localhost:10426/day/15/). [Implementation and verification](examples/day-15-christmas-market/README.md). [Open Christmas Market on Fabric](https://2026.devmaxx-advent.harperfabric.com/day/15/).
 
+## Day 16 — Santa’s Workshop (local draft)
+
+Two browser-simulated assembly lines turn fabric into teddy bears and logs into wooden toys, then share one present wrapper. Tune nine machines, watch queues grow, allocate cooling, and clear jams. A real Harper pipeline accepts sensor batches, persists a backlog, processes readings in the background, and maintains minute/hour rollups. Disconnect telemetry, pause processing, or interrupt a worker after saving to inspect recovery and duplicate protection.
+
+Run `INCLUDE_DRAFTS=1 npm run dev` and [review Santa’s Workshop locally](http://localhost:10426/day/16/). The page uses the shared daily frame and a source-derived walkthrough that explicitly separates browser simulation from Harper processing. See [implementation, limits, and verification](examples/day-16-workshop/README.md). [Open Santa’s Workshop on Fabric](https://2026.devmaxx-advent.harperfabric.com/day/16/).
+
 ## Status and approach
 
-Days 1 through 15 are published; the remaining tiles are planned. Each day will include source, a runnable demo when ready, design decisions, verification steps, and limitations. AI helps implement and review the work; tests and visible outcomes are the evidence behind the claims.
+Days 1 through 16 are published; the remaining tiles are planned. Each day will include source, a runnable demo when ready, design decisions, verification steps, and limitations. AI helps implement and review the work; tests and visible outcomes are the evidence behind the claims.
 
 Night Shift (Day 13) is a shared city: a real Denver map, Harper-backed driver locations and trips, H3 candidate matching, one shared public city with live visitor cursors, compact ride tracking, and an explicit rider-to-driver phone handoff with Accept and Decline. Run `INCLUDE_DRAFTS=1 npm run dev`, then [play Night Shift locally](http://localhost:10426/day/13/). See [implementation and limits](examples/day-13-night-shift/README.md). Dispatch uses one authoritative Harper node; the other Fabric node forwards requests and live streams to it.
 
@@ -153,7 +159,8 @@ Fabric organization and cluster created for this project:
 | `/day/13/` | Night Shift shared city |
 | `/day/14/` | Web Garden website explorer |
 | `/day/15/` | Christmas Market |
-| `/day/16/` onward | Reserved for unpublished builds |
+| `/day/16/` | Santa’s Workshop metrics pipeline |
+| `/day/17/` onward | Reserved for unpublished builds |
 | `/r/:id` | Compatibility redirect for previously created Day 1 links |
 
 Deploy the combined application to the **same cluster and component** as the series grows. No new cluster or hostname per day. Each example uses a distinct database (`advent_day01`, `advent_day02`, etc.) and path prefix. These namespaces prevent accidental naming collisions, not resource or security isolation: all days share cluster capacity and the component deployment lifecycle.

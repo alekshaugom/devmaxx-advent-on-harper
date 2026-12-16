@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Santa’s Workshop · Day 16 on Harper</title>
+    <meta
+      name="description"
+      content="Two assembly lines. Nine machines. One very real metrics pipeline. Keep Santa’s workshop moving with live telemetry on Harper."
+    />
+    <link rel="stylesheet" href="/day/16/frame.css" />
+    <link rel="stylesheet" href="/day/16/style.css" />
+    <link rel="stylesheet" href="/day/16/code.css" />
+    <script type="module" src="/day/16/app.js"></script>
+    <script type="module" src="/day/16/code.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#workshop">Skip to the workshop</a>
+    <header class="site-header">
+      <nav class="top" aria-label="Main navigation">
+        <div class="brand">
+          Advent on <a href="https://www.harper.fast/">Harper</a>
+        </div>
+        <div class="page-links">
+          <a href="/">Advent hub</a
+          ><a href="#code-walkthrough">Explore the code</a
+          ><a
+            href="https://www.devmaxx.dev/advent/day/16"
+            target="_blank"
+            rel="noreferrer"
+            >DevMax Challenge ↗</a
+          >
+        </div>
+      </nav>
+    </header>
+    <main class="day-main">
+      <section class="intro">
+        <div>
+          <p class="eyebrow">
+            DAY 16 / METRICS PIPELINE / NORTH POLE OPERATIONS
+          </p>
+          <h1>Small toys.<br /><em>Big bottlenecks.</em></h1>
+          <p class="lede">
+            Welcome to Santa’s workshop. Turn the dials, follow the queues,<br
+              class="desktop"
+            />
+            and get the presents out before the machines give up.
+          </p>
+        </div>
+        <aside class="intro-note">
+          <span class="note-top">A NOTE FROM THE FLOOR MANAGER</span>
+          <h2>Faster isn’t always<br />more productive.</h2>
+          <p>
+            Two assembly lines meet at one wrapper. Watch the readings. Find the
+            bottleneck. Try not to melt the bears.
+          </p>
+          <div class="tags">
+            <span>DURABLE INGESTION</span><span>SAFE REPLAY</span
+            ><span>ROLLUPS</span>
+          </div>
+          <span class="connection"
+            >Simulated machines. Real Harper telemetry.<br />Play the floor.
+            Inspect every reading.</span
+          >
+        </aside>
+      </section>
+      <section id="workshop" aria-labelledby="workshop-title">
+        <div class="section-heading">
+          <div class="panel-title">
+            <span class="section-number">01</span>
+            <h2 id="workshop-title">The workshop floor</h2>
+          </div>
+          <p>
+            Drag the machine dials · tap − / + · pause a station to build a
+            queue
+          </p>
+        </div>
+        <div class="lab workshop-shell">
+          <div class="shift-bar">
+            <div class="shift-label">
+              <span class="status-dot" id="shift-dot"></span
+              ><strong id="shift-state">THE ELVES ARE READY</strong
+              ><span id="elapsed">00:00</span>
+            </div>
+            <div class="order">
+              <span>SANTA’S ORDER</span
+              ><strong id="bear-order">0 / 60 bears</strong
+              ><strong id="wood-order">0 / 40 toys</strong>
+            </div>
+            <button id="start" class="primary">Start the shift ↗</button
+            ><button id="pause-factory" hidden>Pause factory</button>
+          </div>
+          <div class="floor">
+            <div class="floor-world">
+              <canvas
+                id="factory"
+                width="1320"
+                height="640"
+                aria-label="Animated workshop: fabric cutting, stitching, stuffing and boxing; log milling, component cutting, assembly and boxing; both feed present wrapping."
+              ></canvas>
+              <div
+                id="floor-controls"
+                aria-label="Controls on the factory floor"
+              ></div>
+            </div>
+          </div>
+          <div
+            id="machine-tabs"
+            class="machine-tabs"
+            role="group"
+            aria-label="Select a machine"
+          ></div>
+          <div class="floor-footer">
+            <span id="floor-alert" role="status"
+              >Start a shift, then select a machine. Each workpiece represents
+              one toy kit.</span
+            ><span id="energy">0.00 kWh · simulated</span>
+          </div>
+        </div>
+        <div class="operator-grid">
+          <section class="panel machine-panel" aria-labelledby="machine-title">
+            <div class="panel-top">
+              <span class="eyebrow" id="machine-number"
+                >STATION 01 · BEAR WORKS</span
+              ><span id="machine-status" class="badge">Ready</span>
+            </div>
+            <h3 id="machine-title">Fabric cutter</h3>
+            <p id="machine-desc">
+              Fabric rolls become the pieces for one bear.
+            </p>
+            <label class="speed-label" for="speed"
+              >Machine speed <strong id="speed-value">100%</strong></label
+            ><input
+              type="range"
+              id="speed"
+              min="0"
+              max="200"
+              step="10"
+              value="100"
+            />
+            <div class="range-labels">
+              <span>Stopped</span><span>Nominal</span><span>Overdrive</span>
+            </div>
+            <div class="machine-actions">
+              <button id="cooling" aria-pressed="false">❄ Cooling off</button
+              ><button id="pause-machine">Pause machine</button
+              ><button id="jam">Jam conveyor</button
+              ><button id="repair" disabled>Clear & repair</button>
+            </div>
+            <div class="cooling-budget">
+              <span>COOLING CIRCUIT</span
+              ><strong id="coolers">0 / 3 stations</strong>
+              <p>Three cooling connections. Choose where they matter most.</p>
+            </div>
+            <label class="priority" for="priority"
+              >Wrapper priority
+              <select id="priority">
+                <option value="alternate">Alternate lines</option>
+                <option value="bear">Bears first</option>
+                <option value="wood">Wooden toys first</option>
+              </select></label
+            >
+          </section>
+          <section class="panel monitor" aria-labelledby="monitor-title">
+            <div class="panel-top">
+              <span class="eyebrow">FROM THE HARPER METRIC STORE</span
+              ><span id="freshness" class="badge">Waiting for readings</span>
+            </div>
+            <h3 id="monitor-title">Fabric cutter · live readings</h3>
+            <p id="telemetry-notice" class="error" hidden>Your Harper session expired. Reconnect to start a fresh readings history and clear the old unsent buffer. Your machines and workshop progress stay as they are.</p>
+            <button id="reconnect-readings" class="primary" hidden>Reconnect live readings</button>
+            <div class="reading-grid">
+              <div>
+                <span>TEMPERATURE</span><strong id="temperature">—</strong
+                ><small>°C · shutdown at 96</small>
+              </div>
+              <div>
+                <span>INPUT QUEUE</span><strong id="queue">—</strong
+                ><small>kits · capacity 24</small>
+              </div>
+              <div>
+                <span>GOOD OUTPUT</span><strong id="output">—</strong
+                ><small>units / min · sampled</small>
+              </div>
+              <div>
+                <span>REJECTS</span><strong id="rejects">—</strong
+                ><small>cumulative units</small>
+              </div>
+            </div>
+            <div class="chart-toolbar">
+              <label for="metric"
+                >Plot
+                <select id="metric">
+                  <option value="temperature">Temperature · °C</option>
+                  <option value="queue">Input queue · kits</option>
+                  <option value="power">Power · kW</option>
+                </select></label
+              ><label for="resolution"
+                ><select id="resolution" aria-label="Chart resolution">
+                  <option value="raw">Raw · last 120 frames</option>
+                  <option value="minute">Minute rollups</option>
+                  <option value="hour">Hourly rollups</option>
+                </select></label
+              >
+            </div>
+            <svg
+              id="chart"
+              viewBox="0 0 600 150"
+              role="img"
+              aria-label="Stored machine readings over collection time"
+            ></svg>
+            <p id="chart-note" class="field-note">
+              Chart readings appear only after Harper has saved and processed
+              them.
+            </p>
+          </section>
+        </div>
+      </section>
+      <section class="pipeline-section" id="pipeline">
+        <div class="section-heading">
+          <div class="panel-title">
+            <span class="section-number">02</span>
+            <h2>Follow the readings. Break the connection.</h2>
+          </div>
+          <p>The factory can keep working while its dashboard falls behind.</p>
+        </div>
+        <div class="lab pipeline-lab">
+          <div class="pipeline-flow">
+            <div>
+              <span class="stage-icon">⌁</span><small>BROWSER SENSORS</small
+              ><strong id="collected">0</strong><span>frames collected</span>
+            </div>
+            <i>→</i>
+            <div id="wire-stage">
+              <span class="stage-icon">↯</span><small>LOCAL BUFFER</small
+              ><strong id="buffered">0 / 120</strong
+              ><span id="wire-status">Wire connected</span>
+            </div>
+            <i>→</i>
+            <div>
+              <span class="stage-icon">▤</span><small>HARPER LOG</small
+              ><strong id="pending">0</strong><span>awaiting checkpoint</span>
+            </div>
+            <i>→</i>
+            <div>
+              <span class="stage-icon">⚙</span><small>PROCESSOR</small
+              ><strong id="processor">4 / sec</strong
+              ><span id="processor-status">Ready</span>
+            </div>
+            <i>→</i>
+            <div>
+              <span class="stage-icon">▥</span><small>METRIC STORE</small
+              ><strong id="stored">0</strong><span>unique saved frames</span>
+            </div>
+          </div>
+          <div class="pipeline-controls">
+            <button id="wire" aria-pressed="false">Cut telemetry wire</button
+            ><button id="processing" aria-pressed="false">
+              Pause processing</button
+            ><button id="crash">Interrupt worker after save</button
+            ><label
+              >Processing capacity
+              <select id="capacity">
+                <option value="1">1 frame / second</option>
+                <option value="4" selected>4 frames / second</option>
+                <option value="8">8 frames / second</option>
+              </select></label
+            >
+          </div>
+          <div class="receipt">
+            <div>
+              <span>ACCEPTED BY HARPER</span><strong id="accepted">0</strong>
+            </div>
+            <div><span>OLDEST PENDING</span><strong id="lag">0s</strong></div>
+            <div><span>SAFE REPLAYS</span><strong id="replays">0</strong></div>
+            <div><span>BROWSER LOSS</span><strong id="lost">0</strong></div>
+            <div>
+              <span>ACCOUNTING CHECK</span
+              ><strong id="accounting">Not started</strong>
+            </div>
+          </div>
+          <p class="pipeline-note">
+            One frame = nine machines × six metrics. Sources sample once a
+            second; the dashboard polls Harper every two seconds. The buffer
+            holds 120 frames in this tab’s session storage. Closing the tab can
+            lose unsent readings.
+          </p>
+          <div id="events" class="events" aria-live="polite">
+            <span>Worker events will appear here.</span>
+          </div>
+        </div>
+        <p id="connection-error" class="error" role="alert" hidden></p>
+      </section>
+      <section class="experiments">
+        <div class="section-heading">
+          <div class="panel-title">
+            <span class="section-number">03</span>
+            <h2>Three little ways to cause a big problem.</h2>
+          </div>
+        </div>
+        <div class="experiment-grid">
+          <article>
+            <span class="experiment-label">THE BOTTLENECK</span>
+            <h3>Bury the stitcher.</h3>
+            <p>
+              Turn the fabric cutter to 200%, leave stitching at 70%, and watch
+              its queue. More cutting does not mean more finished bears. Slow
+              the source or accelerate and cool the bottleneck.
+            </p>
+            <button id="bottleneck">Set up the bottleneck ↗</button>
+          </article>
+          <article>
+            <span class="experiment-label">THE MISSING WIRE</span>
+            <h3>Keep working in the dark.</h3>
+            <p>
+              Cut telemetry. Machines continue, but readings become stale.
+              Reconnect before the 120-frame buffer fills. Old readings retain
+              their collection times when they arrive.
+            </p>
+          </article>
+          <article>
+            <span class="experiment-label">THE RECOVERY</span>
+            <h3>Give the worker headroom.</h3>
+            <p>
+              Pause processing for 20 seconds. Resume at one frame per second:
+              new work leaves little catch-up capacity. Switch to eight and
+              watch the queue drain. Interrupt after saving to verify safe
+              replay.
+            </p>
+          </article>
+        </div>
+      </section>
+      <section class="learning-grid">
+        <article class="panel">
+          <span class="eyebrow">LABEL CARDINALITY</span>
+          <h3>A label is a multiplier.</h3>
+          <p class="field-note">
+            This workshop uses 9 fixed machine IDs × 6 metrics =
+            <strong>54 series per shift</strong>. Add a unique toy ID and every
+            toy can create another set of series. Individual toy details belong
+            in events, not metric labels.
+          </p>
+          <label for="toy-labels"
+            >Hypothetical distinct toy IDs
+            <input
+              id="toy-labels"
+              type="range"
+              min="0"
+              max="5"
+              step="1"
+              value="0"
+          /></label>
+          <p id="cardinality" class="cardinality">
+            54 series · about 162 KB of index memory
+          </p>
+          <p class="field-note">
+            Planning model only: 3 KB per series. Not a measurement of Harper
+            memory. The real endpoint rejects additional labels.
+          </p>
+        </article>
+        <article class="panel">
+          <span class="eyebrow">ROLLUPS WITHOUT LYING</span>
+          <h3>Keep the sum. Keep the count.</h3>
+          <p class="field-note">
+            Harper stores count, sum, min and max for each machine metric in
+            minute and hourly buckets. The average is sum ÷ count; replay never
+            adds a point twice. Late frames update their original
+            collection-time bucket.
+          </p>
+          <div id="rollup-proof" class="rollup-proof">
+            Start the workshop to inspect an actual temperature rollup.
+          </div>
+          <p class="field-note">
+            Production and reject readings are cumulative counters: their
+            averages are not totals. The output rate uses counter differences.
+            This demo does not calculate p99 from averages.
+          </p>
+        </article>
+      </section>
+      <section class="scope-note">
+        <h3>What’s real, what’s simulated, and where this stops.</h3>
+        <p>
+          Factory physics, power, toys, queues and faults are browser
+          simulation. Accepted frames, persistent buffering, worker checkpoints,
+          duplicate protection and chart aggregates run in Harper. A shift holds
+          at most 1,800 frames, 300 uncheckpointed frames, 120 raw frames and
+          one hour of rollups; it expires after one hour. The bounded demo
+          stores a shift in one locked private record, not a distributed Kafka
+          cluster. Its log and metric store share a storage failure domain.
+          Pausing processing does not simulate the loss of the entire Harper
+          database. Browser activity pauses in background tabs. No real servers
+          or production telemetry are monitored.
+        </p>
+      </section>
+      <details class="production-notes">
+        <summary>How this grows into a production metrics pipeline</summary>
+        <p>
+          The local shift is intentionally one bounded transactional record. At
+          larger scale, put ingestion behind an independently durable
+          partitioned log, choose a stable partition key from the series
+          identity, and assign each partition to one active consumer in its
+          group. Store points under a unique series-and-timestamp key, then
+          checkpoint only after the write succeeds. Add workers only when there
+          are enough partitions to keep them busy.
+        </p>
+        <p>
+          Size recovery capacity for live arrivals plus backlog: catch-up time =
+          backlog ÷ (processing rate − incoming rate). Retention must cover the
+          longest outage and recovery window; never silently expire unread
+          records. Keep short-range raw points and longer-lived time-indexed
+          rollups, and query the resolution appropriate to the chart. A
+          year-long view needs actual historical data and a longer retention
+          policy; this local build only charts readings collected during your
+          shift.
+        </p>
+        <p>
+          Durability against a complete Harper storage outage requires a
+          separate failure domain or a verified source-side durable spool. The
+          browser buffer is not that guarantee. Real deployment also needs
+          measured capacity, disk budgets, access control and operational
+          alerts; the worker speed selector here is an explicit teaching
+          throttle.
+        </p>
+      </details>
+      <section id="code-walkthrough" data-code-walkthrough="16"></section>
+      <footer class="site-footer">
+        <span>SANTA’S WORKSHOP · DAY 16 · BUILT ON HARPER</span
+        ><a href="/">Back to the Advent calendar ↗</a>
+      </footer>
+    </main>
+  </body>
+</html>

@@ -60,7 +60,9 @@ for (const file of ['', '/', '/index.html', '/booth.css', '/booth.js', '/prompts
 for(const file of ['', '/', '/index.html', '/app.js', '/style.css', '/frame.css', '/code.css', '/code.js', '/code.json', '/vendor/maplibre-gl.mjs', '/vendor/maplibre-gl-shared.mjs', '/vendor/maplibre-gl-worker.mjs', '/vendor/maplibre-gl.css', '/vendor/LICENSE.txt'])staticPaths.add('/day/13'+file);
 for(const file of ['', '/', '/index.html', '/app.js', '/style.css', '/graph3d.js', '/frame.css', '/theme.css', '/code.css', '/code.js', '/code.json'])staticPaths.add('/day/14'+file);
 for(const file of ['', '/', '/index.html', '/app.js', '/style.css', '/frame.css', '/code.js', '/code.css', '/code.json'])staticPaths.add('/day/15'+file);
+for(const file of ['', '/', '/index.html', '/app.js', '/model.js', '/scene.js', '/floor-controls.js', '/style.css', '/frame.css', '/code.js', '/code.css', '/code.json'])staticPaths.add('/day/16'+file);
 export function requestClass(request) {
+  if(request.pathname.startsWith('/day/16/api/'))return request.method==='POST'?'workshopWrite':'workshopRead';
   if(request.pathname.startsWith('/day/15/api/'))return request.method==='POST'?'marketWrite':'marketRead';
   if(request.pathname.startsWith('/day/14/api/'))return request.method==='POST'?'explorerWrite':'explorerRead';
   if(request.pathname==='/day/13/api/presence')return 'nightPresence';
@@ -93,6 +95,8 @@ export function requestClass(request) {
 export function installSecurity(server) {
   // Separate counters and concurrency pools: browsing cannot consume write capacity.
   const policies = {
+    workshopWrite:{admit:createLimiter({clientLimit:100,totalLimit:1200}),active:0,concurrent:16,label:'workshop batches and controls'},
+    workshopRead:{admit:createLimiter({clientLimit:100,totalLimit:1200}),active:0,concurrent:24,label:'workshop snapshots'},
     marketWrite:{admit:createLimiter({clientLimit:120,totalLimit:600}),active:0,concurrent:24,label:'Christmas Market actions'},
     marketRead:{admit:createLimiter({clientLimit:120,totalLimit:900}),active:0,concurrent:24,label:'Christmas Market reads'},
     explorerWrite:{admit:createLimiter({clientLimit:30,totalLimit:120}),active:0,concurrent:8,label:'explorer actions'},
@@ -150,14 +154,14 @@ export function installSecurity(server) {
         if(path.startsWith('/day/7/') && request.headers.get('origin') && !['http://localhost:10426','http://127.0.0.1:10426','https://2026.devmaxx-advent.harperfabric.com'].includes(request.headers.get('origin')))return reply(403,'Use the same site to send chat requests.');
         if(!/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type')||''))return reply(415,'Send application/json.');
         if(request.headers.get('content-encoding') && request.headers.get('content-encoding')!=='identity')return reply(415,'Compressed request bodies are not supported.');
-        const maxBody=path==='/day/12/api/booth/publish'?5400000:path==='/day/4/api/create'?400000:path==='/day/4/api/list'?12000:8192;
+        const maxBody=path==='/day/16/api/ingest'?16000:path==='/day/12/api/booth/publish'?5400000:path==='/day/4/api/create'?400000:path==='/day/4/api/list'?12000:8192;
         if(Number(request.headers.get('content-length'))>maxBody)return reply(413,'Request body exceeds the allowed size.');
         const original=request.body;
         try {
           const bytes=await boundedBody(original,maxBody,booth?20000:5000);
           let parsed;try {parsed=JSON.parse(bytes.toString('utf8'));}catch{return reply(400,'Provide valid JSON.');}
           let clean;
-          if(path.startsWith('/day/15/api/') || path.startsWith('/day/14/api/') || path.startsWith('/day/13/api/') || path.startsWith('/day/12/api/booth/') || path==='/day/12/api/measurements' || path==='/day/11/api/generate' || path==='/day/10/api/search' || /^\/day\/[56789]\/api\/[a-z]+$/.test(path)) {
+          if(path.startsWith('/day/16/api/') || path.startsWith('/day/15/api/') || path.startsWith('/day/14/api/') || path.startsWith('/day/13/api/') || path.startsWith('/day/12/api/booth/') || path==='/day/12/api/measurements' || path==='/day/11/api/generate' || path==='/day/10/api/search' || /^\/day\/[56789]\/api\/[a-z]+$/.test(path)) {
             if(!parsed || typeof parsed!=='object' || Array.isArray(parsed))return reply(400,'Send a JSON object.');
             clean=parsed; // Each weekend resource validates and allowlists its own fields.
           } else if(/^\/day\/4\/api\/(create|sample|delete|list)$/.test(path)) {

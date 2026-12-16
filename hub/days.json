@@ -182,7 +182,14 @@
   {
     "day": 16,
     "title": "Metrics pipeline",
-    "status": "planned"
+    "status": "published",
+    "example": "day-16-workshop",
+    "summary": "Two toy assembly lines, one shared wrapper, and a real metrics pipeline with durable buffering and safe replay.",
+    "capabilities": [
+      "Persistent telemetry",
+      "Safe replay",
+      "Time-series rollups"
+    ]
   },
   {
     "day": 17,

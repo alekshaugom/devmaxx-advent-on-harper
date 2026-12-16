@@ -29,7 +29,7 @@ export async function assembleHub({ archive = false } = {}) {
     await cp(resolve(source,'lib'), resolve(target,'lib'), { recursive: true });
     await cp(resolve(source,'web'), resolve(dest,'web/day',String(day.day)), { recursive: true });
     if(day.day===4)await copyFile(resolve(source,'lib/input.js'),resolve(dest,'web/day/4/input.js'));
-    if([5,6,7,8,9,10,11,12,13,14,15].includes(day.day))await copyFile(resolve(root,'shared/daily-frame.css'),resolve(dest,'web/day',String(day.day),'frame.css'));
+    if([5,6,7,8,9,10,11,12,13,14,15,16].includes(day.day))await copyFile(resolve(root,'shared/daily-frame.css'),resolve(dest,'web/day',String(day.day),'frame.css'));
     if(day.day===11)await copyFile(resolve(source,'lib/generator.js'),resolve(dest,'web/day/11/generator.js'));
     if (day.day === 12) {
       await copyFile(resolve(source,'lib/booth-routing.js'), resolve(dest,'booth-routing.js'));

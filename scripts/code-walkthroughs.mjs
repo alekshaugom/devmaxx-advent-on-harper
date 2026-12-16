@@ -2,9 +2,17 @@ import { readFile, writeFile, copyFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { format } from 'prettier';
 const root=resolve(import.meta.dirname,'..');
-const examples={1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard',8:'day-08-dispatch',9:'day-09-front-row',10:'day-10-river-atlas',11:'day-11-snowflake-factory',12:'day-12-premiere',13:'day-13-night-shift',14:'day-14-web-garden',15:'day-15-christmas-market'};
+const examples={1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard',8:'day-08-dispatch',9:'day-09-front-row',10:'day-10-river-atlas',11:'day-11-snowflake-factory',12:'day-12-premiere',13:'day-13-night-shift',14:'day-14-web-garden',15:'day-15-christmas-market',16:'day-16-workshop'};
 // Excerpts are extracted from the deployed source, never maintained as parallel implementations.
 const specs={
+16:[
+ ['schema','schema.graphql','Keep a shift private',null,null,'The durable log, saved readings, rollups and checkpoints live in one bounded private Harper record.','This deliberately small transactional model shares a storage failure domain; it is not a distributed broker.'],
+ ['ingestion','lib/pipeline.js','Validate and durably buffer','export function validateFrames','function aggregate','Accept only fixed machine labels and numeric readings. Immutable sequence receipts make retries safe.','Ingestion is acknowledged only after the Harper transaction commits. Full queues reject new work for later retry.'],
+ ['rollups','lib/pipeline.js','Aggregate by collection time','function aggregate','export function processBatch','Minute and hourly buckets retain count, sum, min and max. Late data updates its original time bucket.','Gauge averages use sum divided by count. Cumulative production counters require differences to obtain throughput.'],
+ ['worker','lib/pipeline.js','Replay without double counting','export function processBatch','export function control','Save readings and aggregates before advancing the checkpoint. The fault exercise persists the intermediate state.','A saved sequence marker prevents replay from changing rollup totals a second time.'],
+ ['runtime','resources.js','Persist and process on Harper',null,null,'Private credentials, origin validation, transactions and background processing connect the real stages.','The background scan runs without dashboard reads. Locks and a persisted next-run time coordinate runtime threads.'],
+ ['simulation','web/model.js','Simulate the workshop honestly',null,null,'Toy counts, queues, heat and machine failures are a deterministic browser model.','Only this factory is simulated. Its emitted frames pass through the real Harper ingestion and processing path.']
+],
 15:[
  ['schema','schema.graphql','Keep the market private',null,null,'Three private tables share one database so financial changes can commit together.','The cookie identifies a server-side wallet; it does not contain a balance.'],
  ['locks','lib/store.js','Lock, check, then commit',null,null,'Every purchase and refund locks the wallet followed by the selected inventory record.','The default lock scope coordinates replicated tables. Coordination errors never trigger a node-local fallback.'],

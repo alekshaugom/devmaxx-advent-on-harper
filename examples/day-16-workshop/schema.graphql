@@ -1,0 +1,10 @@
+# Private, bounded per-shift storage. No public table REST access.
+# Log, saved points, rollups and checkpoints share a transaction boundary.
+type WorkshopShift @table(database: "advent_day16", expiration: 3600) {
+  id: ID @primaryKey
+  payload: String
+}
+type WorkshopAdmission @table(database: "advent_day16") {
+  id: ID @primaryKey
+  payload: String
+}
