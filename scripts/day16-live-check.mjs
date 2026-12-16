@@ -11,7 +11,7 @@ async function call(path, body) {
   assert.equal(response.status, 200, path + ': ' + await response.clone().text());
   return response.json();
 }
-for (const path of ['/day/16/', '/day/16/scene.js', '/day/16/floor-controls.js', '/day/16/code.json']) {
+for (const path of ['/day/16/', '/day/16/scene.js', '/day/16/floor-controls.js', '/day/16/code.json', '/day/16/assets/social-preview-v1.png']) {
   const r = await fetch(base + path); assert.equal(r.status, 200, path);
 }
 key = (await call('start', {})).key;
