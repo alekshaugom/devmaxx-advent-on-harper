@@ -1,3 +1,4 @@
+import { encoderLibraries } from './encoder-libraries.js';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { execFile } from "node:child_process";
@@ -12,12 +13,14 @@ import {
 } from "node:fs/promises";
 import { join, basename } from "node:path";
 import { LIMITS, fault } from "./booth-domain.js";
-const exec = (command, args, options) =>
-  new Promise((resolve, reject) => {
-    execFile(command, args, { ...options, env: { ...process.env, LD_LIBRARY_PATH: fileURLToPath(new URL("./encoder/lib/", import.meta.url)), PATH: fileURLToPath(new URL("./encoder/bin/", import.meta.url)) + ":" + (process.env.PATH || "/usr/bin:/bin") } }, (error, stdout, stderr) =>
+const exec = async (command, args, options) => {
+  const libraries = await encoderLibraries();
+  return new Promise((resolve, reject) => {
+    execFile(command, args, { ...options, env: { ...process.env, LD_LIBRARY_PATH: libraries, PATH: fileURLToPath(new URL("./encoder/bin/", import.meta.url)) + ":" + (process.env.PATH || "/usr/bin:/bin") } }, (error, stdout, stderr) =>
       error ? reject(error) : resolve({ stdout, stderr }),
     );
   });
+};
 const root = () =>
   join(process.env.ROOTPATH || tmpdir(), "booth-temp");
 export async function cleanTemp() {

@@ -1,14 +1,19 @@
-import { Resource, databases, transaction } from "harper";
+import { Resource, databases, server, transaction } from "harper";
 import { project } from "./lib/placement.js";
 const { CommunityControl, CommunityEdge } = databases.advent_day06;
 const { ReactionPartition } = databases.advent_day17;
+// Day 6 owns all writes. Each host only refreshes its own derived rows.
+const rowKey = (id) => server.hostname + "/" + id;
 async function revision() {
   const control = await CommunityControl.get("community");
   return control ? JSON.parse(control.payload).revision : null;
 }
 async function reconcile() {
   return transaction({}, async () => {
-    const marker = await ReactionPartition.lock("revision", { timeout: 4000 });
+    const marker = await ReactionPartition.lock(rowKey("revision"), {
+      timeout: 4000,
+      scope: "node",
+    });
     const current = await revision();
     const version = "ring42/" + current;
     if (current == null) return null;
@@ -19,7 +24,7 @@ async function reconcile() {
       if (edges.length > 5000 || (await revision()) !== current) return null;
       const groups = project(edges);
       for (const [i, group] of groups.entries()) {
-        const id = String(i),
+        const id = rowKey(i),
           payload = JSON.stringify(group);
         if ((await ReactionPartition.get(id))?.payload !== payload)
           await ReactionPartition.put(id, { id, payload });
@@ -29,7 +34,7 @@ async function reconcile() {
     }
     const groups = [];
     for (let i = 0; i < 6; i++)
-      groups.push(JSON.parse((await ReactionPartition.get(String(i))).payload));
+      groups.push(JSON.parse((await ReactionPartition.get(rowKey(i))).payload));
     return { revision: current, groups };
   });
 }
