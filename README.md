@@ -160,7 +160,8 @@ Fabric organization and cluster created for this project:
 | `/day/14/` | Web Garden website explorer |
 | `/day/15/` | Christmas Market |
 | `/day/16/` | Santa’s Workshop metrics pipeline |
-| `/day/17/` onward | Reserved for unpublished builds |
+| `/day/17/` | Commonroom at Scale · Interactive sharding simulator |
+| `/day/18/` onward | Reserved for unpublished builds and unlisted previews |
 | `/r/:id` | Compatibility redirect for previously created Day 1 links |
 
 Deploy the combined application to the **same cluster and component** as the series grows. No new cluster or hostname per day. Each example uses a distinct database (`advent_day01`, `advent_day02`, etc.) and path prefix. These namespaces prevent accidental naming collisions, not resource or security isolation: all days share cluster capacity and the component deployment lifecycle.

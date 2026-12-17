@@ -1,0 +1,4 @@
+type ReactionPartition @table(database: "advent_day17") {
+  id: ID @primaryKey
+  payload: String
+}

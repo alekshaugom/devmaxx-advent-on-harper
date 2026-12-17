@@ -2,9 +2,15 @@ import { readFile, writeFile, copyFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { format } from 'prettier';
 const root=resolve(import.meta.dirname,'..');
-const examples={1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard',8:'day-08-dispatch',9:'day-09-front-row',10:'day-10-river-atlas',11:'day-11-snowflake-factory',12:'day-12-premiere',13:'day-13-night-shift',14:'day-14-web-garden',15:'day-15-christmas-market',16:'day-16-workshop',20:'day-20-pulse'};
+const examples={1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard',8:'day-08-dispatch',9:'day-09-front-row',10:'day-10-river-atlas',11:'day-11-snowflake-factory',12:'day-12-premiere',13:'day-13-night-shift',14:'day-14-web-garden',15:'day-15-christmas-market',16:'day-16-workshop',17:'day-17-commonroom',20:'day-20-pulse'};
 // Excerpts are extracted from the deployed source, never maintained as parallel implementations.
 const specs={
+17:[
+ ['route','lib/placement.js','Choose an owner',null,'export function project','Turn a post ID into one of 42 positions on a circle. Its color tells us which shard owns the count.','Shard 7 gets one position from each shard. The other 36 positions keep their owners.'],
+ ['count','lib/placement.js','Group the likes','export function project','export function workload','Count unique Day 6 edges by target. Store each target with one owner.','Only aggregate counts cross into Day 17. Rebuilding also removes deleted likes.'],
+ ['mirror','resources.js','Reconcile with Commonroom','async function reconcile','export class ShardView','Refresh the six private rows when Commonroom changes.','The revision lets readers detect changes during a scan. This is a local read model, not a second source of truth.'],
+ ['burst','lib/placement.js','Split a hot key','export function workload',null,'Distribute eight equal streams across the available owners.','These rates are calculated in the browser and never enter the community feed.']
+],
 20:[
  ['probe','resources.js','Send a pulse','export class PulseProbe',null,'Write a unique marker to the serving node. Ask the other region to read that same marker.','Harper handles replication. The only data the probe sends directly to the other node is the lookup key.'],
  ['read','resources.js','Read on the peer','async function read(id)','export class PulseProbe','Look up the marker on the node that received the read request. Return its region and the stored source.','The destination must observe the write through its own copy of the table.'],

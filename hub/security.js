@@ -62,6 +62,8 @@ for(const file of ['', '/', '/index.html', '/app.js', '/style.css', '/graph3d.js
 for(const file of ['', '/', '/index.html', '/app.js', '/style.css', '/frame.css', '/code.js', '/code.css', '/code.json'])staticPaths.add('/day/15'+file);
 for(const file of ['', '/', '/index.html', '/app.js', '/model.js', '/scene.js', '/floor-controls.js', '/style.css', '/frame.css', '/code.js', '/code.css', '/code.json'])staticPaths.add('/day/16'+file);
 export function requestClass(request) {
+  if(request.pathname==='/day/17/api/partitions')return 'shardRead';
+  if(request.pathname.startsWith('/day/17/'))return 'static';
   if(request.pathname==='/day/20/api/probe')return 'pulseProbe';
   if(request.pathname.startsWith('/day/20/api/'))return 'pulseRead';
   if(request.pathname.startsWith('/day/20/'))return 'static';
@@ -98,6 +100,7 @@ export function requestClass(request) {
 export function installSecurity(server, observe) {
   // Separate counters and concurrency pools: browsing cannot consume write capacity.
   const policies = {
+    shardRead:{admit:createLimiter({clientLimit:100,totalLimit:900}),active:0,concurrent:12,label:'shard snapshots'},
     pulseProbe:{admit:createLimiter({clientLimit:12,totalLimit:60}),active:0,concurrent:6,label:'replication probes'},
     pulseRead:{admit:createLimiter({clientLimit:240,totalLimit:2400}),active:0,concurrent:64,label:'observatory requests'},
     workshopWrite:{admit:createLimiter({clientLimit:100,totalLimit:1200}),active:0,concurrent:16,label:'workshop batches and controls'},
@@ -168,7 +171,7 @@ export function installSecurity(server, observe) {
           const bytes=await boundedBody(original,maxBody,booth?20000:5000);
           let parsed;try {parsed=JSON.parse(bytes.toString('utf8'));}catch{return reply(400,'Provide valid JSON.');}
           let clean;
-          if(path.startsWith('/day/20/api/') || path.startsWith('/day/16/api/') || path.startsWith('/day/15/api/') || path.startsWith('/day/14/api/') || path.startsWith('/day/13/api/') || path.startsWith('/day/12/api/booth/') || path==='/day/12/api/measurements' || path==='/day/11/api/generate' || path==='/day/10/api/search' || /^\/day\/[56789]\/api\/[a-z]+$/.test(path)) {
+          if(path==='/day/17/api/partitions' || path.startsWith('/day/20/api/') || path.startsWith('/day/16/api/') || path.startsWith('/day/15/api/') || path.startsWith('/day/14/api/') || path.startsWith('/day/13/api/') || path.startsWith('/day/12/api/booth/') || path==='/day/12/api/measurements' || path==='/day/11/api/generate' || path==='/day/10/api/search' || /^\/day\/[56789]\/api\/[a-z]+$/.test(path)) {
             if(!parsed || typeof parsed!=='object' || Array.isArray(parsed))return reply(400,'Send a JSON object.');
             clean=parsed; // Each weekend resource validates and allowlists its own fields.
           } else if(/^\/day\/4\/api\/(create|sample|delete|list)$/.test(path)) {

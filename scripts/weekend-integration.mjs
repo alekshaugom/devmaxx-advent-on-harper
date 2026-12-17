@@ -141,6 +141,11 @@ state = await post(6, "state", {
 });
 const item = state.entries.find((e) => e.id === entry.id);
 assert.equal(item.likes, 1);
+const inspectShards = (await request("/days.json")).value[16].href;
+if (inspectShards) {
+  const { groups } = await post(17, "partitions", {});
+  assert.deepEqual(groups.flatMap(group => group[entry.id] ?? []), [1]);
+}
 assert.equal(item.comments, 1);
 assert.equal(item.reshares, 1);
 assert.equal(item.liked, true);
@@ -156,6 +161,10 @@ await post(6, "delete", { ...auth, target: entry.id });
 assert.equal((await request("/day/6/api/thread/" + entry.id)).status, 404);
 state = await post(6, "state", { viewer: "all" });
 assert.ok(!state.retainedIds.includes(reply.id));
+if (inspectShards) {
+  const { groups } = await post(17, "partitions", {});
+  assert.ok(groups.every(group => !Object.hasOwn(group, entry.id)));
+}
 for (const path of [
   "/CommunityProfile/",
   "/CommunityEntry/",

@@ -194,7 +194,10 @@
   {
     "day": 17,
     "title": "Sharding",
-    "status": "planned"
+    "example": "day-17-commonroom",
+    "summary": "Follow real Commonroom likes into six logical shards, split a viral post and see which keys move when a shard joins.",
+    "capabilities": ["Shard keys", "Hot counters", "Consistent hashing"],
+    "status": "published"
   },
   {
     "day": 18,
