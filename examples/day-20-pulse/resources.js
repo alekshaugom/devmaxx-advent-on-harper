@@ -1,4 +1,4 @@
-import { Resource, databases } from "harper";
+import { Resource, databases, transaction } from "harper";
 import { randomUUID } from "node:crypto";
 import { hosts, personalize, checkMarker } from "./lib/model.js";
 import { snapshot, region, owner, digest } from "./lib/collector.js";
@@ -117,7 +117,9 @@ export class PulseProbe extends Resource {
       peer =
         region === "local" ? "local" : region === "west" ? "central" : "west";
     const start = performance.now();
-    await Marker.put(id, { id, source: region });
+    // The outer HTTP transaction commits only after post() returns. Give
+    // this write its own commit so the peer can observe it during the probe.
+    await transaction({}, () => Marker.put(id, { id, source: region }));
     const committed = performance.now();
     let confirmed = false;
     try {
@@ -129,7 +131,7 @@ export class PulseProbe extends Resource {
         wait,
         read:
           peer === "local"
-            ? read
+            ? (key) => transaction({}, () => read(key))
             : async (key) => {
                 const result = await fetch(
                   "https://" + hosts[peer] + "/day/20/api/read/" + key,

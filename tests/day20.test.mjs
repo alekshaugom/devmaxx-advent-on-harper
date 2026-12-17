@@ -163,7 +163,15 @@ test("Pulse shares the daily menu and exposes six source-derived walkthroughs", 
   assert.doesNotMatch(html, /class="intro"/);
   const data = await walkthroughData(20);
   assert.equal(data.sections.length, 6);
-  assert.match(data.sections[0].code, /Marker\.put/);
+  // A read in the writer's request scope would mask an uncommitted marker.
+  assert.match(
+    data.sections[0].code,
+    /await transaction\(\s*\{\},\s*\(\) =>\s*Marker\.put/,
+  );
+  assert.match(
+    data.sections[0].code,
+    /transaction\(\s*\{\},\s*\(\) => read\(key\)/,
+  );
   assert.match(data.sections[1].code, /Marker\.get/);
 });
 
