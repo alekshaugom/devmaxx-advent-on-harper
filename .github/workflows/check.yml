@@ -49,6 +49,8 @@ jobs:
           done
           exit 1
       - run: npm run package
+        env:
+          ADVENT_REUSE_PREMIERE: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && '1' || '0' }}
       - run: node scripts/day10-release-check.mjs
       - name: Save verified Fabric package
         if: github.event_name != 'pull_request'

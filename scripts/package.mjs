@@ -71,6 +71,10 @@ export async function assembleHub({ archive = false } = {}) {
   const publicDays = calendarDays(days, includeDrafts);
   await writeFile(resolve(dest,'web/days.json'), JSON.stringify(publicDays));
   if (archive && days.some(day => day.day === 12 && day.status === 'published')) await packageEncoder(dest);
+  if (archive && process.env.ADVENT_REUSE_PREMIERE === '1') {
+    const { reusePremiere } = await import('./day12-reuse-media.mjs');
+    await reusePremiere(dest);
+  }
   if (archive) execFileSync('tar', ['-czf', resolve(root,'dist/advent-hub.tar.gz'), '-C', dest, '.']);
   return dest;
 }

@@ -166,3 +166,44 @@ test("Pulse shares the daily menu and exposes six source-derived walkthroughs", 
   assert.match(data.sections[0].code, /Marker\.put/);
   assert.match(data.sections[1].code, /Marker\.get/);
 });
+
+test("Only reuse the exact Premiere publication with matching Blob metadata", async () => {
+  const { checkPublication } = await import("../scripts/day12-reuse-media.mjs");
+  const release = {
+    version: "v1",
+    files: [{ name: "asset.ts", bytes: 4, sha256: "abcd" }],
+  };
+  const response =
+    (version, etag) =>
+    async (url, { method }) =>
+      method === "HEAD"
+        ? new Response(null, {
+            headers: {
+              "X-Media-Store": "Harper Blob",
+              "X-Media-Version": version,
+              ETag: etag,
+              "Content-Length": "4",
+            },
+          })
+        : Response.json({ version, publication: { ready: true, files: 1 } });
+  assert.equal(
+    await checkPublication(
+      "https://example.com",
+      release,
+      response("v1", '"abcd"'),
+    ),
+    true,
+  );
+  assert.equal(
+    await checkPublication(
+      "https://example.com",
+      release,
+      response("v2", '"abcd"'),
+    ),
+    false,
+  );
+  await assert.rejects(
+    checkPublication("https://example.com", release, response("v1", '"other"')),
+    /Cannot confirm/,
+  );
+});
