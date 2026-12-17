@@ -4,8 +4,8 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
-      start_in_west:
-        description: Start the rolling deploy on the West node for regional recovery
+      west_only:
+        description: Recover West only after the same release is installed in Central
         type: boolean
         default: false
 permissions:
@@ -16,6 +16,8 @@ concurrency:
 jobs:
   verify:
     uses: ./.github/workflows/check.yml
+    with:
+      west_only: ${{ inputs.west_only == true }}
   deploy:
     needs: verify
     if: github.ref == 'refs/heads/main' && vars.HARPER_CLI_TARGET != ''
@@ -40,14 +42,30 @@ jobs:
           tar -xzf artifact/advent-hub.tar.gz -C app
       # Retain the cluster URL for TLS and OIDC. Only the ephemeral deploy
       # runner starts in West, and normal routing resumes before smoke checks.
-      - name: Select West as the initial Fabric node
-        if: inputs.start_in_west
+      - name: Verify Central and select the West recovery node
+        if: inputs.west_only
         run: |
           host=2026.devmaxx-advent.harperfabric.com
+          test ! -d app/days/12/lib/encoder
+          central="https://1ir-us-central1-a-1.$host"
+          curl -fsS "$central/day/12/api/booth/state" -o /dev/null
+          curl -fsS "$central/day/17/api/partitions" -H 'Content-Type: application/json' -d '{}' -o /dev/null
+          for asset in days.json day/17/app.js day/17/assets/social-preview-v1.png day/20/presence.js; do
+            curl -fsS "$central/$asset" | cmp - "app/web/$asset"
+          done
           ip=$(getent ahostsv4 "4hw-us-west4-a-1.$host" | awk 'NR==1 {print $1}')
           test -n "$ip"
           curl --fail --silent --show-error --resolve "$host:9925:$ip" "https://$host:9925/" -o /dev/null
           echo "$ip $host # advent-west-deploy" | sudo tee -a /etc/hosts
+          node --input-type=module <<'JS'
+          const stream=await fetch('https://2026.devmaxx-advent.harperfabric.com/day/20/api/feed',
+            {headers:{accept:'text/event-stream'},signal:AbortSignal.timeout(10000)});
+          const reader=stream.body.getReader();
+          let frame='';
+          while(!frame.includes('\n'))frame+=new TextDecoder().decode((await reader.read()).value);
+          await reader.cancel();
+          if(JSON.parse(frame.split('\n')[0].replace(/^data: */, '')).region!=='west')throw Error('West region required');
+          JS
       - name: Roll out to the existing Fabric cluster
         uses: HarperFast/deploy-action@a4a8af4e47add946657310b546f9e483d44b5cc5 # v1
         with:
@@ -55,11 +73,11 @@ jobs:
           app: advent-hub
           path: app
           by_ref: 'false'
-          restart: rolling
+          restart: ${{ inputs.west_only && 'true' || 'rolling' }}
           harper_version: '5.4.3'
-          args: replicated=true
+          args: ${{ inputs.west_only && 'replicated=false' || 'replicated=true' }}
       - name: Restore normal routing for live checks
-        if: always() && inputs.start_in_west
+        if: always() && inputs.west_only
         run: sudo sed -i '/# advent-west-deploy$/d' /etc/hosts
       - name: Wait for river directory readiness
         run: |

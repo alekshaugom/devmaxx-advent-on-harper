@@ -4,6 +4,10 @@ on:
   push:
     branches-ignore: [main]
   workflow_call:
+    inputs:
+      west_only:
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -50,6 +54,7 @@ jobs:
           exit 1
       - run: npm run package
         env:
+          ADVENT_WEST_ONLY: ${{ inputs.west_only && '1' || '0' }}
           ADVENT_REUSE_PREMIERE: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && '1' || '0' }}
       - run: node scripts/day10-release-check.mjs
       - name: Save verified Fabric package
