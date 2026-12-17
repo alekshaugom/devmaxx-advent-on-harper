@@ -2,9 +2,17 @@ import { readFile, writeFile, copyFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { format } from 'prettier';
 const root=resolve(import.meta.dirname,'..');
-const examples={1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard',8:'day-08-dispatch',9:'day-09-front-row',10:'day-10-river-atlas',11:'day-11-snowflake-factory',12:'day-12-premiere',13:'day-13-night-shift',14:'day-14-web-garden',15:'day-15-christmas-market',16:'day-16-workshop'};
+const examples={1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard',8:'day-08-dispatch',9:'day-09-front-row',10:'day-10-river-atlas',11:'day-11-snowflake-factory',12:'day-12-premiere',13:'day-13-night-shift',14:'day-14-web-garden',15:'day-15-christmas-market',16:'day-16-workshop',20:'day-20-pulse'};
 // Excerpts are extracted from the deployed source, never maintained as parallel implementations.
 const specs={
+20:[
+ ['probe','resources.js','Send a pulse','export class PulseProbe',null,'Write a unique marker to the serving node. Ask the other region to read that same marker.','Harper handles replication. The only data the probe sends directly to the other node is the lookup key.'],
+ ['read','resources.js','Read on the peer','async function read(id)','export class PulseProbe','Look up the marker on the node that received the read request. Return its region and the stored source.','The destination must observe the write through its own copy of the table.'],
+ ['confirm','lib/model.js','Verify the result','export async function checkMarker',null,'Check the responding region, marker ID and original writer. Retry a missing marker a few times.','A successful read proves visibility for this marker. The measured time includes network travel and retries.'],
+ ['tables','schema.graphql','Define the tables',null,null,'Three private tables hold brief activity batches, tab presence and probe markers.','The same schema runs locally and in Fabric. Expiration limits how long observations stay in the tables.'],
+ ['batch','lib/collector.js','Batch activity','let pending','async function recent','A worker groups observations for 750 milliseconds, keeping counts even when the sample list fills up.','The app can respond without waiting for a telemetry write. A failed batch leaves a gap in the feed.'],
+ ['feed','resources.js','Stream the map','export class PulseFeed','async function read(id)','Send viewers the latest totals and only the events they have not already received.','Viewers on one worker share a snapshot. The server removes private tags before sending each personalized update.']
+],
 16:[
  ['schema','schema.graphql','Keep a shift private',null,null,'The durable log, saved readings, rollups and checkpoints live in one bounded private Harper record.','This deliberately small transactional model shares a storage failure domain; it is not a distributed broker.'],
  ['ingestion','lib/pipeline.js','Validate and durably buffer','export function validateFrames','function aggregate','Accept only fixed machine labels and numeric readings. Immutable sequence receipts make retries safe.','Ingestion is acknowledged only after the Harper transaction commits. Full queues reject new work for later retry.'],

@@ -209,6 +209,8 @@
   {
     "day": 20,
     "title": "Multi-region",
+    "example": "day-20-pulse",
+    "unlisted": true,
     "status": "planned"
   },
   {

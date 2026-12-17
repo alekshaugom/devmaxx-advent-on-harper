@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Pulse · Day 20 · Advent on Harper</title>
+    <link rel="icon" href="/day/20/pulse.svg" />
+    <link rel="stylesheet" href="/day/20/frame.css" />
+    <link rel="stylesheet" href="/day/20/style.css" />
+    <link rel="stylesheet" href="/day/20/code.css" />
+    <script type="module" src="/day/20/code.js"></script>
+    <script type="module" src="/day/20/app.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="top" aria-label="Main navigation">
+        <div class="brand">
+          Advent on <a href="https://www.harper.fast/">Harper</a>
+        </div>
+        <span id="live" role="status">Connecting</span>
+        <div class="page-links">
+          <a href="/">Advent hub</a
+          ><a href="#code-walkthrough">Explore the code</a
+          ><a
+            href="https://www.devmaxx.dev/advent/day/20"
+            target="_blank"
+            rel="noreferrer"
+            >DevMax Challenge ↗</a
+          >
+        </div>
+      </nav>
+    </header>
+    <main class="day-main">
+      <div class="title">
+        <h1>
+          <svg viewBox="0 0 56 42" aria-hidden="true">
+            <path d="M1 23H13L20 5L29 37L36 15L41 23H55" /></svg
+          >Pulse
+        </h1>
+        <p>Watch requests move through the Advent apps.</p>
+        <button id="follow" aria-pressed="false" disabled>
+          Highlight my activity
+        </button>
+      </div>
+      <div class="layout">
+        <section class="map">
+          <div class="heading">
+            <h2>Network map</h2>
+            <small id="mode">Finding node…</small>
+          </div>
+          <div class="plot">
+            <svg
+              id="network"
+              viewBox="0 0 1020 646"
+              role="img"
+              aria-label="US West in Las Vegas and US Central in Iowa. Request paths are schematic."
+            >
+              <image
+                href="/day/20/states.svg"
+                x="30"
+                y="14"
+                width="960"
+                height="610"
+              />
+              <path id="bridge" d="M183 342 Q330 135 530 260" />
+              <g id="west" transform="translate(183 342)">
+                <circle r="22" />
+                <circle r="9" />
+                <rect x="-81" y="31" width="162" height="69" rx="10" />
+                <text y="59">US West</text>
+                <text class="sub" y="84">Las Vegas</text>
+              </g>
+              <g id="central" transform="translate(530 260)">
+                <circle r="22" />
+                <circle r="9" />
+                <rect x="-81" y="-103" width="162" height="69" rx="10" />
+                <text y="-74">US Central</text>
+                <text class="sub" y="-49">Iowa</text>
+              </g>
+              <g id="local" transform="translate(271 555)" visibility="hidden">
+                <circle r="22" />
+                <circle r="9" />
+                <text y="48">Local node</text>
+              </g>
+              <g id="tabs" transform="translate(65 555)">
+                <rect x="-22" y="-16" width="44" height="32" rx="4" />
+                <path d="M-22 -6H22" />
+                <text y="48">Apps</text>
+              </g>
+              <g id="traces"></g>
+            </svg>
+          </div>
+          <div class="legend">
+            <span>Request</span><span>Response</span><span>Verified probe</span
+            ><span>Mine</span>
+          </div>
+        </section>
+        <aside>
+          <section>
+            <div class="heading">
+              <h2>Region activity</h2>
+              <small>Last 60s</small>
+            </div>
+            <div class="stats">
+              <div><b id="count">—</b>Requests</div>
+              <div><b id="avg">—</b>Avg handler</div>
+              <div><b id="active">—</b>Active tabs</div>
+            </div>
+            <div id="regions"></div>
+          </section>
+          <section class="lab">
+            <div class="heading">
+              <h2 id="labTitle">Replication test</h2>
+              <small>01 → 02</small>
+            </div>
+            <p id="intro">
+              Write a marker here and check for it on the other node.
+            </p>
+            <button id="send" disabled>Send a pulse <span>↗</span></button>
+            <div id="result" role="status"></div>
+            <div id="reverse"></div>
+          </section>
+          <section>
+            <div class="heading">
+              <h2>Active pages</h2>
+              <small>Last 65s</small>
+            </div>
+            <div id="pages">Waiting for tab activity…</div>
+            <div class="links">
+              <a href="/day/11/" target="_blank" rel="noopener"
+                >Snowflake Factory ↗</a
+              ><a href="/day/15/" target="_blank" rel="noopener"
+                >Christmas Market ↗</a
+              >
+            </div>
+          </section>
+        </aside>
+        <section class="feed">
+          <div class="heading">
+            <h2>Live activity</h2>
+            <select id="filter" aria-label="Filter by application">
+              <option value="">All days</option></select
+            ><button id="pause">Pause</button>
+          </div>
+          <div id="events">
+            <p>Open another day to see its requests here.</p>
+          </div>
+        </section>
+      </div>
+      <details>
+        <summary>How to read Pulse</summary>
+        <p>
+          Open an app in another tab. Use the replay arrow to see a request
+          again. Each line shows a page load or selected action, its HTTP status
+          and time in the hub handler. An accepted request can still have a
+          business outcome like “sold out.” Static files, routine refreshes and
+          Pulse itself are excluded.
+        </p>
+        <p>
+          The paths replay completed requests at a readable speed. “Apps”
+          represents browser traffic without showing visitor locations. Muted
+          nodes show the configured locations. A lit node served this feed or
+          handled recent activity. Regional totals include sampled-out requests.
+          During bursts, only a selection appears in the feed.
+        </p>
+        <p>
+          Active tabs reported visibility in the last 65 seconds. Counts are
+          approximate. Highlighting uses a 30-minute cookie on this host. Only
+          your browser sees the highlight. No messages, addresses or order
+          details are shown.
+        </p>
+        <p>
+          Only a matching marker read on the other node confirms a cross-region
+          probe. Observation time includes the network round trip and retries.
+        </p>
+      </details>
+      <section class="fabric">
+        <div>
+          <small>Day 20 / Harper Fabric</small>
+          <h2>Develop locally. Deploy globally.</h2>
+          <a href="https://fabric.harper.fast/" target="_blank" rel="noreferrer"
+            >Try Harper Fabric ↗</a
+          >
+        </div>
+        <div>
+          <p>
+            We built Pulse on one laptop. With one deploy, Harper Fabric
+            automatically runs the same app across our multi-region cluster.
+            Both nodes on the free plan serve reads, one in Las Vegas and one in
+            Iowa.
+          </p>
+          <p>
+            Send a pulse. Harper replicates the record, and the other region
+            reads it back. The same deployment model works with 40
+            interconnected nodes.
+          </p>
+        </div>
+      </section>
+      <section id="code-walkthrough" data-code-walkthrough="20"></section>
+      <footer>
+        Advent on Harper &nbsp; / &nbsp; 20
+        <span>Map · U.S. Census Bureau via US Atlas</span>
+      </footer>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,15 @@
+type PulseBatch @table(database: "advent_day20", expiration: 90) {
+  id: ID @primaryKey
+  at: Float @indexed
+  payload: String
+}
+type PulseTab @table(database: "advent_day20", expiration: 80) {
+  id: ID @primaryKey
+  at: Float @indexed
+  day: Int
+  region: String
+}
+type PulseMarker @table(database: "advent_day20", expiration: 60) {
+  id: ID @primaryKey
+  source: String
+}

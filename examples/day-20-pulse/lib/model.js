@@ -1,0 +1,132 @@
+export const hosts = {
+  west: "4hw-us-west4-a-1.2026.devmaxx-advent.harperfabric.com",
+  central: "1ir-us-central1-a-1.2026.devmaxx-advent.harperfabric.com",
+  local: "advent-local",
+};
+export const regionOf = (hostname) =>
+  Object.keys(hosts).find((key) => hosts[key] === hostname);
+const routes = new Map(
+  Object.entries({
+    "1/links": "Create link",
+    "2/request": "Check rate limit",
+    "2/configure": "Configure bucket",
+    "3/request": "Fetch product",
+    "3/change": "Update product",
+    "3/invalidate": "Invalidate cache",
+    "4/create": "Create paste",
+    "4/sample": "Load sample",
+    "4/delete": "Delete paste",
+    "5/start": "Start launch",
+    "5/request": "Send traffic",
+    "5/change": "Change rollout",
+    "6/join": "Join feed",
+    "6/post": "Publish post",
+    "6/comment": "Add comment",
+    "6/like": "Like post",
+    "6/follow": "Follow author",
+    "6/reshare": "Share post",
+    "6/delete": "Delete post",
+    "7/start": "Open conversation",
+    "7/pair": "Pair chat",
+    "7/action": "Chat action",
+    "8/start": "Start delivery",
+    "8/action": "Delivery action",
+    "9/action": "Ticket action",
+    "10/search": "Search rivers",
+    "11/generate": "Generate IDs",
+    "12/booth/publish": "Publish clip",
+    "12/booth/delete": "Delete clip",
+    "13/start": "Start shift",
+    "13/city/join": "Join city",
+    "13/action": "Dispatch action",
+    "13/destination": "Set destination",
+    "14/start": "Start crawl",
+    "14/action": "Crawl action",
+    "15/join": "Open wallet",
+    "15/action": "Market action",
+    "16/start": "Start workshop",
+    "16/ingest": "Submit metrics",
+    "16/control": "Workshop control",
+  }),
+);
+const actions = new Map(
+  Object.entries({
+    "7/send": "Send message",
+    "7/end": "End chat",
+    "7/invite": "Invite agent",
+    "8/send": "Send notification",
+    "8/acknowledge": "Acknowledge delivery",
+    "9/hold": "Hold seat",
+    "9/confirm": "Confirm seat",
+    "9/release": "Release seat",
+    "13/request": "Request ride",
+    "13/accept": "Accept ride",
+    "15/buy": "Buy gift",
+    "15/refund": "Refund gift",
+  }),
+);
+export function classify(path, method, action) {
+  if (method === "GET" && /^\/(?:day\/1\/r\/)?[A-Za-z0-9]{7}$/.test(path))
+    return [1, "Follow short link"];
+  const match = /^\/day\/([1-9]|1\d)(?:\/(.*))?$/.exec(path);
+  if (!match) return;
+  const day = Number(match[1]),
+    tail = match[2] || "";
+  if (
+    method === "GET" &&
+    /^(?:(?:booth|premiere)\/)?(?:index\.html)?$/.test(tail)
+  )
+    return [day, "Open page"];
+  if (method !== "POST" || !tail.startsWith("api/") || action === "heartbeat")
+    return;
+  const label = routes.get(day + "/" + tail.slice(4));
+  if (label)
+    return [
+      day,
+      (tail === "api/action" && actions.get(day + "/" + action)) || label,
+    ];
+}
+export function summarize(batches, tabs, now) {
+  const regions = {},
+    events = [],
+    presence = {};
+  for (const batch of batches) {
+    const { region, count, total, samples } = batch;
+    const r = (regions[region] ??= { count: 0, total: 0, sampled: 0 });
+    r.count += count;
+    r.total += total;
+    r.sampled += count - samples.length;
+    for (const e of samples)
+      if (e.at >= now - 60000) events.push({ ...e, region });
+  }
+  for (const { region, day, at } of tabs) {
+    if (at < now - 65000) continue;
+    const item = (presence[day] ??= {});
+    item[region] = (item[region] || 0) + 1;
+  }
+  return {
+    regions,
+    presence,
+    events: events.sort((a, b) => b.at - a.at).slice(0, 48),
+  };
+}
+export function personalize(snapshot, owner, seen) {
+  return {
+    ...snapshot,
+    events: snapshot.events
+      .filter((e) => !seen.has(e.id))
+      .map(({ tag, ...e }) => ({
+        ...e,
+        mine: Boolean(owner && tag === owner),
+      })),
+  };
+}
+export async function checkMarker({ read, id, source, peer, wait }) {
+  for (let i = 0; i < 6; i++) {
+    if (i) await wait(100 * i);
+    const result = await read(id);
+    if (result.region !== peer) throw Error("Wrong destination");
+    if (result.source === source && result.id === id) return true;
+  }
+  return false;
+}

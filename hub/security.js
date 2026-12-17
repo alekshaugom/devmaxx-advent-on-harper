@@ -62,6 +62,9 @@ for(const file of ['', '/', '/index.html', '/app.js', '/style.css', '/graph3d.js
 for(const file of ['', '/', '/index.html', '/app.js', '/style.css', '/frame.css', '/code.js', '/code.css', '/code.json'])staticPaths.add('/day/15'+file);
 for(const file of ['', '/', '/index.html', '/app.js', '/model.js', '/scene.js', '/floor-controls.js', '/style.css', '/frame.css', '/code.js', '/code.css', '/code.json'])staticPaths.add('/day/16'+file);
 export function requestClass(request) {
+  if(request.pathname==='/day/20/api/probe')return 'pulseProbe';
+  if(request.pathname.startsWith('/day/20/api/'))return 'pulseRead';
+  if(request.pathname.startsWith('/day/20/'))return 'static';
   if(request.pathname.startsWith('/day/16/api/'))return request.method==='POST'?'workshopWrite':'workshopRead';
   if(request.pathname.startsWith('/day/15/api/'))return request.method==='POST'?'marketWrite':'marketRead';
   if(request.pathname.startsWith('/day/14/api/'))return request.method==='POST'?'explorerWrite':'explorerRead';
@@ -92,9 +95,11 @@ export function requestClass(request) {
   if (['GET','HEAD'].includes(request.method) && /^\/day\/1\/api\/(dashboard|totals|live-totals|click-events|link-events)$/.test(request.pathname)) return 'read';
   return 'action';
 }
-export function installSecurity(server) {
+export function installSecurity(server, observe) {
   // Separate counters and concurrency pools: browsing cannot consume write capacity.
   const policies = {
+    pulseProbe:{admit:createLimiter({clientLimit:12,totalLimit:60}),active:0,concurrent:6,label:'replication probes'},
+    pulseRead:{admit:createLimiter({clientLimit:240,totalLimit:2400}),active:0,concurrent:64,label:'observatory requests'},
     workshopWrite:{admit:createLimiter({clientLimit:100,totalLimit:1200}),active:0,concurrent:16,label:'workshop batches and controls'},
     workshopRead:{admit:createLimiter({clientLimit:100,totalLimit:1200}),active:0,concurrent:24,label:'workshop snapshots'},
     marketWrite:{admit:createLimiter({clientLimit:120,totalLimit:600}),active:0,concurrent:24,label:'Christmas Market actions'},
@@ -149,6 +154,8 @@ export function installSecurity(server) {
     }
     if(policy?.active>=policy?.concurrent)return busyResponse(request,busyDetails('capacity',policy.concurrent,Date.now()+60000),securityHeaders);
     if(policy)policy.active++;
+    const started = observe && performance.now();
+    let action, status;
     try {
       if(request.method==='POST') {
         if(path.startsWith('/day/7/') && request.headers.get('origin') && !['http://localhost:10426','http://127.0.0.1:10426','https://2026.devmaxx-advent.harperfabric.com'].includes(request.headers.get('origin')))return reply(403,'Use the same site to send chat requests.');
@@ -161,7 +168,7 @@ export function installSecurity(server) {
           const bytes=await boundedBody(original,maxBody,booth?20000:5000);
           let parsed;try {parsed=JSON.parse(bytes.toString('utf8'));}catch{return reply(400,'Provide valid JSON.');}
           let clean;
-          if(path.startsWith('/day/16/api/') || path.startsWith('/day/15/api/') || path.startsWith('/day/14/api/') || path.startsWith('/day/13/api/') || path.startsWith('/day/12/api/booth/') || path==='/day/12/api/measurements' || path==='/day/11/api/generate' || path==='/day/10/api/search' || /^\/day\/[56789]\/api\/[a-z]+$/.test(path)) {
+          if(path.startsWith('/day/20/api/') || path.startsWith('/day/16/api/') || path.startsWith('/day/15/api/') || path.startsWith('/day/14/api/') || path.startsWith('/day/13/api/') || path.startsWith('/day/12/api/booth/') || path==='/day/12/api/measurements' || path==='/day/11/api/generate' || path==='/day/10/api/search' || /^\/day\/[56789]\/api\/[a-z]+$/.test(path)) {
             if(!parsed || typeof parsed!=='object' || Array.isArray(parsed))return reply(400,'Send a JSON object.');
             clean=parsed; // Each weekend resource validates and allowlists its own fields.
           } else if(/^\/day\/4\/api\/(create|sample|delete|list)$/.test(path)) {
@@ -188,6 +195,7 @@ export function installSecurity(server) {
             if(parsed.campaign.length>80 || parsed.destination.length>2048)return reply(400,'Link name or destination URL is too long.');
             clean={campaign:parsed.campaign,destination:parsed.destination};
           }
+          if (observe && typeof clean?.action === 'string') action = clean.action;
           const sanitized=Buffer.from(JSON.stringify(clean));
           Object.defineProperty(request,'body',{value:Readable.from([sanitized]),configurable:true});
         } catch(error) {
@@ -196,6 +204,7 @@ export function installSecurity(server) {
         }
       }
       const response=(await forwardNight(request,server.hostname)) || (await forwardBooth(request,server.hostname)) || await next(request);
+      status = response?.status ?? 200;
       const pageHeaders = path.startsWith('/day/13/') ? {...securityHeaders, 'Content-Security-Policy': securityHeaders['Content-Security-Policy'].replace("connect-src 'self'", "connect-src 'self' https://tiles.openfreemap.org").replace("img-src 'self' data:", "img-src 'self' data: blob:") + "; worker-src 'self'"} : path === '/day/10/' || path === '/day/10/index.html'
         ? {...securityHeaders, 'Content-Security-Policy': securityHeaders['Content-Security-Policy'].replace("img-src 'self' data:", "img-src 'self' data: https://tile.openstreetmap.org") + "; frame-src https://www.openstreetmap.org/export/embed.html"}
         : path.startsWith('/day/12/') ? {...securityHeaders, 'Content-Security-Policy': securityHeaders['Content-Security-Policy'] + "; media-src 'self' blob:"} : securityHeaders;
@@ -207,7 +216,10 @@ for(const [key,value] of Object.entries(pageHeaders)){
         if(typeof response.headers.set==='function')response.headers.set(key,value);else response.headers[key]=value;
       }}
       return response;
-    } catch(error) {return reply(error.statusCode||500,error.statusCode && error.statusCode<500?error.message:'The request could not be completed.');}
-    finally{if(policy)policy.active--;}
+    } catch(error) {status=error.statusCode||500;return reply(error.statusCode||500,error.statusCode && error.statusCode<500?error.message:'The request could not be completed.');}
+    finally{
+      if(policy)policy.active--;
+      if(observe && status)try {observe(request, action, status, performance.now()-started);} catch { /* Telemetry cannot block the application. */ }
+    }
   },{name:'advent-security',runFirst:true});
 }

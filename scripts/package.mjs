@@ -18,7 +18,10 @@ export async function assembleHub({ archive = false } = {}) {
   await copyFile(resolve(root,'examples/day-14-web-garden/lib/routing.js'),resolve(dest,'explorer-routing.js'));
   await copyFile(resolve(root, 'README.md'), resolve(dest, 'README.md'));
   await cp(resolve(root, 'hub/web'), resolve(dest, 'web'), { recursive: true });
-  for (const day of days.filter(day => day.status === 'published' || (includeDrafts && day.example))) {
+  // Only this reviewed preview can ship without a published calendar entry.
+  const included = days.filter(day => day.status === 'published' || (includeDrafts && day.example)
+    || (day.day === 20 && day.unlisted === true && day.example === 'day-20-pulse'));
+  for (const day of included) {
     if (!/^day-\d{2}-[a-z0-9-]+$/.test(day.example || '')) throw new Error(`Invalid source directory for day ${day.day}`);
     const source = resolve(root, 'examples', day.example), target = resolve(dest, 'days', String(day.day));
     await mkdir(target, { recursive: true });
@@ -29,7 +32,7 @@ export async function assembleHub({ archive = false } = {}) {
     await cp(resolve(source,'lib'), resolve(target,'lib'), { recursive: true });
     await cp(resolve(source,'web'), resolve(dest,'web/day',String(day.day)), { recursive: true });
     if(day.day===4)await copyFile(resolve(source,'lib/input.js'),resolve(dest,'web/day/4/input.js'));
-    if([5,6,7,8,9,10,11,12,13,14,15,16].includes(day.day))await copyFile(resolve(root,'shared/daily-frame.css'),resolve(dest,'web/day',String(day.day),'frame.css'));
+    if([5,6,7,8,9,10,11,12,13,14,15,16,20].includes(day.day))await copyFile(resolve(root,'shared/daily-frame.css'),resolve(dest,'web/day',String(day.day),'frame.css'));
     if(day.day===11)await copyFile(resolve(source,'lib/generator.js'),resolve(dest,'web/day/11/generator.js'));
     if (day.day === 12) {
       await copyFile(resolve(source,'lib/booth-routing.js'), resolve(dest,'booth-routing.js'));
@@ -48,6 +51,20 @@ export async function assembleHub({ archive = false } = {}) {
       }
     }
     await writeWalkthrough(day.day,resolve(dest,'web/day',String(day.day)));
+  }
+  // Instrument the assembled site only when Pulse itself ships.
+  const pulse = included.some(day => day.day === 20);
+  await writeFile(resolve(dest,'observer.js'), pulse
+    ? "export { observe } from './days/20/lib/collector.js';\n"
+    : "export const observe = undefined;\n");
+  if (pulse) {
+    const { readdir } = await import('node:fs/promises');
+    const pages = resolve(dest, 'web/day');
+    for (const file of await readdir(pages, {recursive:true})) {
+      if (!file.endsWith('index.html') || file.startsWith('20/')) continue;
+      const page = resolve(pages, file);
+      await writeFile(page, (await readFile(page, 'utf8')).replace(/<\/head>/i, '<script defer src="/day/20/presence.js"></script></head>'));
+    }
   }
   if (archive && days.some(day => day.day === 10 && day.status === 'published')) await prepareRiverRelease(dest);
   // Publication is explicit: the calendar never invents a live build based on date.

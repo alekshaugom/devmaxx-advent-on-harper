@@ -1,0 +1,168 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { calendarDays } from "../hub/calendar.js";
+import { installSecurity, requestClass } from "../hub/security.js";
+import {
+  hosts,
+  regionOf,
+  classify,
+  summarize,
+  personalize,
+  checkMarker,
+} from "../examples/day-20-pulse/lib/model.js";
+
+test("Pulse can be assembled without enabling calendar navigation", () => {
+  const draft = {
+    day: 20,
+    title: "Multi-region",
+    status: "planned",
+    example: "day-20-pulse",
+    unlisted: true,
+  };
+  for (const local of [false, true])
+    assert.deepEqual(calendarDays([draft], local), [
+      { day: 20, title: draft.title, status: "planned", href: null },
+    ]);
+  assert.equal(
+    calendarDays([{ ...draft, status: "published" }])[0].href,
+    "/day/20/",
+  );
+});
+test("Pulse uses the configured node identity only", () => {
+  for (const [region, host] of Object.entries(hosts))
+    assert.equal(regionOf(host), region);
+  assert.equal(regionOf("unknown"), undefined);
+});
+test("Pulse only reports allowlisted actions, with no identifiers or payloads", () => {
+  assert.deepEqual(classify("/day/7/api/action", "POST", "send"), [
+    7,
+    "Send message",
+  ]);
+  assert.deepEqual(classify("/day/7/api/action", "POST", "secret"), [
+    7,
+    "Chat action",
+  ]);
+  assert.deepEqual(classify("/day/15/api/action", "POST", "refund"), [
+    15,
+    "Refund gift",
+  ]);
+  assert.deepEqual(classify("/abc1234", "GET"), [1, "Follow short link"]);
+  for (let day = 1; day <= 19; day++)
+    assert.deepEqual(classify("/day/" + day + "/", "GET"), [day, "Open page"]);
+  for (const path of [
+    "/day/20/",
+    "/day/20/api/feed",
+    "/day/20/api/probe",
+    "/day/15/api/state",
+    "/day/7/api/state/secret",
+    "/day/4/p/password",
+    "/status",
+    "/day/5/style.css",
+    "/day/6/api/live",
+  ]) {
+    for (const method of ["GET", "POST"])
+      assert.equal(classify(path, method), undefined);
+  }
+  assert.equal(classify("/day/7/api/action", "POST", "heartbeat"), undefined);
+});
+test("Pulse retains bounded, anonymous history and totals across regions", () => {
+  const samples = Array.from({ length: 60 }, (_, id) => ({
+    id,
+    at: 90000 + id,
+    tag: "private",
+  }));
+  const data = summarize(
+    [
+      { region: "west", count: 100, total: 200, samples },
+      { region: "central", count: 1, total: 5, samples: [{ at: 1 }] },
+    ],
+    [
+      { region: "west", day: 15, at: 99999 },
+      { region: "central", day: 15, at: 98000 },
+      { region: "west", day: 1, at: 100 },
+    ],
+    100000,
+  );
+  assert.deepEqual(data.presence, { 15: { west: 1, central: 1 } });
+  assert.equal(data.regions.west.sampled, 40);
+  assert.equal(data.events.length, 48);
+  assert.equal(data.events[0].id, 59);
+  for (const viewer of ["private", "another", undefined]) {
+    const frame = personalize(data, viewer, new Set([59]));
+    assert.equal(frame.events.length, 47);
+    assert.equal(frame.events[0].mine, viewer === "private");
+    assert(!JSON.stringify(frame).includes("private"));
+  }
+});
+test("Marker confirmation needs a matching ID, source and distinct expected peer for Fabric", async () => {
+  const probe = {
+    id: "abc",
+    source: "west",
+    peer: "central",
+    wait: async () => {},
+  };
+  let calls = 0;
+  assert(
+    await checkMarker({
+      ...probe,
+      read: async () => ({
+        region: "central",
+        id: "abc",
+        source: ++calls > 2 ? "west" : null,
+      }),
+    }),
+  );
+  assert.equal(calls, 3);
+  for (const bad of [{ id: "another" }, { source: "central" }])
+    assert.equal(
+      await checkMarker({
+        ...probe,
+        read: async () => ({ ...probe, ...bad, region: "central" }),
+      }),
+      false,
+    );
+  await assert.rejects(
+    checkMarker({ ...probe, read: async () => ({ ...probe, region: "west" }) }),
+    /Wrong destination/,
+  );
+});
+test("Instrumentation exceptions leave app responses and Fabric status intact", async () => {
+  let handle,
+    calls = 0;
+  installSecurity(
+    {
+      http(handler) {
+        handle = handler;
+      },
+    },
+    () => {
+      calls++;
+      throw Error("offline");
+    },
+  );
+  for (const pathname of ["/day/15/", "/status"]) {
+    const response = await handle(
+      { method: "GET", pathname, headers: new Headers(), ip: "local" },
+      async () => ({ status: 201, body: "ok" }),
+    );
+    assert.equal(response.status, 201);
+  }
+  assert.equal(calls, 1);
+  assert.equal(requestClass({ pathname: "/day/20/api/probe" }), "pulseProbe");
+});
+
+test("Pulse shares the daily menu and exposes six source-derived walkthroughs", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { walkthroughData } = await import("../scripts/code-walkthroughs.mjs");
+  const html = await readFile(
+    new URL("../examples/day-20-pulse/web/index.html", import.meta.url),
+    "utf8",
+  );
+  assert.match(html, /class="page-links"/);
+  assert.match(html, /data-code-walkthrough="20"/);
+  assert.doesNotMatch(html, /class="intro"/);
+  const data = await walkthroughData(20);
+  assert.equal(data.sections.length, 6);
+  assert.match(data.sections[0].code, /Marker\.put/);
+  assert.match(data.sections[1].code, /Marker\.get/);
+});
