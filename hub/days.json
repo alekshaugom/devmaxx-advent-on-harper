@@ -202,7 +202,10 @@
   {
     "day": 18,
     "title": "Collaborative docs",
-    "status": "planned"
+    "example": "day-18-folio",
+    "summary": "Write in Folio, a shared field guide with live selections, margin notes and a history of every contributor’s edits.",
+    "capabilities": ["Concurrent edits", "Live presence", "Version history"],
+    "status": "published"
   },
   {
     "day": 19,
