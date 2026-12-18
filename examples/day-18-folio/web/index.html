@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Folio · Collaborative docs · Day 18</title>
+    <link rel="stylesheet" href="/day/18/frame.css" />
+    <link rel="stylesheet" href="/day/18/style.css" />
+    <link rel="stylesheet" href="/day/18/code.css" />
+    <script type="module" src="/day/18/app.js"></script>
+    <script defer src="/day/18/code.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="top">
+        <div class="brand">
+          Advent on <a href="https://www.harper.fast/">Harper</a>
+        </div>
+        <div class="page-links">
+          <a href="/">Advent hub</a
+          ><a href="#code-walkthrough">Explore the code</a
+          ><a
+            href="https://www.devmaxx.dev/advent/day/18"
+            target="_blank"
+            rel="noreferrer"
+            >DevMax Challenge ↗</a
+          >
+        </div>
+      </nav>
+    </header>
+    <main class="day-main">
+      <section class="mast">
+        <div>
+          <small>DAY 18　 /　 COLLABORATIVE DOCS</small>
+          <h1>One page. <i>Many hands.</i></h1>
+        </div>
+        <p>
+          Write together with up to 10 people. Follow a cursor, select a phrase or leave a comment.
+          <a href="/day/18/" target="_blank" rel="noopener"
+            >Open a second window ↗</a
+          >
+        </p>
+      </section>
+      <section id="folio">
+        <div class="bar">
+          <strong class="logo"
+            ><svg
+              width="33"
+              height="34"
+              viewBox="0 0 32 34"
+              fill="currentColor"
+            >
+              <path
+                d="M1 6 11 1v26L1 33zm12 0L31 0v9l-18 6zm0 11 13-4v9l-13 5z"
+              /></svg
+            >Folio</strong
+          >
+          <span id="status" role="status">Connecting…</span
+          ><button id="people">People</button
+          ><button class="accent" id="copy">Copy link</button>
+        </div>
+        <div id="tools">
+          <button id="undo" title="Undo" aria-label="Undo">↶</button
+          ><button id="redo" title="Redo" aria-label="Redo">↷</button>
+          <select id="style" aria-label="Text style">
+            <option value="0">Paragraph</option>
+            <option value="1">Title</option>
+            <option value="2">Heading</option>
+            <option value="3">Subheading</option>
+          </select>
+          <button data-mark="bold" aria-label="Bold"><b>B</b></button
+          ><button data-mark="italic" aria-label="Italic"><i>I</i></button
+          ><button data-mark="underline" aria-label="Underline"><u>U</u></button
+          ><button data-mark="strike" aria-label="Strike"><s>S</s></button>
+          <button data-mark="bulletList" title="Bullet list">• ☰</button
+          ><button data-mark="orderedList" title="Numbered list">1 ☰</button>
+          <button id="up" title="Move block up">↑</button
+          ><button id="down" title="Move block down">↓</button>
+          <button id="comment">＋ Comment</button>
+        </div>
+        <div class="spread">
+          <article>
+            <div class="foliohead">
+              FIELD NOTES　 /　 VOL. 01 <span>OPEN EDITION</span>
+            </div>
+            <div id="paper"></div>
+            <footer><span id="words"></span><span id="identity"></span></footer>
+          </article>
+          <aside>
+            <div id="tabs">
+              <button>Comments</button><button>Drafts</button
+              ><button>History</button><button>People</button>
+            </div>
+            <div id="composer" hidden>
+              <blockquote></blockquote>
+              <textarea maxlength="800" aria-label="Message"></textarea
+              ><button id="cancel">Cancel</button
+              ><button class="accent" id="post">Post</button>
+            </div>
+            <div id="list"></div>
+          </aside>
+        </div>
+        <div id="route" hidden></div>
+        <div id="layer"></div>
+        <dialog>
+          <form method="dialog"><button>Close ×</button></form>
+          <h2></h2>
+          <div id="preview"></div>
+          <button id="restore" class="accent">Restore for everyone</button>
+        </dialog>
+      </section>
+      <p class="info" id="info">
+        Public notebook · Use sample text only. Visitors see a guest alias,
+        broad time zone and last visit.
+      </p>
+      <section id="code-walkthrough" data-code-walkthrough="18"></section>
+    </main>
+  </body>
+</html>
