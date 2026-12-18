@@ -16,6 +16,26 @@ for (const day of days.filter(day => day.preview === true)) assert.equal((await 
 for (const path of ['/day/1/', '/day/1/style.css', '/day/1/app.js', '/assets/harper-white.svg', '/assets/harper-black.svg']) assert.equal((await req(path)).status,200);
 // Simulate repeated landing-page loads on one connection without spending write capacity.
 if (base.includes('localhost') || base.includes('127.0.0.1')) {
+  if (days.find(day => day.day === 18)?.href) {
+    const visitor = {id:crypto.randomUUID(), token:crypto.randomUUID(), join:true, zone:0, rev:-1, meta:-1};
+    const sync = async input => {
+      const response = await req('/day/18/api/sync', {
+        method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(input)
+      });
+      assert.equal(response.status,200);
+      return response.json();
+    };
+    const first = await sync(visitor);
+    assert.equal(first.route.owner,'local');
+    assert.equal(first.seat.status,'editing');
+    assert.ok(first.seat.count <= 10);
+    assert.equal(first.updates.length,1);
+    assert.equal(first.history[0].body.type,'doc');
+    const next = await sync({...visitor,rev:first.rev,meta:first.meta});
+    assert.ok(next.rev >= first.rev);
+    if (next.rev === first.rev) assert.deepEqual(next.updates,[]);
+    await sync({...visitor,join:false,leave:true});
+  }
   for (let batch=0;batch<40;batch++) {
     const pages=await Promise.all(Array.from({length:8},(_,i)=>req(['/','/day/1/','/day/1/style.css','/day/1/app.js'][i%4])));
     for(const page of pages) { assert.equal(page.status,200); await page.arrayBuffer(); }
