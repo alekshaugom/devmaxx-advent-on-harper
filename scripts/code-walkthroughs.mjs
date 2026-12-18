@@ -2,9 +2,19 @@ import { readFile, writeFile, copyFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { format } from 'prettier';
 const root=resolve(import.meta.dirname,'..');
-const examples={1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard',8:'day-08-dispatch',9:'day-09-front-row',10:'day-10-river-atlas',11:'day-11-snowflake-factory',12:'day-12-premiere',13:'day-13-night-shift',14:'day-14-web-garden',15:'day-15-christmas-market',16:'day-16-workshop',17:'day-17-commonroom',20:'day-20-pulse'};
+const examples={1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard',8:'day-08-dispatch',9:'day-09-front-row',10:'day-10-river-atlas',11:'day-11-snowflake-factory',12:'day-12-premiere',13:'day-13-night-shift',14:'day-14-web-garden',15:'day-15-christmas-market',16:'day-16-workshop',17:'day-17-commonroom',18:'day-18-folio',20:'day-20-pulse'};
 // Excerpts are extracted from the deployed source, never maintained as parallel implementations.
 const specs={
+18:[
+ ['seats','lib/seats.js','Manage ten seats','export function admit',null,'Under one Harper row lock, admit ten writers in arrival order and queue the rest.','Real activity resets the six-minute deadline. Only the last minute shows a warning.'],
+ ['socket','resources.js','Live updates','export class FolioLive',null,'Broadcast pointers and selections to connected writers. A saved edit wakes other editors to request the latest changes.','The server checks the seat before each edit. Moving a pointer never creates a revision.'],
+ ['route','lib/routing.js','Route edits','export async function routeSync',null,'The West host forwards sync requests to Central. Local development stays on this machine.','A node lock protects one host. If Central is unavailable, tabs queue changes and retry.'],
+ ['merge','lib/room.js','Merge edits','function mergeEdit','function discuss','Apply a binary Yjs update to the current shared copy. Check the resulting document before saving.','Each insertion has a stable identity, so two writers can type in the same sentence.'],
+ ['save','resources.js','Commit on Harper','export class FolioSync','export class FolioLive','Lock the room for a short transaction and return the changes since the last sync.','A writer holds the lock only for the commit. Everyone can keep typing.'],
+ ['presence','resources.js','Share presence','const peers','export class FolioSync','Share short-lived coordinates between workers on one host.','Only a broad menu label crosses the wire while a menu is open. Pointer motion never enters the revision log.'],
+ ['notes','lib/room.js','Keep a thread','function discuss','export function sync','A thread keeps two relative positions and the original quote.','Nearby edits can move the selection. The quote survives even if the whole passage disappears.'],
+ ['schema','schema.graphql','Room storage',null,null,'Harper stores the notebook and its seat queue in separate private records.','Only the sync route can apply changes. Recent revisions and named drafts have separate limits.']
+],
 17:[
  ['route','lib/placement.js','Choose an owner',null,'export function project','Turn a post ID into one of 42 positions on a circle. Its color tells us which shard owns the count.','Shard 7 gets one position from each shard. The other 36 positions keep their owners.'],
  ['count','lib/placement.js','Group the likes','export function project','export function workload','Count unique Day 6 edges by target. Store each target with one owner.','Only aggregate counts cross into Day 17. Rebuilding also removes deleted likes.'],
