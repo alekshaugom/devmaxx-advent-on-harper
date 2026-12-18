@@ -1,0 +1,4 @@
+type FolioRoom @table(database: "advent_day18") {
+ id: ID @primaryKey
+ payload: String
+}
