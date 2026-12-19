@@ -61,7 +61,9 @@ for(const file of ['', '/', '/index.html', '/app.js', '/style.css', '/frame.css'
 for(const file of ['', '/', '/index.html', '/app.js', '/style.css', '/graph3d.js', '/frame.css', '/theme.css', '/code.css', '/code.js', '/code.json'])staticPaths.add('/day/14'+file);
 for(const file of ['', '/', '/index.html', '/app.js', '/style.css', '/frame.css', '/code.js', '/code.css', '/code.json'])staticPaths.add('/day/15'+file);
 for(const file of ['', '/', '/index.html', '/app.js', '/model.js', '/scene.js', '/floor-controls.js', '/style.css', '/frame.css', '/code.js', '/code.css', '/code.json'])staticPaths.add('/day/16'+file);
+for(const file of ['', '/', '/index.html', '/app.js', '/game.js', '/assets/social-preview-v1.png', '/frame.css', '/code.js', '/code.css', '/code.json', '/scene.js', '/style.css', '/press-start-2p-latin-400-normal.woff2', '/space-grotesk-latin-400-normal.woff2', '/space-grotesk-latin-700-normal.woff2'])staticPaths.add('/day/19'+file);
 export function requestClass(request) {
+  if(request.pathname==='/day/19/api/play')return 'chimneyWrite';
   if(request.pathname==='/day/18/api/sync')return 'folioSync';
   if(request.pathname.startsWith('/day/18/'))return 'static';
   if(request.pathname==='/day/17/api/partitions')return 'shardRead';
@@ -102,6 +104,7 @@ export function requestClass(request) {
 export function installSecurity(server, observe) {
   // Separate counters and concurrency pools: browsing cannot consume write capacity.
   const policies = {
+    chimneyWrite:{admit:createLimiter({clientLimit:600,totalLimit:4800}),active:0,concurrent:32,label:'Chimney Drop actions'},
     folioSync:{admit:createLimiter({clientLimit:3600,totalLimit:24000}),active:0,concurrent:64,label:'document syncs'},
     shardRead:{admit:createLimiter({clientLimit:100,totalLimit:900}),active:0,concurrent:12,label:'shard snapshots'},
     pulseProbe:{admit:createLimiter({clientLimit:12,totalLimit:60}),active:0,concurrent:6,label:'replication probes'},
@@ -139,7 +142,7 @@ export function installSecurity(server, observe) {
     const header=name=>request.headers?.get?.(name) ?? request.headers?.[name];
     const path=request.pathname ?? new URL(request.url,'http://localhost').pathname;
     const origins=new Set(['https://2026.devmaxx-advent.harperfabric.com','https://1ir-us-central1-a-1.2026.devmaxx-advent.harperfabric.com','https://4hw-us-west4-a-1.2026.devmaxx-advent.harperfabric.com','http://localhost:10426','http://127.0.0.1:10426']);
-    if(['/day/1/api/live-totals','/day/2/api/alerts','/day/9/api/live','/day/18/api/live'].includes(path) && origins.has(header('origin')) && !header('sec-websocket-protocol') && upgradeLimit(request.ip))return next(request,socket,head);
+    if(['/day/1/api/live-totals','/day/2/api/alerts','/day/9/api/live','/day/18/api/live','/day/19/api/live'].includes(path) && origins.has(header('origin')) && !header('sec-websocket-protocol') && upgradeLimit(request.ip))return next(request,socket,head);
     socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\nContent-Length: 0\r\n\r\n');
   },{name:'advent-readonly-totals-websocket',runFirst:true});
   server.http(async(request,next)=>{
@@ -174,7 +177,7 @@ export function installSecurity(server, observe) {
           const bytes=await boundedBody(original,maxBody,booth?20000:5000);
           let parsed;try {parsed=JSON.parse(bytes.toString('utf8'));}catch{return reply(400,'Provide valid JSON.');}
           let clean;
-          if(path==='/day/18/api/sync' || path==='/day/17/api/partitions' || path.startsWith('/day/20/api/') || path.startsWith('/day/16/api/') || path.startsWith('/day/15/api/') || path.startsWith('/day/14/api/') || path.startsWith('/day/13/api/') || path.startsWith('/day/12/api/booth/') || path==='/day/12/api/measurements' || path==='/day/11/api/generate' || path==='/day/10/api/search' || /^\/day\/[56789]\/api\/[a-z]+$/.test(path)) {
+          if(path==='/day/19/api/play' || path==='/day/18/api/sync' || path==='/day/17/api/partitions' || path.startsWith('/day/20/api/') || path.startsWith('/day/16/api/') || path.startsWith('/day/15/api/') || path.startsWith('/day/14/api/') || path.startsWith('/day/13/api/') || path.startsWith('/day/12/api/booth/') || path==='/day/12/api/measurements' || path==='/day/11/api/generate' || path==='/day/10/api/search' || /^\/day\/[56789]\/api\/[a-z]+$/.test(path)) {
             if(!parsed || typeof parsed!=='object' || Array.isArray(parsed))return reply(400,'Send a JSON object.');
             clean=parsed; // Each weekend resource validates and allowlists its own fields.
           } else if(/^\/day\/4\/api\/(create|sample|delete|list)$/.test(path)) {
@@ -211,7 +214,7 @@ export function installSecurity(server, observe) {
       }
       const response=(await forwardNight(request,server.hostname)) || (await forwardBooth(request,server.hostname)) || await next(request);
       status = response?.status ?? 200;
-      const pageHeaders = path.startsWith('/day/18/') ? {...securityHeaders, 'Content-Security-Policy': securityHeaders['Content-Security-Policy'].replace("connect-src 'self'", "connect-src 'self' ws://localhost:10426 ws://127.0.0.1:10426 wss://2026.devmaxx-advent.harperfabric.com wss://*.2026.devmaxx-advent.harperfabric.com")} : path.startsWith('/day/13/') ? {...securityHeaders, 'Content-Security-Policy': securityHeaders['Content-Security-Policy'].replace("connect-src 'self'", "connect-src 'self' https://tiles.openfreemap.org").replace("img-src 'self' data:", "img-src 'self' data: blob:") + "; worker-src 'self'"} : path === '/day/10/' || path === '/day/10/index.html'
+      const pageHeaders = (path.startsWith('/day/18/') || path.startsWith('/day/19/')) ? {...securityHeaders, 'Content-Security-Policy': securityHeaders['Content-Security-Policy'].replace("connect-src 'self'", "connect-src 'self' ws://localhost:10426 ws://127.0.0.1:10426 wss://2026.devmaxx-advent.harperfabric.com wss://*.2026.devmaxx-advent.harperfabric.com")} : path.startsWith('/day/13/') ? {...securityHeaders, 'Content-Security-Policy': securityHeaders['Content-Security-Policy'].replace("connect-src 'self'", "connect-src 'self' https://tiles.openfreemap.org").replace("img-src 'self' data:", "img-src 'self' data: blob:") + "; worker-src 'self'"} : path === '/day/10/' || path === '/day/10/index.html'
         ? {...securityHeaders, 'Content-Security-Policy': securityHeaders['Content-Security-Policy'].replace("img-src 'self' data:", "img-src 'self' data: https://tile.openstreetmap.org") + "; frame-src https://www.openstreetmap.org/export/embed.html"}
         : path.startsWith('/day/12/') ? {...securityHeaders, 'Content-Security-Policy': securityHeaders['Content-Security-Policy'] + "; media-src 'self' blob:"} : securityHeaders;
       if (booth) { pageHeaders['Permissions-Policy'] = 'camera=(self), microphone=(self), geolocation=(), payment=()'; pageHeaders['X-Robots-Tag']='noindex, nofollow, noarchive'; }

@@ -210,7 +210,10 @@
   {
     "day": 19,
     "title": "Game leaderboard",
-    "status": "planned"
+    "example": "day-19-chimney-drop",
+    "summary": "Drop gifts into chimneys and watch players climb the live leaderboard.",
+    "capabilities": ["WebSockets", "Server-side scoring", "Live rankings"],
+    "status": "published"
   },
   {
     "day": 20,

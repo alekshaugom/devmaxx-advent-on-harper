@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Chimney Drop · Day 19 on Harper</title>
+    <meta name="description" content="Drop gifts into chimneys, build a streak and race up the live leaderboard. How high can you climb before you miss five houses?" />
+    <link rel="canonical" href="https://2026.devmaxx-advent.harperfabric.com/day/19/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Advent on Harper" />
+    <meta property="og:title" content="Chimney Drop · Day 19 · Advent on Harper" />
+    <meta property="og:description" content="Drop gifts into chimneys, build a streak and race up the live leaderboard. How high can you climb before you miss five houses?" />
+    <meta property="og:url" content="https://2026.devmaxx-advent.harperfabric.com/day/19/" />
+    <meta property="og:image" content="https://2026.devmaxx-advent.harperfabric.com/day/19/assets/social-preview-v1.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1734" />
+    <meta property="og:image:height" content="907" />
+    <meta property="og:image:alt" content="Day 19 of Advent on Harper. Santa drops a red gift into a snowy chimney beneath a full moon. Chimney Drop. Live leaderboard. Drop gifts. Climb the ranks." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Chimney Drop · Day 19 · Advent on Harper" />
+    <meta name="twitter:description" content="Drop gifts into chimneys, build a streak and race up the live leaderboard. How high can you climb before you miss five houses?" />
+    <meta name="twitter:image" content="https://2026.devmaxx-advent.harperfabric.com/day/19/assets/social-preview-v1.png" />
+    <meta name="twitter:image:alt" content="Day 19 of Advent on Harper. Santa drops a red gift into a snowy chimney beneath a full moon. Chimney Drop. Live leaderboard. Drop gifts. Climb the ranks." />
+    <link rel="stylesheet" href="/day/19/frame.css" />
+    <link rel="stylesheet" href="/day/19/style.css" />
+    <link rel="stylesheet" href="/day/19/code.css" />
+    <script type="module" src="/day/19/code.js"></script>
+    <script type="module" src="/day/19/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#game">Skip to the game</a>
+    <header class="site-header">
+      <nav class="top" aria-label="Main navigation">
+        <div class="brand">
+          Advent on <a href="https://www.harper.fast/">Harper</a>
+        </div>
+        <div class="page-links">
+          <a href="/">Advent hub</a
+          ><a href="#code-walkthrough">Explore the code</a
+          ><a
+            href="https://www.devmaxx.dev/advent/day/19"
+            target="_blank"
+            rel="noreferrer"
+            >DevMax Challenge ↗</a
+          >
+        </div>
+      </nav>
+    </header>
+    <main class="day-main">
+      <div class="game-title">
+        <div>
+          <div class="eyebrow">DAY 19 / GAME LEADERBOARD</div>
+          <h1>Chimney <em>Drop</em></h1>
+        </div>
+        <p>
+          Deliver a gift to every chimney. <br />Five missed houses end your
+          run.
+        </p>
+        <button id="sound" aria-pressed="false">Sound off</button>
+      </div>
+      <div class="columns" id="game">
+        <div class="play-area">
+          <div class="level-label">
+            <span class="section-number">01</span
+            ><span id="level-tip">Choose a level</span>
+          </div>
+          <div class="villages" role="group" aria-label="Choose a level">
+            <button aria-pressed="true">
+              <svg viewBox="0 0 36 36" aria-hidden="true">
+                <path fill="#268b83" d="M6 4L0 20h3L0 28h14L9 17h3z" />
+                <path fill="#d45056" d="M10 17h22v15H10zM27 6h4v10h-4z" />
+                <path fill="#f7f2dd" d="M5 18L20 5l16 13v3L20 11 5 22z" />
+                <path fill="#ffda68" d="M13 21h5v6h-5zm11 0h5v11h-5z" />
+                <path stroke="#b4d9ff" stroke-width="3" d="M2 33h33" /></svg
+              ><span>Snowy Suburbs<small>Easy</small></span>
+            </button>
+            <button aria-pressed="false">
+              <svg viewBox="0 0 36 36" aria-hidden="true">
+                <path fill="#b95255" d="M0 21h35v12H0z" />
+                <path fill="#e2a25b" d="M12 12h13v21H12z" />
+                <path
+                  fill="#7cbcbc"
+                  d="M18 0l-2 6-5 7h15l-6-7zM1 17h8v4H1zm27-1h5v6h-5z"
+                />
+                <circle cx="18.5" cy="19" r="5" fill="#fff1b1" />
+                <path
+                  d="M18 15v4h3"
+                  stroke="#342d51"
+                  stroke-width="1.6"
+                  fill="none"
+                />
+                <path
+                  stroke="#ffdf93"
+                  stroke-width="3"
+                  d="M3 24v5m5-5v5m20-5v5m5-5v5"
+                />
+                <path
+                  stroke="#845548"
+                  stroke-width="2"
+                  d="M16 26v7m5-7v7"
+                /></svg
+              ><span>London<small>Medium</small></span>
+            </button>
+            <button aria-pressed="false">
+              <svg viewBox="0 0 36 36" aria-hidden="true">
+                <circle cx="28" cy="8" r="6" fill="#ff797b" />
+                <path fill="#b7533c" d="M4 24L17 6l14 18v9H4z" />
+                <path fill="#fff2db" d="M0 25L17 2l18 23-6 1-12-17L5 26z" />
+                <path
+                  stroke="#ffcb63"
+                  stroke-width="3"
+                  d="M9 25v6m5-6v6m5-6v6m5-6v6m-7-14v4"
+                />
+                <path stroke="#a3cdf4" stroke-width="3" d="M1 33h34" /></svg
+              ><span>Shirakawa-go<small>Hard</small></span>
+            </button>
+          </div>
+          <section class="arcade" aria-label="Chimney Drop game">
+            <div class="hud">
+              <div>
+                Score <span id="penalty"></span><strong id="score">0</strong>
+              </div>
+              <div>Streak<strong id="combo">×1</strong></div>
+              <div>Delivered<strong id="count">0</strong></div>
+              <div class="children">
+                <span id="lives">5 left</span>
+                <div id="faces"></div>
+              </div>
+            </div>
+
+            <canvas
+              width="384"
+              height="216"
+              aria-label="Santa flies above the village. Drop a present before the chimney reaches the sleigh. Every empty chimney costs a life."
+            ></canvas>
+            <form>
+              <div id="player">
+                <label for="name">Player name</label
+                ><input
+                  id="name"
+                  maxlength="14"
+                  required
+                  pattern="[A-Za-z0-9_][A-Za-z0-9_ \-]{0,13}"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+              </div>
+              <div id="pace" hidden role="group" aria-label="Sleigh speed">
+                <button type="button" id="slower" aria-label="Slow down">
+                  ←
+                </button>
+                <span>Speed<output id="speed">×1</output></span>
+                <button type="button" id="faster" aria-label="Speed up">
+                  →
+                </button>
+              </div>
+              <button id="quit" type="button" hidden>End run</button
+              ><button id="go">Play now</button>
+            </form>
+            <div id="message" role="status"></div>
+          </section>
+        </div>
+        <section class="board">
+          <div class="heading">
+            <h2>
+              <svg
+                width="26"
+                height="26"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+                shape-rendering="crispEdges"
+              >
+                <path
+                  fill="#f59f35"
+                  d="M1 2h14v5h-2v2H3V7H1zm2 2v2h1v1h8V6h1V4z"
+                  fill-rule="evenodd"
+                />
+                <path
+                  fill="#ffda61"
+                  d="M4 1h8v7h-1v2H9v3h3v2H4v-2h3v-3H5V8H4z"
+                />
+                <path fill="#fff8b8" d="M5 2h2v5H5z" />
+                <path fill="#ed8538" d="M5 9h6v1H5zM4 14h8v1H4z" /></svg
+              >Leaderboard
+            </h2>
+            <span id="status">Connecting</span>
+          </div>
+          <div class="tabs">
+            <button aria-pressed="true" id="all">Overall</button
+            ><button aria-pressed="false" id="live">
+              Playing now <span>0</span>
+            </button>
+          </div>
+          <div class="labels">
+            <span>Rank</span><span>Player</span><span>Score</span>
+          </div>
+          <div id="list"></div>
+          <div id="empty" hidden>
+            <svg
+              viewBox="0 0 82 45"
+              width="130"
+              shape-rendering="crispEdges"
+              aria-hidden="true"
+            >
+              <path fill="#344575" d="M5 43V24h24V13h24v17h24v13z" />
+              <path fill="#849fd6" d="M5 24h23v3H5zM54 30h23v3H54z" />
+              <path fill="#5369a1" d="M29 13h24v30H29z" />
+              <path
+                fill="#ffce60"
+                d="M29 13h24v3H29zM35 3l4 3 2-5 2 5 4-3-1 7H36z"
+              />
+              <g
+                font-family="monospace"
+                font-weight="bold"
+                font-size="10"
+                fill="#d4e1ff"
+              >
+                <text x="14" y="38">2</text>
+                <text x="38" y="30">1</text>
+                <text x="63" y="42">3</text>
+              </g></svg
+            ><b></b><small></small>
+          </div>
+          <div class="note">
+            <i></i>
+            <span id="note"
+              >Live scores during play. Best scores between runs.</span
+            >
+          </div>
+        </section>
+      </div>
+      <section class="how">
+        <h2><span class="section-number">02</span> How to play</h2>
+        <div>
+          <p>
+            <b>01 &nbsp; Time your drop</b>Tap the game or press
+            <kbd>Space</kbd> just before a chimney reaches Santa. A hit starts
+            at 100 points, or 150 in the center.
+          </p>
+          <p>
+            <b>02 &nbsp; Build a streak</b>Consecutive hits multiply the base
+            points up to ×5. That’s 500 for a hit or 750 for a center hit at
+            normal speed. An empty chimney resets the streak and costs one life
+            and 50 points, down to zero.
+          </p>
+          <p>
+            <b>03 &nbsp; Pick up speed</b>Tap or hold <kbd>→</kbd> to accelerate
+            and <kbd>←</kbd> to slow down. Your speed stays set. The speed bonus
+            at release multiplies your streak points, so a ×5 center hit at ×1.6
+            earns 1,200.
+          </p>
+        </div>
+      </section>
+      <section class="experiments">
+        <div class="panel-title">
+          <span class="section-number">03</span>
+          <h2>How the leaderboard works</h2>
+        </div>
+        <div class="experiment-grid">
+          <article>
+            <span class="experiment-label">01 / VERIFY</span>
+            <h3>Who decides the score?</h3>
+            <p>
+              Your browser sends drop times and speed changes to Harper. Harper
+              checks them against the same rooftops you saw, counts missed
+              houses and saves the result under a record lock. Two people can
+              score at once without overwriting each other.
+            </p>
+          </article>
+          <article>
+            <span class="experiment-label">02 / STREAM</span>
+            <h3>What can other players see?</h3>
+            <p>
+              Open this page in a second window and watch the board as you play.
+              Harper sends new standings over a WebSocket after each saved
+              change. Your drop times and the layout of your village stay
+              private.
+            </p>
+          </article>
+          <article>
+            <span class="experiment-label">03 / RANK</span>
+            <h3>What happens on a tie?</h3>
+            <p>
+              The earlier run wins the tie. Each village has its own standings.
+              Overall shows your current score while you play and your personal
+              best afterward. Playing now shows only active runs.
+            </p>
+          </article>
+        </div>
+      </section>
+      <details>
+        <summary>What would change for a larger tournament?</summary>
+        <p>
+          This demo keeps up to 50 active runs across the three villages and 50
+          best scores per village in one record. Every viewer gets a full
+          snapshot. A larger tournament could split writes by village and send
+          only changed rows, with a fresh snapshot when someone reconnects.
+        </p>
+      </details>
+      <section id="code-walkthrough" data-code-walkthrough="19"></section>
+      <footer class="site-footer">
+        <span>CHIMNEY DROP · DAY 19 · BUILT ON HARPER</span
+        ><a href="/">Back to the Advent calendar ↗</a>
+      </footer>
+    </main>
+  </body>
+</html>

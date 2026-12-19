@@ -2,9 +2,17 @@ import { readFile, writeFile, copyFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { format } from 'prettier';
 const root=resolve(import.meta.dirname,'..');
-const examples={1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard',8:'day-08-dispatch',9:'day-09-front-row',10:'day-10-river-atlas',11:'day-11-snowflake-factory',12:'day-12-premiere',13:'day-13-night-shift',14:'day-14-web-garden',15:'day-15-christmas-market',16:'day-16-workshop',17:'day-17-commonroom',18:'day-18-folio',20:'day-20-pulse'};
+const examples={1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard',8:'day-08-dispatch',9:'day-09-front-row',10:'day-10-river-atlas',11:'day-11-snowflake-factory',12:'day-12-premiere',13:'day-13-night-shift',14:'day-14-web-garden',15:'day-15-christmas-market',16:'day-16-workshop',17:'day-17-commonroom',18:'day-18-folio',19:'day-19-chimney-drop',20:'day-20-pulse'};
 // Excerpts are extracted from the deployed source, never maintained as parallel implementations.
 const specs={
+19:[
+ ['commit','resources.js','Save a score','const data = await transaction','return { data','Each request locks the shared board, applies the validated change and saves it in one Harper transaction.','Without the lock, simultaneous readers could each save an older copy and erase the other player’s progress.'],
+ ['bests','lib/board.js','Keep personal bests','function finish(run)','for (const run of','Take the player off the live list and keep the stronger result for this village. Sort the saved scores and trim the list to 50.','One browser can hold a personal best in every village. A weaker replay leaves the earlier best intact.'],
+ ['public','lib/board.js','Share public scores','export function snapshot',null,'Build a snapshot of current runs and saved scores. Each active entry includes the time when its live indicator expires.','The public projection leaves out the private key, drop history and roof seed. Spectators see standings without watching anyone play.'],
+ ['stream','resources.js','Stream changes','export class ChimneyLive',null,'A WebSocket connection subscribes to Harper changes before reading the initial standings. Each saved change triggers a fresh snapshot.','Subscribing first closes the gap between reading the board and listening for updates. Reconnecting clients get the current standings.'],
+ ['rank','web/app.js','Rank the players','const players = new Map()', "$('#live span')",'Start with saved scores, replace them with active runs, then sort by score, start time and player ID.','Using a player ID as the map key keeps a player from appearing twice. A new run can climb from zero even if that player already holds a high score.'],
+ ['motion','web/app.js','Animate a pass','const old = new Map(', 'for (const id of','Reuse each player’s row and measure how far it moved when the order changed. Animate that distance back to zero.','A stable row lets viewers follow one player across ranks. Players who prefer reduced motion see the new order immediately.']
+],
 18:[
  ['seats','lib/seats.js','Manage ten seats','export function admit',null,'Under one Harper row lock, admit ten writers in arrival order and queue the rest.','Real activity resets the six-minute deadline. Only the last minute shows a warning.'],
  ['socket','resources.js','Live updates','export class FolioLive',null,'Broadcast pointers and selections to connected writers. A saved edit wakes other editors to request the latest changes.','The server checks the seat before each edit. Moving a pointer never creates a revision.'],
