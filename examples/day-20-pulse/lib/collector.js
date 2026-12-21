@@ -65,11 +65,13 @@ function record(label, headers, status, elapsed, context) {
   pending.total += Math.round(elapsed * 10) / 10;
   if (pending.samples.length >= 32) return;
   const [day, name] = label;
+  const workshop = context.pathname === "/day/21/api/command" ? headers.get("x-workshop") : null;
   pending.samples.push({
     id: randomUUID(),
     at: Date.now(),
     day,
     name,
+    ...(["central","west"].includes(workshop) ? {workshop} : {}),
     state: stateFor(context),
     status,
     ms: Math.round(elapsed * 10) / 10,

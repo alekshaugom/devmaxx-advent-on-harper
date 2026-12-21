@@ -174,11 +174,12 @@ function render() {
   );
   $("events").replaceChildren(
     ...rows.map((e) => {
+      const workshop = ["central","west"].includes(e.workshop) ? e.workshop : null;
       const row = el("div", null, "row" + (e.mine ? " mine" : ""));
       row.append(
         el("time", new Date(e.at).toLocaleTimeString("en-GB")),
         el("a", "D" + String(e.day).padStart(2, "0")),
-        el("strong", (e.mine ? "You · " : "") + e.name),
+        el("strong", (e.mine ? "You · " : "") + e.name + (workshop ? " · " + (workshop === "west" ? "West" : "Central") : "")),
         el("span", locationName(e.state) + " → " + labels[e.region], "route"),
         el("span", String(e.status), e.status < 400 ? "ok" : "bad"),
         el("span", e.ms + " ms"),
@@ -193,7 +194,7 @@ function render() {
       replayButton.hidden = reduced.matches;
       row.prepend(replayButton);
       const a = row.querySelector("a");
-      a.href = "/day/" + e.day + "/";
+      a.href = "/day/" + e.day + "/" + (workshop ? "?workshop=" + workshop : "");
       a.target = "_blank";
       a.rel = "noopener";
       a.title = titles[e.day] || "Open day";

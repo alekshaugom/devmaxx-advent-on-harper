@@ -40,7 +40,7 @@ const specs={
  ['leases','lib/scheduler.js','Recover a claim','function workers','function floor','Renew live claims, release expired ones and wait before retrying.','The assigned elf can change while the toy stays on the belt.'],
  ['receipt','lib/scheduler.js','Prevent duplicates','export function deliver','function workers','Check the attempt and ownership before releasing a gift.','A returning worker cannot deliver an old claim.'],
  ['metrics','lib/scheduler.js','Connect Day 16','function floor','export function advance','Step the same nine machines, then process readings through the Day 16 pipeline.','Both views inspect the same saved floor.'],
- ['commit','resources.js','Commit the shift','async function update','async function read','A transaction locks one private Harper row on the designated node.','The claim and delivery receipt are saved with the machine state.']
+ ['commit','resources.js','Commit the shift','async function update','async function read','Central and West each own a separate workshop record. A node lock coordinates commands with that server’s timer.','The claim and delivery receipt are saved with the machine state.']
 ],
 20:[
  ['probe','resources.js','Send a pulse','export class PulseProbe',null,'Write a unique marker to the serving node. Ask the other region to read that same marker.','Harper handles replication. The only data the probe sends directly to the other node is the lookup key.'],
@@ -56,7 +56,7 @@ const specs={
  ['rollups','lib/pipeline.js','Aggregate by collection time','function aggregate','export function processBatch','Minute and hourly buckets retain count, sum, min and max. Late data updates its original time bucket.','Gauge averages use sum divided by count. Cumulative production counters require differences to obtain throughput.'],
  ['worker','lib/pipeline.js','Replay without double counting','export function processBatch','export function control','Save readings and aggregates before advancing the checkpoint. The fault exercise persists the intermediate state.','A saved sequence marker prevents replay from changing rollup totals a second time.'],
  ['runtime','resources.js','Persist and process on Harper',null,null,'Private credentials, origin validation, transactions and background processing connect the real stages.','The background scan runs without dashboard reads. Locks and a persisted next-run time coordinate runtime threads.'],
- ['simulation','web/model.js','Simulate the workshop honestly',null,null,'Toy counts, queues, heat and machine failures are a deterministic browser model.','Only this factory is simulated. Its emitted frames pass through the real Harper ingestion and processing path.']
+ ['simulation','web/model.js','Simulate the workshop honestly',null,null,'Each regional scheduler steps the same nine-machine model used in the private sandbox.','Only this factory is simulated. Its emitted frames pass through the real Harper ingestion and processing path.']
 ],
 15:[
  ['schema','schema.graphql','Keep the market private',null,null,'Three private tables share one database so financial changes can commit together.','The cookie identifies a server-side wallet; it does not contain a balance.'],
