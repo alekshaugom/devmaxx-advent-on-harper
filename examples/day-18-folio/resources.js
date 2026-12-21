@@ -1,5 +1,6 @@
 import { validRoom } from "./lib/catalog.js";
 import { Resource, server, databases, transaction } from "harper";
+import { hosts } from "../day-20-pulse/lib/model.js";
 import { visitor, locationOf, createRoom, sync } from "./lib/room.js";
 import { admit } from "./lib/seats.js";
 import { routeSync } from "./lib/routing.js";
@@ -42,7 +43,11 @@ export class FolioSync extends Resource {
     const headers = this.getContext().headers;
     if (headers.get?.("x-folio-relay") && server.hostname.includes("us-west"))
       return { status: 503, data: { message: "Wrong owner" } };
-    return dispatch(input);
+    const result = await dispatch(input);
+    const route = result.data.route;
+    if (route && route.entry !== route.owner)
+      result.headers["x-pulse-peer"] = hosts[route.owner];
+    return result;
   }
 }
 async function dispatch(input) {
@@ -204,6 +209,7 @@ async function* liveStream(incoming, signal, headers, ip) {
           response.status,
           performance.now() - started,
           ip,
+          response.data.route?.owner,
         );
       } catch {
         // Telemetry must never interrupt document sync.
