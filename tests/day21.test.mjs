@@ -104,18 +104,62 @@ test("Day 21 · automatic rush, idle sleep and bounded telemetry", () => {
   assert.equal(s.metrics.accepted, 100);
   assert.ok(s.events.length <= 14);
 });
-test("Day 21 · west sends both views and commands to one coordinator", async () => {
+test("Day 21 · only relay on a region mismatch, never create a fallback shift", async () => {
   for (const pathname of [
     "/day/16/api/factory",
     "/day/21/api/state",
     "/day/21/api/command",
   ]) {
     const origin = "https://2026.devmaxx-advent.harperfabric.com";
+    for (const [host, region] of [
+      [NIGHT_PRIMARY, "central"],
+      [NIGHT_SECONDARY, "west"],
+    ]) {
+      for (const headers of [
+        new Headers(),
+        new Headers({ "x-workshop": region }),
+      ])
+        assert.equal(await forwardNight({ pathname, headers }, host), null);
+    }
+    const west = await forwardNight(
+      {
+        pathname,
+        method: "GET",
+        headers: new Headers({ "x-workshop": "west" }),
+      },
+      NIGHT_PRIMARY,
+      async (url, opts) => {
+        assert.equal(url, "https://" + NIGHT_SECONDARY + pathname);
+        assert.equal(opts.headers.get("x-workshop"), "west");
+        assert.equal(opts.headers.get("x-advent-relay"), "1");
+        return new Response(null);
+      },
+    );
+    assert.equal(west.status, 200);
+    assert.equal(
+      (
+        await forwardNight(
+          {
+            pathname,
+            headers: new Headers({
+              "x-workshop": "west",
+              "x-advent-relay": "1",
+            }),
+          },
+          NIGHT_PRIMARY,
+        )
+      ).status,
+      503,
+    );
     const r = await forwardNight(
       {
         pathname,
         method: pathname.endsWith("command") ? "POST" : "GET",
-        headers: new Headers({ origin, "x-night-key": "private" }),
+        headers: new Headers({
+          origin,
+          "x-workshop": "central",
+          "x-night-key": "private",
+        }),
       },
       NIGHT_SECONDARY,
       async (url, opts) => {
@@ -133,11 +177,11 @@ import { registerHooks } from "node:module";
 test("Day 21 · both resources see the committed row, timers finish work without reads", async (t) => {
   t.mock.timers.enable({ apis: ["Date", "setInterval"], now: 1000000 });
   const fake = `export class Resource {}
- export const server={hostname:'advent-local'}
- let pending=Promise.resolve(),value
+ export const server={hostname:'advent-local',workerIndex:0}
+ let pending=Promise.resolve(),rows=new Map()
  export const transaction=(_,fn)=>{const work=pending.then(fn); pending=work.catch(()=>{});return work}
  export const databases={advent_day21:{NorthPoleShift:{
- get:()=>value,lock:()=>({...value,update(data){Object.assign(this,data)},save(){value={payload:this.payload}}})
+ get:key=>rows.get(key),lock:(key,opts)=>{if(opts.scope!=="node")throw Error("expected node scope");return {...rows.get(key),update(data){Object.assign(this,data)},save(){rows.set(key,{payload:this.payload})}}}
  }}}`;
   const hook = registerHooks({
     resolve(spec, ctx, next) {
@@ -169,6 +213,13 @@ test("Day 21 · both resources see the committed row, timers finish work without
   }
   const a = (await state.get()).data,
     b = (await monitor.get()).data;
+  const west = new PoleState();
+  west.getContext = () => ({ headers: new Headers({ "x-workshop": "west" }) });
+  assert.equal((await west.get()).data.region, "west");
+  assert.equal((await west.get()).data.orders, 1);
+  assert.equal((await west.get()).data.delivered, 0);
+  assert.equal(a.region, "central");
+  assert.equal(b.region, a.region);
   assert.equal(a.delivered, 7);
   assert.equal(b.stored, 37);
   assert.equal(b.delivered, a.delivered);
