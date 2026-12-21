@@ -19,7 +19,8 @@ function running(s, now) {
 async function update(input, visit = false) {
   if (!primary) fail("Workshop coordinator unavailable.", 503);
   return transaction({}, async () => {
-    const row = await Shift.lock("floor", { timeout: 5000 });
+    // Central owns all writes, including commands forwarded from West. Serialize across its workers.
+    const row = await Shift.lock("floor", { timeout: 5000, scope: "node" });
     const now = Date.now();
     const s = decode(row) || start(now);
     const before = s.now, wasStaffed = s.fullCrew;
