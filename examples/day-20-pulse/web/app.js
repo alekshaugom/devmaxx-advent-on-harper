@@ -13,6 +13,7 @@ const points = {
 };
 const colors = {
   request: "#69bbff",
+  relay: "#ff996c",
   response: "#62efc3",
   probe: "#bb9aff",
   mine: "#ffcd72",
@@ -57,12 +58,12 @@ async function post(path, body) {
     );
   return res.json();
 }
-function trace(from, to, color, delay = 0) {
-  if (reduced.matches || document.hidden || $("traces").childElementCount >= 32)
+function trace(from, to, color, delay = 0, bridge = false) {
+  if (reduced.matches || document.hidden)
     return;
   const [x, y] = points[from],
     [a, b] = points[to];
-  const probe = color === colors.probe;
+  const probe = bridge || color === colors.probe;
   const lift = Math.min(92, Math.hypot(x - a, y - b) * 0.34 + 16);
   const cx = probe ? 330 : (x + a) / 2;
   const cy = probe ? 135 : Math.max(10, Math.min(y, b) - lift);
@@ -75,7 +76,7 @@ function trace(from, to, color, delay = 0) {
     d,
     stroke: color,
     fill: "none",
-    "stroke-width": 6,
+    "stroke-width": bridge ? 9 : 6,
     "stroke-linecap": "round",
     pathLength: 100,
     "stroke-dasharray": "9 110",
@@ -89,24 +90,32 @@ function trace(from, to, color, delay = 0) {
   );
   animation.onfinish = () => path.remove();
 }
+function routeText(e) {
+  const route = [locationName(e.state), labels[e.region]];
+  if (e.peer) route.push(labels[e.peer]);
+  return route.join(" → ");
+}
 function replay(e, delay = 0) {
-  if (!states[e.state] || !points[e.state]) {
-    if (!reduced.matches && !document.hidden)
-      $(e.region)
-        ?.querySelector("circle")
-        ?.animate([{ opacity: 0.25 }, { opacity: 1 }], {
-          duration: 700,
-          delay,
-        });
-    return;
+  if (reduced.matches || document.hidden) return;
+  const origin = states[e.state] && points[e.state];
+  const reply = e.status >= 400 ? colors.error : e.mine ? colors.mine : colors.response;
+  // Reserve an entire round trip so a burst never cuts a path in half.
+  const legs = (origin ? 2 : 0) + (e.peer ? 2 : 0);
+  if ($("traces").childElementCount + legs > 40) return;
+  if (origin) {
+    trace(e.state, e.region, e.mine ? colors.mine : colors.request, delay);
+    delay += 790;
+  } else {
+    $(e.region)?.querySelector("circle")?.animate(
+      [{ opacity: 0.25 }, { opacity: 1 }], { duration: 700, delay }
+    );
   }
-  trace(e.state, e.region, e.mine ? colors.mine : colors.request, delay);
-  trace(
-    e.region,
-    e.state,
-    e.status >= 400 ? colors.error : e.mine ? colors.mine : colors.response,
-    790 + delay,
-  );
+  if (e.peer) {
+    trace(e.region, e.peer, colors.relay, delay, true);
+    trace(e.peer, e.region, reply, delay + 790, true);
+    delay += 1580;
+  }
+  if (origin) trace(e.region, e.state, reply, delay);
 }
 function locationName(code) {
   return states[code]?.[0] || "Unknown";
@@ -172,6 +181,14 @@ function render() {
   const rows = historyRows.filter(
     (e) => !$("filter").value || e.day === Number($("filter").value),
   );
+  const latest = rows.find(e => e.peer);
+  $("handoff").hidden = !latest;
+  if (latest) {
+    $("hopLabel").textContent = "D" + latest.day + " · " + latest.name;
+    $("hopRoute").textContent = routeText(latest);
+    $("hopReplay").hidden = reduced.matches;
+    $("hopReplay").onclick = () => replay(latest);
+  }
   $("events").replaceChildren(
     ...rows.map((e) => {
       const workshop = ["central","west"].includes(e.workshop) ? e.workshop : null;
@@ -180,7 +197,7 @@ function render() {
         el("time", new Date(e.at).toLocaleTimeString("en-GB")),
         el("a", "D" + String(e.day).padStart(2, "0")),
         el("strong", (e.mine ? "You · " : "") + e.name + (workshop ? " · " + (workshop === "west" ? "West" : "Central") : "")),
-        el("span", locationName(e.state) + " → " + labels[e.region], "route"),
+        el("span", routeText(e), e.peer ? "route forwarded" : "route"),
         el("span", String(e.status), e.status < 400 ? "ok" : "bad"),
         el("span", e.ms + " ms"),
       );
@@ -257,7 +274,8 @@ function update(data) {
       count += r.count;
       total += r.total;
       sampled += r.sampled;
-      $(key).classList.toggle("on", key === region || r.count > 0);
+      $(key).classList.toggle("on", key === region || r.count > 0 ||
+        [...data.events, ...historyRows].some(e => e.peer === key && e.at >= data.now - 60000));
       const line = el("div", null, "regional");
       line.append(
         el("strong", labels[key]),
