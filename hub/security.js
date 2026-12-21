@@ -204,7 +204,10 @@ export function installSecurity(server, observe) {
             if(parsed.campaign.length>80 || parsed.destination.length>2048)return reply(400,'Link name or destination URL is too long.');
             clean={campaign:parsed.campaign,destination:parsed.destination};
           }
-          if (observe && typeof clean?.action === 'string') action = clean.action;
+          if (observe) {
+            const kind = path === '/day/18/api/sync' ? clean?.action?.type : clean?.action;
+            if (typeof kind === 'string') action = kind;
+          }
           const sanitized=Buffer.from(JSON.stringify(clean));
           Object.defineProperty(request,'body',{value:Readable.from([sanitized]),configurable:true});
         } catch(error) {

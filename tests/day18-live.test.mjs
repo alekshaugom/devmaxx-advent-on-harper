@@ -103,6 +103,12 @@ test(
     t.after(() => hook.deregister());
     const { FolioLive, FolioSync } =
       await import("../examples/day-18-folio/resources.js");
+    const observed = [];
+    FolioLive.onAction = (_, kind, status) => {
+      observed.push([kind, status]);
+      throw Error("Observer unavailable");
+    };
+    t.after(() => delete FolioLive.onAction);
     const http = new FolioSync();
     const clients = Array.from({ length: 11 }, session);
     for (const g of clients) await http.post({ ...g, join: true });
@@ -150,5 +156,6 @@ test(
     const result = await b.next("reply");
     assert.equal(result.data.threads[0].text, comment.text);
     assert.equal(result.data.rev, 0);
+    assert.deepEqual(observed, [["comment", 200]]);
   },
 );

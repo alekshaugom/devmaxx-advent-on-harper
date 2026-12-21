@@ -58,7 +58,9 @@ export async function assembleHub({ archive = false } = {}) {
   // Instrument the assembled site only when Pulse itself ships.
   const pulse = included.some(day => day.day === 20);
   await writeFile(resolve(dest,'observer.js'), pulse
-    ? "export { observe } from './days/20/lib/collector.js';\n"
+    ? "import { observe, observeFolio } from './days/20/lib/collector.js';\nexport { observe };\n"
+      + (included.some(day => day.day === 18)
+        ? "import { FolioLive } from './days/18/resources.js';\nFolioLive.onAction = observeFolio;\n" : "")
     : "export const observe = undefined;\n");
   if (pulse) {
     const { readdir } = await import('node:fs/promises');

@@ -44,7 +44,7 @@ async function request(path, body) {
       ? {}
       : {
           method: "POST",
-          headers: { "content-type": "application/json" },
+          headers: { "content-type": "application/json", "X-Advent-Day": "17" },
           body: JSON.stringify(body),
         },
   );

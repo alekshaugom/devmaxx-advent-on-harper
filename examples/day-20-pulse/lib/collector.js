@@ -32,8 +32,19 @@ async function flush() {
 }
 export function observe(request, action, status, elapsed) {
   if (!region) return;
-  const label = classify(request.pathname, request.method, action);
-  if (!label) return;
+  const label = classify(
+    request.pathname,
+    request.method,
+    action,
+    request.headers.get("x-advent-day"),
+  );
+  record(label, request.headers, status, elapsed);
+}
+export function observeFolio(headers, action, status, elapsed) {
+  record(classify("/day/18/api/sync", "POST", action), headers, status, elapsed);
+}
+function record(label, headers, status, elapsed) {
+  if (!region || !label) return;
   if (!pending) {
     pending = { region, count: 0, total: 0, samples: [] };
     setTimeout(flush, 750);
@@ -49,7 +60,7 @@ export function observe(request, action, status, elapsed) {
     name,
     status,
     ms: Math.round(elapsed * 10) / 10,
-    tag: owner(request.headers.get("cookie")),
+    tag: owner(headers?.get?.("cookie") ?? headers?.cookie),
   });
 }
 async function recent(Table, since, limit) {

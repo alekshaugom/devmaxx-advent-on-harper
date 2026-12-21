@@ -63,9 +63,16 @@ const actions = new Map(
     "13/accept": "Accept ride",
     "15/buy": "Buy gift",
     "15/refund": "Refund gift",
+    "18/edit": "Edit document",
+    "18/draft": "Save version",
+    "18/comment": "Add comment",
+    "18/reply": "Reply to comment",
+    "18/resolve": "Resolve thread",
+    "19/start": "Start game",
+    "19/finish": "Finish game",
   }),
 );
-export function classify(path, method, action) {
+export function classify(path, method, action, sourceDay) {
   if (method === "GET" && /^\/(?:day\/1\/r\/)?[A-Za-z0-9]{7}$/.test(path))
     return [1, "Follow short link"];
   const match = /^\/day\/([1-9]|1\d)(?:\/(.*))?$/.exec(path);
@@ -79,10 +86,17 @@ export function classify(path, method, action) {
     return [day, "Open page"];
   if (method !== "POST" || !tail.startsWith("api/") || action === "heartbeat")
     return;
+  // Ignore Folio polling and intermediate score updates.
+  if ((day === 18 && tail === "api/sync") || (day === 19 && tail === "api/play")) {
+    const event = actions.get(day + "/" + action);
+    return event ? [day, event] : undefined;
+  }
+  // Commonroom shares Day 6's API. The page hint only affects display.
+  const origin = day === 6 && sourceDay === "17" ? 17 : day;
   const label = routes.get(day + "/" + tail.slice(4));
   if (label)
     return [
-      day,
+      origin,
       (tail === "api/action" && actions.get(day + "/" + action)) || label,
     ];
 }

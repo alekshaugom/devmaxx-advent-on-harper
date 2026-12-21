@@ -28,6 +28,22 @@ test("Pulse can be assembled without enabling calendar navigation", () => {
     "/day/20/",
   );
 });
+test("Pulse attributes shared actions and skips background traffic on days 17–19", () => {
+  const like = "/day/6/api/like";
+  assert.deepEqual(classify(like, "POST", undefined, "17"), [17, "Like post"]);
+  assert.deepEqual(classify(like, "POST"), [6, "Like post"]);
+  assert.equal(classify("/day/17/api/partitions", "POST"), undefined);
+  const sync = "/day/18/api/sync";
+  assert.deepEqual(classify(sync, "POST", "edit"), [18, "Edit document"]);
+  assert.deepEqual(classify(sync, "POST", "comment"), [18, "Add comment"]);
+  assert.equal(classify(sync, "POST"), undefined);
+  assert.equal(classify(sync, "POST", "private text"), undefined);
+  const play = "/day/19/api/play";
+  assert.deepEqual(classify(play, "POST", "start"), [19, "Start game"]);
+  assert.deepEqual(classify(play, "POST", "finish"), [19, "Finish game"]);
+  assert.equal(classify(play, "POST", "update"), undefined);
+});
+
 test("Pulse uses the configured node identity only", () => {
   for (const [region, host] of Object.entries(hosts))
     assert.equal(regionOf(host), region);

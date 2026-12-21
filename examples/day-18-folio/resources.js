@@ -119,11 +119,11 @@ export class FolioLive extends Resource {
     return true;
   }
   connect(incoming) {
-    const signal = this.getContext().signal;
-    return liveStream(incoming, signal);
+    const { signal, headers } = this.getContext();
+    return liveStream(incoming, signal, headers);
   }
 }
-async function* liveStream(incoming, signal) {
+async function* liveStream(incoming, signal, headers) {
   if (listeners.size >= 100) return;
   let closed = false,
     wake,
@@ -176,7 +176,20 @@ async function* liveStream(incoming, signal) {
       return close();
     pending = true;
     lastSync = now;
+    const started = performance.now();
     const response = await dispatch(input);
+    if (typeof input.action?.type === "string") {
+      try {
+        FolioLive.onAction?.(
+          headers,
+          input.action.type,
+          response.status,
+          performance.now() - started,
+        );
+      } catch {
+        // Telemetry must never interrupt document sync.
+      }
+    }
     pending = false;
     if (closed) return;
     const seat = response.data.seat;
