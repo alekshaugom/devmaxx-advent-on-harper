@@ -290,3 +290,42 @@ test("Pulse shows workshop actions once under the originating page and omits pol
   assert.equal(classify("/day/21/api/state", "GET"), undefined);
   assert.equal(classify("/day/16/api/factory", "GET"), undefined);
 });
+
+test("Only confirmed cross-region responses add a Pulse hop", async t => {
+  const { Readable } = await import("node:stream");
+  const { hop } = await import("../examples/day-20-pulse/lib/model.js");
+  let handle, seen = [], offline = false;
+  installSecurity({ hostname: hosts.west, http(fn) { handle = fn; } },
+    (_, action, status, ms, peer) => seen.push(hop("west", regionOf(peer))));
+  t.mock.method(globalThis, "fetch", async url => {
+    assert.equal(new URL(url).hostname, hosts.central);
+    if (offline) throw Error("unreachable");
+    return new Response(null, { status: 200 });
+  });
+  async function post(path, target, headers = {}) {
+    const request = {
+      pathname: "/day/" + path, method: "POST", ip: "local",
+      headers: new Headers({ host: hosts.west, origin: "https://" + hosts.west,
+        "content-type": "application/json", "x-workshop": target, "x-pulse-peer": hosts.central }),
+      body: Readable.from([Buffer.from(JSON.stringify({action:"speed",session:"a".repeat(48),key:"free"}))])
+    };
+    await handle(request, async () => ({status: 200, headers}));
+    return seen.at(-1);
+  }
+  for (const path of ["2/api/request","7/api/start","8/api/action",
+    "12/api/booth/delete","13/api/action","21/api/command"])
+    assert.deepEqual(await post(path,"central"), {peer:"central"},path);
+  assert.deepEqual(await post("21/api/command","west"), {});
+  for (const day of [18,22])
+    assert.deepEqual(await post(day+"/api/sync","west",new Headers({"x-pulse-peer":hosts.central})),{peer:"central"});
+  offline = true;
+  assert.deepEqual(await post("21/api/command","central"), {});
+  assert.deepEqual(hop("central","west"), {peer:"west"});
+  assert.deepEqual(hop("local","west"), {});
+  assert.deepEqual(hop("central","central"), {});
+});
+test("Drive records user actions without polling or staging noise", () => {
+  assert.deepEqual(classify("/day/22/api/sync","POST","save"),[22,"Save file"]);
+  for (const action of ["list","read","need","stage","unknown"])
+    assert.equal(classify("/day/22/api/sync","POST",action),undefined);
+});

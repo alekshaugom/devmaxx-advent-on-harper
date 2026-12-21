@@ -1,7 +1,7 @@
 import { stateFor } from "./location.js";
 import { databases, server } from "harper";
 import { createHash, randomUUID } from "node:crypto";
-import { classify, regionOf, summarize } from "./model.js";
+import { classify, hop, regionOf, summarize } from "./model.js";
 export const region = regionOf(server.hostname);
 const { PulseBatch: Batch, PulseTab: Tab } = databases.advent_day20;
 export const digest = (value) =>
@@ -31,10 +31,11 @@ async function flush() {
     writing = false;
   }
 }
-export function observe(request, action, status, elapsed) {
+export function observe(request, action, status, elapsed, peerHost) {
   if (
     !region ||
     request.headers.get("x-advent-relay") === "1" ||
+    request.headers.get("x-drive-relay") === "1" ||
     request.headers.get("x-folio-relay") === "1"
   )
     return;
@@ -44,18 +45,19 @@ export function observe(request, action, status, elapsed) {
     action,
     request.headers.get("x-advent-day"),
   );
-  record(label, request.headers, status, elapsed, request);
+  record(label, request.headers, status, elapsed, request, regionOf(peerHost));
 }
-export function observeFolio(headers, action, status, elapsed, ip) {
+export function observeFolio(headers, action, status, elapsed, ip, peer) {
   record(
     classify("/day/18/api/sync", "POST", action),
     headers,
     status,
     elapsed,
     { ip },
+    peer,
   );
 }
-function record(label, headers, status, elapsed, context) {
+function record(label, headers, status, elapsed, context, peer) {
   if (!region || !label) return;
   if (!pending) {
     pending = { region, count: 0, total: 0, samples: [] };
@@ -72,6 +74,7 @@ function record(label, headers, status, elapsed, context) {
     day,
     name,
     ...(["central","west"].includes(workshop) ? {workshop} : {}),
+    ...hop(region, peer),
     state: stateFor(context),
     status,
     ms: Math.round(elapsed * 10) / 10,

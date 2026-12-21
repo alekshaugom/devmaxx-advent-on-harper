@@ -23,10 +23,10 @@
     <meta name="twitter:image:alt" content="Day 20 of Advent on Harper. Glowing routes connect two nodes across a winter map of the US. Pulse · Multi-region. Develop locally. Deploy globally." />
     <link rel="icon" href="/day/20/pulse.svg" />
     <link rel="stylesheet" href="/day/20/frame.css" />
-    <link rel="stylesheet" href="/day/20/style.css" />
+    <link rel="stylesheet" href="/day/20/style.css?v=hops1" />
     <link rel="stylesheet" href="/day/20/code.css" />
     <script type="module" src="/day/20/code.js"></script>
-    <script type="module" src="/day/20/app.js"></script>
+    <script type="module" src="/day/20/app.js?v=hops1"></script>
   </head>
   <body>
     <header class="site-header">
@@ -54,7 +54,7 @@
             <path d="M1 23H13L20 5L29 37L36 15L41 23H55" /></svg
           >Pulse
         </h1>
-        <p>See where requests start and which node responds.</p>
+        <p>Follow requests from visitors to the servers that handle them.</p>
         <button id="follow" aria-pressed="false" disabled>
           Highlight my activity
         </button>
@@ -105,13 +105,19 @@
               <g id="traces"></g>
             </svg>
           </div>
+          <div id="handoff" hidden>
+            <div><small>Latest relay</small> <strong id="hopLabel"></strong>
+              <div id="hopRoute"></div>
+            </div>
+            <button id="hopReplay">↻ Replay route</button>
+          </div>
           <div class="locations">
             <strong id="location">Locating your connection…</strong>
             <span id="originCounts"></span>
           </div>
           <div class="legend">
             <span>Request</span><span>Response</span><span>Verified probe</span
-            ><span>Mine</span
+            ><span class="relay">Forwarded</span><span>Mine</span
             ><a href="https://db-ip.com/" rel="noopener" target="_blank"
               >IP Geolocation by DB-IP</a
             >
@@ -120,7 +126,7 @@
         <aside>
           <section>
             <div class="heading">
-              <h2>Region activity</h2>
+              <h2>Requests by entry region</h2>
               <small>Last 60s</small>
             </div>
             <div class="stats">
@@ -180,8 +186,10 @@
         </p>
         <p>
           Dots mark approximate US states for active tabs and recent requests.
-          Each path replays a completed request to the entry node and back.
-          Forwarded work can finish in another region. IP estimates can be
+          Blue shows a request reaching its first server. Orange shows that server
+          forwarding work to another region that answered. The response travels
+          back along the same route. Each request counts once at entry. Animation
+          timing is illustrative. The feed shows total handler time. IP estimates can be
           wrong, especially on VPNs and mobile networks. Locations outside the
           contiguous US or without an estimate stay in the feed without a map
           pin. Muted nodes show the configured locations. A lit node served this

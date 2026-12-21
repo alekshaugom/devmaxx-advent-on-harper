@@ -588,8 +588,36 @@ footer {
 .row.mine .route {
   color: var(--gold);
 }
+.legend span.relay:before {
+  background: #ff996c;
+}
+#handoff:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 14px;
+  margin: 0 0 14px;
+  background: #ff996c0d;
+  border-left: 3px solid #ff996c;
+  border-radius: 5px;
+  font-size: 13px;
+}
+#handoff small {
+  color: #ffb28c;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  margin-right: 6px;
+}
+#hopRoute {
+  margin-top: 5px;
+}
+.row .route.forwarded {
+  color: #ffb28c;
+}
 .row .route {
-  max-width: 175px;
+  max-width: min(32vw, 340px);
 }
 @media (max-width: 660px) {
   .locations {
