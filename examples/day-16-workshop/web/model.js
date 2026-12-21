@@ -1,4 +1,4 @@
-// BROWSER SIMULATION ONLY. These are toy-factory dynamics, not Harper benchmarks.
+// Shared toy simulation. These are toy-factory dynamics, not Harper benchmarks.
 export const MACHINES = [
   {
     id: "cut",
@@ -139,7 +139,7 @@ export function restoreFactory(f) {
   f.motionVersion = 2;
   return f;
 }
-export function step(f, dt) {
+export function step(f, dt, claim) {
   if (!f.running) return;
   f.seconds += dt;
   f.dispatched = f.dispatched.filter((item) => f.seconds - item.sentAt < 2);
@@ -167,7 +167,7 @@ export function step(f, dt) {
       m.speed > 0 &&
       !full
     ) {
-      if (source) m.work = { id: f.nextItem++, line: m.line };
+      if (source) m.work = claim ? claim(m.line) : { id: f.nextItem++, line: m.line };
       else {
         const arrived = m.queue.filter((item) => item.readyAt <= f.seconds);
         const desired = f.priority === "alternate" ? f.turn : f.priority;

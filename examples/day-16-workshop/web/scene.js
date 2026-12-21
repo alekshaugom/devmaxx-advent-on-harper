@@ -16,7 +16,7 @@ export const POS = [
 ];
 const clamp = (n) => Math.max(0, Math.min(1, n));
 const mix = (a, b, p) => a + (b - a) * p;
-export function scene(canvas, select) {
+export function scene(canvas, select, monitor = false) {
   const ctx = canvas.getContext("2d");
   canvas.addEventListener("click", (e) => {
     const r = canvas.getBoundingClientRect(),
@@ -666,7 +666,7 @@ export function scene(canvas, select) {
       "center",
     );
     text(
-      "DRAG A DIAL · TAP − / + · PAUSE A STATION TO WATCH ITS INPUT PILE UP",
+      monitor ? "SHARED SHIFT · SELECT A MACHINE TO INSPECT SAVED READINGS" : "DRAG A DIAL · TAP − / + · PAUSE A STATION TO WATCH ITS INPUT PILE UP",
       25,
       622,
       10,
