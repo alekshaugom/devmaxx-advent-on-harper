@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Job scheduler · Santa’s Workshop · Day 21</title>
+    <meta
+      name="description"
+      content="Schedule toys, follow a live order across the North Pole and see what happens when an elf stops responding."
+    />
+    <link rel="canonical" href="https://2026.devmaxx-advent.harperfabric.com/day/21/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Advent on Harper" />
+    <meta property="og:title" content="Job scheduler · Day 21 · Advent on Harper" />
+    <meta property="og:description" content="Santa’s got a job for you. Schedule toys, freeze an elf and watch Harper recover the job in Santa’s Workshop." />
+    <meta property="og:url" content="https://2026.devmaxx-advent.harperfabric.com/day/21/" />
+    <meta property="og:image" content="https://2026.devmaxx-advent.harperfabric.com/day/21/assets/social-preview-v1.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1734" />
+    <meta property="og:image:height" content="907" />
+    <meta property="og:image:alt" content="Santa’s got a job for you. Elves build trains and bears and load a sleigh in Santa’s Workshop." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Job scheduler · Day 21 · Advent on Harper" />
+    <meta name="twitter:description" content="Santa’s got a job for you. Schedule toys, freeze an elf and watch Harper recover the job in Santa’s Workshop." />
+    <meta name="twitter:image" content="https://2026.devmaxx-advent.harperfabric.com/day/21/assets/social-preview-v1.png" />
+    <meta name="twitter:image:alt" content="Santa’s got a job for you. Elves build trains and bears and load a sleigh in Santa’s Workshop." />
+    <link rel="stylesheet" href="/day/21/frame.css" />
+    <link rel="stylesheet" href="/day/16/workshop.css?v=dials1" />
+    <link rel="stylesheet" href="/day/21/code.css" />
+    <script type="module" src="/day/21/app.js?v=dials1"></script>
+    <script type="module" src="/day/21/code.js"></script>
+  </head>
+  <body class="pole">
+    <header class="site-header">
+      <nav class="top">
+        <div class="brand">
+          Advent on <a href="https://www.harper.fast/">Harper</a>
+        </div>
+        <div class="page-links">
+          <a href="/">Advent hub</a
+          ><a href="#code-walkthrough">Explore the code</a
+          ><a href="https://www.devmaxx.dev/advent/day/21"
+            >Devmaxx challenge ↗</a
+          >
+        </div>
+      </nav>
+    </header>
+    <main class="day-main">
+      <nav class="worknav" aria-label="Workshop views">
+        <a href="#orders">21 · Job queue</a><a href="#floor">Workshop</a
+        ><a href="#monitor">16 · Telemetry</a
+        ><a href="/day/16/sandbox/">Private sandbox ↗</a>
+      </nav>
+      <div class="mast">
+        <h1>Santa’s <em>Workshop</em></h1>
+        <p>
+          Schedule a toy below. Select a job to follow its progress and see
+          readings from each machine.
+        </p>
+      </div>
+      <form id="order" class="card composer">
+        <fieldset>
+          <legend>Toy</legend>
+          <label
+            ><input type="radio" name="line" value="bear" checked /><span
+              >Teddy bear</span
+            ></label
+          ><label
+            ><input type="radio" name="line" value="wood" /><span
+              >Wooden train</span
+            ></label
+          ><label
+            ><input type="radio" name="line" value="mix" /><span
+              >Both</span
+            ></label
+          >
+        </fieldset>
+        <fieldset>
+          <legend>Toys per order</legend>
+          <label
+            ><input type="radio" name="count" value="1" checked /><span
+              >1</span
+            ></label
+          ><label
+            ><input type="radio" name="count" value="2" /><span>2</span></label
+          ><label
+            ><input type="radio" name="count" value="4" /><span>4</span></label
+          ><label
+            ><input type="radio" name="count" value="8" /><span>8</span></label
+          >
+        </fieldset>
+        <fieldset>
+          <legend>Start</legend>
+          <label
+            ><input type="radio" name="delay" value="10" checked /><span
+              >10s</span
+            ></label
+          ><label
+            ><input type="radio" name="delay" value="0" /><span
+              >Now</span
+            ></label
+          ><label
+            ><input type="radio" name="delay" value="30" /><span
+              >30s</span
+            ></label
+          ><label
+            ><input type="radio" name="delay" value="60" /><span
+              >1m</span
+            ></label
+          ><label
+            ><input type="radio" name="delay" value="300" /><span
+              >5m</span
+            ></label
+          ><label
+            ><input type="radio" name="delay" value="3600" /><span
+              >1h</span
+            ></label
+          >
+        </fieldset>
+        <button class="primary" id="submit-job">Schedule 1 bear →</button>
+      </form>
+      <p id="receipt" role="status"></p>
+      <div class="workbench">
+        <section class="card rail jobs" id="orders">
+          <small>Day 21 · Scheduler</small>
+          <h2>Job queue</h2>
+          <div id="active-jobs"></div>
+          <section class="stack guide" id="guide">
+            <div id="welcome">
+              <p>
+                Each toy is one job. When it’s due, an elf claims it and checks
+                in until dispatch. Freeze that elf to test a retry.
+              </p>
+            </div>
+            <div class="ticket" id="ticket" hidden></div>
+            <button id="freeze-job" hidden></button>
+            <p id="job-message" role="status"></p>
+            <a id="follow" class="textlink" href="#monitor"
+              >Inspect readings →</a
+            >
+          </section>
+
+          <button id="share">Copy tracking link</button>
+          <p id="tracking" role="status"></p>
+        </section>
+        <section class="stage">
+          <div class="bar">
+            <span class="stamp" id="status" role="status"
+              >Connecting to the floor…</span
+            ><b id="cargo">Sleigh at dock</b>
+          </div>
+          <canvas
+            id="floor"
+            aria-label="Isometric toy factory. Tap a machine or an elf to inspect it."
+          ></canvas>
+
+          <div class="stats" id="stats"></div>
+          <section class="chart" aria-label="Machine history">
+            <div class="chart-head">
+              <div>
+                <small id="trend-title">Station</small>
+                <h2>Last 30 seconds</h2>
+              </div>
+              <label>Reading<select id="metric"></select></label>
+            </div>
+            <div class="chart-readout">
+              <span>Now <b id="current">—</b></span
+              ><span id="reading">Connecting…</span>
+            </div>
+            <svg
+              viewBox="0 0 720 156"
+              id="trend"
+              role="img"
+              aria-label="Machine trend"
+            ></svg>
+            <input
+              id="cursor"
+              aria-label="Inspect recent readings"
+              type="range"
+              min="0"
+              max="29"
+              value="0"
+              disabled
+            />
+            <p id="rollup"></p>
+          </section>
+          <p class="floor-note">
+            Select a machine to see its live gauges and history. Each elf stays
+            at one station. Unstaffed machines and the wrapper run
+            automatically. Each sleigh carries 12 gifts.
+          </p>
+        </section>
+        <section class="card rail sensors" id="monitor">
+          <small>Day 16 · Metrics</small>
+          <h2>Telemetry</h2>
+
+          <div class="machine-view">
+            <canvas
+              id="detail"
+              width="402"
+              height="402"
+              aria-hidden="true"
+            ></canvas>
+            <div>
+              <b id="station-name"></b>
+              <p id="cycle"></p>
+            </div>
+          </div>
+          <div
+            id="instruments"
+            role="group"
+            aria-label="Chart a machine reading"
+          ></div>
+          <p id="operation"></p>
+          <button id="scope" hidden>Follow job again</button>
+          <div id="pace" role="group" aria-labelledby="pace-name">
+            <small id="pace-name">Machine speed</small>
+            <div>
+              <button type="button" value="50" disabled>50%</button
+              ><button type="button" value="75" disabled>75%</button
+              ><button type="button" value="100" disabled>100%</button
+              ><button type="button" value="125" disabled>125%</button
+              ><button type="button" value="150" disabled>150%</button>
+            </div>
+            <p id="pace-actual"></p>
+            <p id="pace-note" role="status"></p>
+          </div>
+          <details class="directory">
+            <summary>All machines</summary>
+            <div id="stations"></div>
+          </details>
+          <p id="pipeline"></p>
+        </section>
+      </div>
+      <details class="advanced">
+        <summary>Run an 18-toy rush or manage the crew</summary>
+        <div class="lower">
+          <section class="card stack rush">
+            <div class="pair">
+              <h2>Christmas Eve rush</h2>
+              <button id="rush" class="primary">Start rush</button>
+            </div>
+            <div class="pair">
+              <label
+                >Rush lease<select id="length">
+                  <option value="4000">4 seconds</option>
+                  <option value="8000" selected>8 seconds</option>
+                  <option value="16000">16 seconds</option>
+                </select></label
+              ><label
+                >Renew every<select id="renew">
+                  <option value="1000">1 second</option>
+                  <option value="2000" selected>2 seconds</option>
+                  <option value="5000">5 seconds</option>
+                </select></label
+              >
+            </div>
+            <p id="score">
+              18 toys due together. One elf disappears and another freezes.
+            </p>
+            <div class="stats" id="checks"></div>
+            <p>
+              Deliver all 18 within 65s. Reclaim lost work within 10s, ship each
+              toy once and spend at most 360 staff credits. Each elf costs one
+              credit per second. Each handoff costs three.
+            </p>
+          </section>
+          <section class="card stack tight">
+            <h2>Elf management</h2>
+            <label>Worker<select id="elf"></select></label>
+            <p class="hint" id="worker"></p>
+            <div class="meter"><div id="lease"></div></div>
+            <div class="pair">
+              <button data-act="freeze">Freeze · 13s</button
+              ><button data-act="abduct" class="danger">Abduct · 23s</button>
+            </div>
+            <div class="pair">
+              <button data-act="break">Cocoa · 10s</button
+              ><button data-act="hire" id="hire">Hire</button>
+            </div>
+            <button data-act="jam">Jam the fluff injector · 9s</button>
+            <p class="hint" id="feedback" role="status">
+              Freeze a busy elf to stop check-ins. The next free elf can reclaim
+              the job, even if it’s the original worker.
+            </p>
+          </section>
+        </div>
+      </details>
+      <div class="lower">
+        <section class="card stack" id="history">
+          <h2>All orders</h2>
+          <div class="log" id="queue"></div>
+        </section>
+        <section class="card stack">
+          <h2>Shift log</h2>
+          <div class="log" id="log"></div>
+          <p id="totals"></p>
+        </section>
+      </div>
+      <details>
+        <summary>How do the scheduler and telemetry work?</summary>
+        <p>
+          Harper stores a sorted queue and the floor together. By default an elf
+          claims one toy for eight seconds and renews every two. Change both
+          settings for a manual rush. A long lease delays recovery. A heartbeat
+          slower than the lease can cost even a healthy elf its job. A
+          one-second sweep releases expired claims. Retries wait longer with a
+          small stagger. After four lost claims a toy goes to manual review.
+        </p>
+        <p>
+          A machine can finish a toy while its elf is away. The next elf
+          inherits that same kit. Only a current claim can record dispatch. A
+          cocoa break keeps the claim alive. A freeze stops renewals and tests a
+          late return.
+        </p>
+        <p>
+          All hired elves count toward the budget, including those on break. A
+          rush runs every four minutes while the floor has recent visitors.
+          Scheduled orders continue after you leave. Tracking covers active work
+          and the last 90 closed toys.
+        </p>
+        <p>
+          One Harper node coordinates the simulation. Elves are logical workers,
+          and their failures are simulated. Factory time runs at double speed.
+          Each active second adds 54 readings across nine machines. The next
+          pass saves them, updates minute and hour summaries, and advances the
+          checkpoint. Use the
+          <a class="textlink" href="/day/16/sandbox/">private sandbox</a> to
+          experiment with replay and interruptions.
+        </p>
+      </details>
+
+      <section id="code-walkthrough" data-code-walkthrough="21"></section>
+    </main>
+  </body>
+</html>
