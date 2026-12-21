@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Live metrics · Santa’s Workshop · Day 16</title>
+    <meta
+      name="description"
+      content="Schedule toys, follow a live order across the North Pole and see what happens when an elf stops responding."
+    />
+    <link rel="stylesheet" href="/day/16/frame.css" />
+    <link rel="stylesheet" href="/day/16/workshop.css?v=aisles3" />
+    <link rel="stylesheet" href="/day/16/code.css" />
+    <script type="module" src="/day/16/live.js?v=aisles3"></script>
+    <script type="module" src="/day/16/code.js"></script>
+  </head>
+  <body class="pole">
+    <header class="site-header">
+      <nav class="top">
+        <div class="brand">
+          Advent on <a href="https://www.harper.fast/">Harper</a>
+        </div>
+        <div class="page-links">
+          <a href="/">Advent hub</a
+          ><a href="#code-walkthrough">Explore the code</a
+          ><a href="https://www.devmaxx.dev/advent/day/16"
+            >Devmaxx challenge ↗</a
+          >
+        </div>
+      </nav>
+    </header>
+    <main class="day-main">
+      <nav class="worknav" aria-label="Workshop views">
+        <span>Santa’s Workshop</span><a href="/day/21/">21 · Scheduler</a
+        ><a href="/day/16/live/" aria-current="page">16 · Live telemetry</a
+        ><a href="/day/16/">16 · Sandbox</a>
+      </nav>
+      <section class="hero">
+        <div>
+          <div class="eyeline">Day 16 &nbsp; / &nbsp; Metrics pipeline</div>
+          <h1>Same toys.<br /><em>Live readings.</em></h1>
+        </div>
+        <p>
+          Watch the shared Day 21 shift from the factory floor. Select a machine
+          to inspect its saved readings, or
+          <a class="textlink" href="/day/16/">start a private experiment</a>.
+        </p>
+      </section>
+      <div class="grid">
+        <section class="stage">
+          <div class="bar">
+            <span id="status" class="stamp" role="status">Connecting…</span
+            ><a href="/day/21/">Schedule a toy ↗</a>
+          </div>
+          <div class="bar" id="job-caption" hidden></div>
+          <canvas
+            id="monitor"
+            aria-label="Two assembly lines feeding one wrapper. Select a machine to inspect its readings."
+          ></canvas>
+          <div class="stats" id="stats"></div>
+        </section>
+        <section class="card stack">
+          <div id="live-job" hidden>
+            <div class="ticket" id="live-ticket"></div>
+            <button id="resume-job" hidden>Follow toy again</button>
+          </div>
+          <h2>Machine monitor</h2>
+          <label>Station<select id="station"></select></label>
+          <div class="machine-view">
+            <canvas
+              id="live-detail"
+              width="402"
+              height="402"
+              aria-hidden="true"
+            ></canvas>
+            <div id="machine"></div>
+          </div>
+          <label>Saved history<select id="metric"></select></label>
+          <div class="spark" id="spark"></div>
+          <p id="reading"></p>
+          <p id="rollup"></p>
+        </section>
+      </div>
+      <section class="card stack" style="margin-top: 18px">
+        <h2>From machine to checkpoint</h2>
+        <p>
+          Harper samples all nine machines once per active second. Each frame
+          holds 54 readings. The next processing pass saves the frame, updates
+          minute and hour summaries and advances the checkpoint. The chart shows
+          up to 30 stored samples. Counters restart each telemetry shift, after
+          1,800 frames or an hour.
+        </p>
+        <p>
+          Try jamming the fluff injector in
+          <a class="textlink" href="/day/21/">Operations</a>, then inspect the
+          queue here. Use the <a class="textlink" href="/day/16/">sandbox</a> to
+          disconnect sensors or replay frames without affecting other visitors.
+        </p>
+      </section>
+      <section id="code-walkthrough" data-code-walkthrough="16"></section>
+    </main>
+  </body>
+</html>
