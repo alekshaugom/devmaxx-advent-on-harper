@@ -1,0 +1,8 @@
+type PoleDirectory @table(database: "advent_day22") {
+ id: ID @primaryKey
+ payload: String
+}
+type PoleChunk @table(database: "advent_day22") {
+ id: ID @primaryKey
+ payload: String
+}
