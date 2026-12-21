@@ -203,7 +203,7 @@
     "day": 18,
     "title": "Collaborative docs",
     "example": "day-18-folio",
-    "summary": "Write in Folio, a shared field guide with live selections, margin notes and a history of every contributor’s edits.",
+    "summary": "Edit the North Pole handbook or the original Folio field guide with live selections, margin notes and revision history.",
     "capabilities": ["Concurrent edits", "Live presence", "Version history"],
     "status": "published"
   },
@@ -226,12 +226,18 @@
   {
     "day": 21,
     "title": "Job scheduler",
-    "status": "planned"
+    "example": "day-21-north-pole",
+    "summary": "Schedule toys, freeze an elf and keep Santa’s Workshop running through the Christmas Eve rush.",
+    "capabilities": ["Job leases", "Crash recovery", "Safe retries"],
+    "status": "scheduled"
   },
   {
     "day": 22,
     "title": "File sync",
-    "status": "planned"
+    "example": "day-22-drive",
+    "summary": "Open North Pole Drive, appeal a Naughty List entry and see which file chunks actually move when Santa reconnects.",
+    "capabilities": ["Chunk deduplication", "Conflicted copies", "Version restore"],
+    "status": "scheduled"
   },
   {
     "day": 23,

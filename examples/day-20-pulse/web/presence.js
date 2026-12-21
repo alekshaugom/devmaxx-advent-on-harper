@@ -1,6 +1,6 @@
 (() => {
   const day = Number(location.pathname.split("/")[2]);
-  if (!(day >= 1 && day <= 19) || !globalThis.crypto?.randomUUID) return;
+  if (!(day >= 1 && day <= 31 && day !== 20) || !globalThis.crypto?.randomUUID) return;
   const tab = crypto.randomUUID().replaceAll("-", "");
   let last = 0;
   function ping() {

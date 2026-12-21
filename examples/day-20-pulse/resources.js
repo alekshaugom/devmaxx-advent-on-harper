@@ -36,7 +36,7 @@ export class PulsePresence extends Resource {
       !/^[a-f0-9]{32}$/.test(tab) ||
       !Number.isInteger(day) ||
       day < 1 ||
-      day > 19
+      day > 31 || day === 20
     )
       fail(400, "Invalid tab.");
     const id = digest(tab);

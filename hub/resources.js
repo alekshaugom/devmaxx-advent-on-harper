@@ -1,7 +1,9 @@
 import { Resource, server, databases } from 'harper';
 import { installSecurity } from './security.js';
 import { observe } from './observer.js';
-installSecurity(server, observe);
+import { releaseSchedule } from './calendar.js';
+import { days, preview } from './schedule.js';
+installSecurity(server, observe, releaseSchedule(days, preview));
 import { auditRuntime } from './runtime-audit.js';
 void auditRuntime({clickExpirationMS:databases.advent_day01.ClickEvent.expirationMS,linkExpirationMS:databases.advent_day01.ShortLink.expirationMS});
 // Preserve already-shared Day 1 links after moving the dashboard under /day/1/.

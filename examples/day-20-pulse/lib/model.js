@@ -51,6 +51,15 @@ const routes = new Map(
 );
 const actions = new Map(
   Object.entries({
+    "21/order": "Schedule toys",
+    "21/speed": "Change machine speed",
+    "21/rush": "Start toy rush",
+    "21/jam": "Jam machine",
+    "21/hire": "Add elf",
+    "21/release": "Clock out elf",
+    "21/break": "Take break",
+    "21/freeze": "Freeze elf",
+    "21/abduct": "Remove elf",
     "7/send": "Send message",
     "7/end": "End chat",
     "7/invite": "Invite agent",
@@ -75,15 +84,19 @@ const actions = new Map(
 export function classify(path, method, action, sourceDay) {
   if (method === "GET" && /^\/(?:day\/1\/r\/)?[A-Za-z0-9]{7}$/.test(path))
     return [1, "Follow short link"];
-  const match = /^\/day\/([1-9]|1\d)(?:\/(.*))?$/.exec(path);
+  const match = /^\/day\/([1-9]|1\d|2[1-9]|3[01])(?:\/(.*))?$/.exec(path);
   if (!match) return;
   const day = Number(match[1]),
     tail = match[2] || "";
   if (
     method === "GET" &&
-    /^(?:(?:booth|premiere)\/)?(?:index\.html)?$/.test(tail)
+    ((day === 16 && /^(?:live|sandbox)\/(?:index\.html)?$/.test(tail)) || /^(?:(?:booth|premiere)\/)?(?:index\.html)?$/.test(tail))
   )
     return [day, "Open page"];
+  if (day === 21 && method === "POST" && tail === "api/command") {
+    const label = actions.get("21/" + action);
+    return label ? [sourceDay === "16" ? 16 : 21, label] : undefined;
+  }
   if (method !== "POST" || !tail.startsWith("api/") || action === "heartbeat")
     return;
   // Ignore Folio polling and intermediate score updates.

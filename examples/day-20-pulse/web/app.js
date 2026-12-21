@@ -375,7 +375,7 @@ fetch("/days.json")
   .then((r) => r.json())
   .then((days) => {
     for (const day of days.filter(
-      (d) => d.status === "published" && d.day < 20,
+      (d) => d.status === "published" && d.day !== 20,
     )) {
       titles[day.day] = day.title;
       $("filter").add(new Option("D" + day.day + " · " + day.title, day.day));

@@ -1,3 +1,4 @@
+import { calendarDays } from '../hub/calendar.js';
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 const base = process.env.TEST_BASE_URL || 'http://localhost:10426';
@@ -8,14 +9,37 @@ const days = await (await req('/days.json')).json();
 assert.equal(days.length,31); assert.equal(days[0].href,'/day/1/');
 assert.equal(days[1].href,'/day/2/');
 const manifest = JSON.parse(await readFile(new URL('../hub/days.json', import.meta.url), 'utf8'));
+const expected = calendarDays(manifest);
 for (const day of days) {
-  assert.equal(day.status, manifest.find(entry => entry.day === day.day).status);
+  assert.equal(day.status, expected[day.day-1].status);
+  if (day.opensAt && !day.preview) {
+    for (const path of [`/day/${day.day}/`, `/day/${day.day}/app.js`]) {
+      const locked = await req(path);
+      assert.equal(locked.status,404,path);
+      assert.equal(locked.headers.get('cache-control'),'no-store');
+    }
+  }
   assert.equal(day.href, day.status === 'published' || day.preview === true ? `/day/${day.day}/` : null);
 }
 for (const day of days.filter(day => day.preview === true)) assert.equal((await req(day.href)).status,200);
 for (const path of ['/day/1/', '/day/1/style.css', '/day/1/app.js', '/assets/harper-white.svg', '/assets/harper-black.svg']) assert.equal((await req(path)).status,200);
 // Simulate repeated landing-page loads on one connection without spending write capacity.
 if (base.includes('localhost') || base.includes('127.0.0.1')) {
+  if (days.find(day => day.day === 22)?.href) {
+    const syncDrive = async data => {
+      const response = await req('/day/22/api/sync', {method:'POST', headers:{'content-type':'application/json'},body:JSON.stringify(data)});
+      assert.equal(response.status,200);
+      return response.json();
+    };
+    const directory = await syncDrive({action:'list'});
+    assert.equal(directory.capacity, 5 * 1024 * 1024);
+    const list = directory.entries.find(file=>file.id==='list');
+    const hashes = list.versions[0].hashes;
+    assert.deepEqual((await syncDrive({action:'need',hashes})).missing,[]);
+    const {data} = await syncDrive({action:'read',hashes});
+    assert.match(Buffer.from(data[hashes[0]],'base64').toString(),/^Name,Status,Reason/);
+    assert.ok(directory.entries.some(file=>file.doc==='handbook'));
+  }
   if (days.find(day => day.day === 18)?.href) {
     const visitor = {id:crypto.randomUUID(), token:crypto.randomUUID(), join:true, zone:0, rev:-1, meta:-1};
     const sync = async input => {
@@ -111,3 +135,5 @@ if (days.some(day => day.day === 16 && day.href)) await import('./day16-integrat
 
 if (base === 'http://localhost:10426' && days.some(day => day.day === 17 && day.href)) await import('./day17-integration.mjs');
 if (base === 'http://localhost:10426' && days.some(day => day.day === 19 && day.href)) await import('./day19-integration.mjs');
+
+if (base === 'http://localhost:10426' && days.some(day => day.day === 21 && day.href)) await import('./day21-integration.mjs');

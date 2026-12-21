@@ -24,7 +24,7 @@ test("Pulse can be assembled without enabling calendar navigation", () => {
       { day: 20, title: draft.title, status: "planned", href: null },
     ]);
   assert.equal(
-    calendarDays([{ ...draft, status: "published" }])[0].href,
+    calendarDays([{ ...draft, status: "published" }], false, Date.UTC(2026, 11, 21))[0].href,
     "/day/20/",
   );
 });
@@ -277,4 +277,16 @@ test("Pulse groups visible tabs by state without sending tab IDs or stale locati
   assert.deepEqual(summary.origins, { CO: 2, NY: 1, unknown: 1 });
   assert.equal(summary.presence[7].central, 4);
   assert(!JSON.stringify(summary).includes("private"));
+});
+
+test("Pulse shows workshop actions once under the originating page and omits polls", () => {
+  for (const path of ["/day/16/live/", "/day/16/sandbox/", "/day/16/"])
+    assert.deepEqual(classify(path, "GET"), [16, "Open page"]);
+  assert.deepEqual(classify("/day/21/", "GET"), [21, "Open page"]);
+  const cmd = "/day/21/api/command";
+  assert.deepEqual(classify(cmd, "POST", "order"), [21, "Schedule toys"]);
+  assert.deepEqual(classify(cmd, "POST", "speed", "16"), [16, "Change machine speed"]);
+  assert.equal(classify(cmd, "POST", "bogus"), undefined);
+  assert.equal(classify("/day/21/api/state", "GET"), undefined);
+  assert.equal(classify("/day/16/api/factory", "GET"), undefined);
 });
