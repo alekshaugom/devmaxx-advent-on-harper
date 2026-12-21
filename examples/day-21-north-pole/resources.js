@@ -2,10 +2,25 @@ import { Resource, databases, transaction, server } from "harper";
 import { start, command, advance, view } from "./lib/scheduler.js";
 import { fail } from "./lib/shared.js";
 const Shift = databases.advent_day21.NorthPoleShift;
-const primary = [
-  "advent-local",
-  "1ir-us-central1-a-1.2026.devmaxx-advent.harperfabric.com",
-].includes(server.hostname);
+const local = server.hostname === "advent-local";
+const home =
+  local ||
+  server.hostname === "1ir-us-central1-a-1.2026.devmaxx-advent.harperfabric.com"
+    ? "central"
+    : server.hostname ===
+        "4hw-us-west4-a-1.2026.devmaxx-advent.harperfabric.com"
+      ? "west"
+      : null;
+// Keep the original Central record so already scheduled orders survive the split.
+const key = (region) => (region === "west" ? "floor-west" : "floor");
+function workshopFor(resource) {
+  const requested = resource.getContext?.()?.headers?.get?.("x-workshop");
+  if (requested && !["central", "west"].includes(requested))
+    fail("Unknown workshop.", 400);
+  if (!home || (!local && requested && requested !== home))
+    fail("Workshop unavailable.", 503);
+  return requested || home;
+}
 const decode = (row) => (row?.payload ? JSON.parse(row.payload) : null);
 const json = (data) => ({ data, headers: { "Cache-Control": "no-store" } });
 function running(s, now) {
@@ -16,14 +31,14 @@ function running(s, now) {
       (s.rush && !s.rush.end))
   );
 }
-async function update(input, visit = false) {
-  if (!primary) fail("Workshop coordinator unavailable.", 503);
+async function update(region, input, visit = false) {
   return transaction({}, async () => {
-    // Central owns all writes, including commands forwarded from West. Serialize across its workers.
-    const row = await Shift.lock("floor", { timeout: 5000, scope: "node" });
+    // One node owns each key. Serialize commands with its scheduler tick.
+    const row = await Shift.lock(key(region), { timeout: 5000, scope: "node" });
     const now = Date.now();
     const s = decode(row) || start(now);
-    const before = s.now, wasStaffed = s.fullCrew;
+    const before = s.now,
+      wasStaffed = s.fullCrew;
     advance(s, now);
     let save = before !== s.now || !row.payload || !wasStaffed;
     if (visit && s.awake < now + 90000) {
@@ -39,11 +54,11 @@ async function update(input, visit = false) {
     return { s, order };
   });
 }
-async function read(monitor) {
-  if (!primary) fail("Workshop coordinator unavailable.", 503);
-  let s = decode(await Shift.get("floor"));
-  if (!s || !s.fullCrew || s.awake < Date.now() + 90000) s = (await update(null, true)).s;
-  return json(view(s, monitor));
+async function read(region, monitor) {
+  let s = decode(await Shift.get(key(region)));
+  if (!s || !s.fullCrew || s.awake < Date.now() + 90000)
+    s = (await update(region, null, true)).s;
+  return json({ ...view(s, monitor), region });
 }
 export class PoleState extends Resource {
   static path = "/day/21/api/state";
@@ -51,7 +66,7 @@ export class PoleState extends Resource {
     return true;
   }
   get() {
-    return read(false);
+    return read(workshopFor(this), false);
   }
 }
 export class PoleTelemetry extends Resource {
@@ -60,7 +75,7 @@ export class PoleTelemetry extends Resource {
     return true;
   }
   get() {
-    return read(true);
+    return read(workshopFor(this), true);
   }
 }
 export class PoleCommand extends Resource {
@@ -71,25 +86,30 @@ export class PoleCommand extends Resource {
   async post(body) {
     const input = await body;
     if (!input?.action) fail("Choose a workshop action.");
-    const { s, order } = await update(input, true);
-    return json({ ...view(s), order });
+    const region = workshopFor(this);
+    const { s, order } = await update(region, input, true);
+    return json({ ...view(s), order, region });
   }
 }
-let busy = false;
-async function tick() {
-  if (busy || !primary) return;
-  busy = true;
+const busy = new Set();
+async function tick(region) {
+  if (busy.has(region)) return;
+  busy.add(region);
   try {
-    const s = decode(await Shift.get("floor")),
+    const s = decode(await Shift.get(key(region))),
       now = Date.now();
-    if (running(s, now) && s.now + 1000 <= now) await update();
+    if (running(s, now) && s.now + 1000 <= now) await update(region);
   } catch (error) {
     console.error(
       "Workshop scheduler",
       error.statusCode || "storage unavailable",
     );
   } finally {
-    busy = false;
+    busy.delete(region);
   }
 }
-if (primary) setInterval(tick, 1000).unref();
+// The first application worker on each server runs only its own clock.
+if (home && server.workerIndex === 0) {
+  for (const region of local ? ["central", "west"] : [home])
+    setInterval(() => tick(region), 1000).unref();
+}
