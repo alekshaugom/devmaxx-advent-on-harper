@@ -51,6 +51,7 @@ export class PoleDrive extends Resource {
           signal: AbortSignal.timeout(8000),
           redirect: "error",
         });
+        headers["x-pulse-peer"] = hosts.central;
         return { status: res.status, data: await res.json(), headers };
       }
       const { PoleDirectory, PoleChunk } = databases.advent_day22;
