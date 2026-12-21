@@ -51,6 +51,16 @@ const routes = new Map(
 );
 const actions = new Map(
   Object.entries({
+    "22/folder": "Create folder",
+    "22/doc": "Create document",
+    "22/save": "Save file",
+    "22/comment": "Add comment",
+    "22/resolve": "Resolve comment",
+    "22/restore": "Restore version",
+    "22/copy": "Copy file",
+    "22/rename": "Rename item",
+    "22/move": "Move item",
+    "22/trash": "Trash item",
     "21/order": "Schedule toys",
     "21/speed": "Change machine speed",
     "21/rush": "Start toy rush",
@@ -101,7 +111,7 @@ export function classify(path, method, action, sourceDay) {
     return;
   // Ignore Folio polling and intermediate score updates.
   if (
-    (day === 18 && tail === "api/sync") ||
+    ((day === 18 || day === 22) && tail === "api/sync") ||
     (day === 19 && tail === "api/play")
   ) {
     const event = actions.get(day + "/" + action);
@@ -115,6 +125,10 @@ export function classify(path, method, action, sourceDay) {
       origin,
       (tail === "api/action" && actions.get(day + "/" + action)) || label,
     ];
+}
+export function hop(entry, peer) {
+  return (entry === "central" && peer === "west") ||
+    (entry === "west" && peer === "central") ? { peer } : {};
 }
 export function summarize(batches, tabs, now) {
   const regions = {},
