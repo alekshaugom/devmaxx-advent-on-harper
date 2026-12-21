@@ -64,6 +64,9 @@ for(const file of ['', '/', '/index.html', '/app.js', '/style.css', '/frame.css'
 for(const file of ['', '/', '/index.html', '/app.js', '/model.js', '/scene.js', '/floor-controls.js', '/style.css', '/frame.css', '/code.js', '/code.css', '/code.json'])staticPaths.add('/day/16'+file);
 for(const file of ['', '/', '/index.html', '/app.js', '/game.js', '/assets/social-preview-v1.png', '/frame.css', '/code.js', '/code.css', '/code.json', '/scene.js', '/style.css', '/press-start-2p-latin-400-normal.woff2', '/space-grotesk-latin-400-normal.woff2', '/space-grotesk-latin-700-normal.woff2'])staticPaths.add('/day/19'+file);
 export function requestClass(request) {
+  if(request.pathname==='/day/22/api/sync')return 'driveSync';
+  if(request.pathname.startsWith('/day/22/'))return 'static';
+
   if(request.pathname==='/day/19/api/play')return 'chimneyWrite';
   if(request.pathname==='/day/18/api/sync')return 'folioSync';
   if(request.pathname.startsWith('/day/18/'))return 'static';
@@ -72,6 +75,8 @@ export function requestClass(request) {
   if(request.pathname==='/day/20/api/probe')return 'pulseProbe';
   if(request.pathname.startsWith('/day/20/api/'))return 'pulseRead';
   if(request.pathname.startsWith('/day/20/'))return 'static';
+  if(request.pathname.startsWith('/day/21/api/'))return request.method==='POST'?'workshopWrite':'workshopRead';
+  if(request.pathname.startsWith('/day/21/')||['/day/16/live/','/day/16/live/index.html','/day/16/live.js','/day/16/workshop.css'].includes(request.pathname))return 'static';
   if(request.pathname.startsWith('/day/16/api/'))return request.method==='POST'?'workshopWrite':'workshopRead';
   if(request.pathname.startsWith('/day/15/api/'))return request.method==='POST'?'marketWrite':'marketRead';
   if(request.pathname.startsWith('/day/14/api/'))return request.method==='POST'?'explorerWrite':'explorerRead';
@@ -102,9 +107,10 @@ export function requestClass(request) {
   if (['GET','HEAD'].includes(request.method) && /^\/day\/1\/api\/(dashboard|totals|live-totals|click-events|link-events)$/.test(request.pathname)) return 'read';
   return 'action';
 }
-export function installSecurity(server, observe) {
+export function installSecurity(server, observe, schedule) {
   // Separate counters and concurrency pools: browsing cannot consume write capacity.
   const policies = {
+    driveSync:{admit:createLimiter({clientLimit:180,totalLimit:1200}),active:0,concurrent:24,label:'drive requests'},
     chimneyWrite:{admit:createLimiter({clientLimit:600,totalLimit:4800}),active:0,concurrent:32,label:'Chimney Drop actions'},
     folioSync:{admit:createLimiter({clientLimit:3600,totalLimit:24000}),active:0,concurrent:64,label:'document syncs'},
     shardRead:{admit:createLimiter({clientLimit:100,totalLimit:900}),active:0,concurrent:12,label:'shard snapshots'},
@@ -143,7 +149,7 @@ export function installSecurity(server, observe) {
     const header=name=>request.headers?.get?.(name) ?? request.headers?.[name];
     const path=request.pathname ?? new URL(request.url,'http://localhost').pathname;
     const origins=new Set(['https://2026.devmaxx-advent.harperfabric.com','https://1ir-us-central1-a-1.2026.devmaxx-advent.harperfabric.com','https://4hw-us-west4-a-1.2026.devmaxx-advent.harperfabric.com','http://localhost:10426','http://127.0.0.1:10426']);
-    if(['/day/1/api/live-totals','/day/2/api/alerts','/day/9/api/live','/day/18/api/live','/day/19/api/live'].includes(path) && origins.has(header('origin')) && !header('sec-websocket-protocol') && upgradeLimit(request.ip))return next(request,socket,head);
+    if((!schedule || schedule.allows(path)) && ['/day/1/api/live-totals','/day/2/api/alerts','/day/9/api/live','/day/18/api/live','/day/19/api/live'].includes(path) && origins.has(header('origin')) && !header('sec-websocket-protocol') && upgradeLimit(request.ip))return next(request,socket,head);
     socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\nContent-Length: 0\r\n\r\n');
   },{name:'advent-readonly-totals-websocket',runFirst:true});
   server.http(async(request,next)=>{
@@ -151,10 +157,12 @@ export function installSecurity(server, observe) {
     // so alternate URL spellings cannot bypass admission. Keep Fabric status/ops intact.
     const path=request.pathname;
     if(request.isOperationsServer || path==='/status')return next(request);
+    if(schedule && !schedule.allows(path))return reply(404,'Day unavailable.');
     const crawlRedirect=explorerRedirect(path,server.hostname);if(crawlRedirect)return crawlRedirect;
     const booth = path.startsWith('/day/12/booth') || path.startsWith('/day/12/api/booth/') || path.startsWith('/day/12/premiere') || ['/day/12','/day/12/','/day/12/index.html'].includes(path);
     if (booth && !boothHost(request.headers.get('host') || '')) return reply(404,'This booth is not available on this host.');
     if (booth && request.method === 'POST' && !boothOrigin(request.headers.get('origin'))) return reply(403,'Use the booth website to publish.');
+    if(path==='/day/21/api/command' && request.method==='POST' && !['http://localhost:10426','http://127.0.0.1:10426','https://2026.devmaxx-advent.harperfabric.com','https://1ir-us-central1-a-1.2026.devmaxx-advent.harperfabric.com','https://4hw-us-west4-a-1.2026.devmaxx-advent.harperfabric.com'].includes(request.headers.get('origin')))return reply(403,'Use the workshop website.');
     if(path.startsWith('/day/14/api/') && request.method==='POST' && !EXPLORER_ORIGINS.has(request.headers.get('origin')||''))return reply(403,'Use the Explorer website to start or change a crawl.');
     if(!['GET','HEAD','POST','OPTIONS'].includes(request.method))return reply(405,'Method not supported by this demo.');
     const policy=policies[requestClass(request)];
@@ -171,14 +179,14 @@ export function installSecurity(server, observe) {
         if(path.startsWith('/day/7/') && request.headers.get('origin') && !EXPLORER_ORIGINS.has(request.headers.get('origin')))return reply(403,'Use the same site to send chat requests.');
         if(!/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type')||''))return reply(415,'Send application/json.');
         if(request.headers.get('content-encoding') && request.headers.get('content-encoding')!=='identity')return reply(415,'Compressed request bodies are not supported.');
-        const maxBody=path==='/day/18/api/sync'?196608:path==='/day/16/api/ingest'?16000:path==='/day/12/api/booth/publish'?5400000:path==='/day/4/api/create'?400000:path==='/day/4/api/list'?12000:8192;
+        const maxBody=path==='/day/22/api/sync'?48000:path==='/day/18/api/sync'?196608:path==='/day/16/api/ingest'?16000:path==='/day/12/api/booth/publish'?5400000:path==='/day/4/api/create'?400000:path==='/day/4/api/list'?12000:8192;
         if(Number(request.headers.get('content-length'))>maxBody)return reply(413,'Request body exceeds the allowed size.');
         const original=request.body;
         try {
           const bytes=await boundedBody(original,maxBody,booth?20000:5000);
           let parsed;try {parsed=JSON.parse(bytes.toString('utf8'));}catch{return reply(400,'Provide valid JSON.');}
           let clean;
-          if(path==='/day/19/api/play' || path==='/day/18/api/sync' || path==='/day/17/api/partitions' || path.startsWith('/day/20/api/') || path.startsWith('/day/16/api/') || path.startsWith('/day/15/api/') || path.startsWith('/day/14/api/') || path.startsWith('/day/13/api/') || path.startsWith('/day/12/api/booth/') || path==='/day/12/api/measurements' || path==='/day/11/api/generate' || path==='/day/10/api/search' || /^\/day\/[56789]\/api\/[a-z]+$/.test(path)) {
+          if(path==='/day/22/api/sync' || path==='/day/19/api/play' || path==='/day/18/api/sync' || path==='/day/17/api/partitions' || path.startsWith('/day/21/api/') || path.startsWith('/day/20/api/') || path.startsWith('/day/16/api/') || path.startsWith('/day/15/api/') || path.startsWith('/day/14/api/') || path.startsWith('/day/13/api/') || path.startsWith('/day/12/api/booth/') || path==='/day/12/api/measurements' || path==='/day/11/api/generate' || path==='/day/10/api/search' || /^\/day\/[56789]\/api\/[a-z]+$/.test(path)) {
             if(!parsed || typeof parsed!=='object' || Array.isArray(parsed))return reply(400,'Send a JSON object.');
             clean=parsed; // Each weekend resource validates and allowlists its own fields.
           } else if(/^\/day\/4\/api\/(create|sample|delete|list)$/.test(path)) {
@@ -215,6 +223,13 @@ export function installSecurity(server, observe) {
           original.afterResponse?.(()=>original.destroy?.());
           return reply(error.statusCode||400,error.statusCode?error.message:'Unable to read request body.');
         }
+      }
+      if(schedule && path==='/days.json' && ['GET','HEAD'].includes(request.method)) {
+        status=200;
+        const {calendar, refreshAfter} = schedule.snapshot();
+        const headers = {...securityHeaders,'Content-Type':'application/json','Cache-Control':'no-store'};
+        if(refreshAfter)headers['X-Advent-Refresh-Ms']=String(refreshAfter);
+        return {status,headers,body:request.method==='HEAD'?'':JSON.stringify(calendar)};
       }
       const response=(await forwardSession(request,server.hostname)) || (await forwardNight(request,server.hostname)) || (await forwardBooth(request,server.hostname)) || await next(request);
       status = response?.status ?? 200;
