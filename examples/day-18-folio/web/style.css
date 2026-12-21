@@ -625,3 +625,12 @@
 #folio .shade {
   opacity: 0.28;
 }
+
+body {background:radial-gradient(ellipse at 80% 0,#205b4e,transparent 55%),#082f2c}
+.mast h1{max-width:800px;font-size:clamp(36px,4.6vw,68px)}
+.mast i,.mast small,.mast a {color:#ffdc98}
+.shelf {display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.shelf a {color:#fff4db;background:#ffffff0d;border:1px solid #ffffff40;border-radius:24px;padding:8px 14px;text-decoration:none}
+.shelf a:hover,.shelf a:focus{background:#9d3342}
+#folio .accent {background:#a22e40;color:white}
+@media print{.shelf{display:none}}
