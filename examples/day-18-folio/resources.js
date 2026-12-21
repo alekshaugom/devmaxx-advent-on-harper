@@ -1,3 +1,4 @@
+import { validRoom } from "./lib/catalog.js";
 import { Resource, server, databases, transaction } from "harper";
 import { visitor, locationOf, createRoom, sync } from "./lib/room.js";
 import { admit } from "./lib/seats.js";
@@ -19,6 +20,7 @@ bus.onmessage = ({ data }) => deliver(data);
 bus.unref?.();
 function presence(input) {
   const peer = {
+    room: input.room ?? "world",
     ...visitor(input),
     point: locationOf(input.point),
     time: Date.now(),
@@ -26,7 +28,9 @@ function presence(input) {
   publish({ peer });
   for (const [key, p] of peers)
     if (peer.time - p.time > 90000) peers.delete(key);
-  return [...peers.values()].filter((p) => p.id !== peer.id);
+  return [...peers.values()].filter(
+    (p) => p.id !== peer.id && p.room === peer.room,
+  );
 }
 export class FolioSync extends Resource {
   static path = "/day/18/api/sync";
@@ -56,6 +60,7 @@ async function commit(input) {
   const { FolioRoom } = databases.advent_day18;
   try {
     visitor(input);
+    if (!validRoom(input.room ?? "world")) throw Error();
   } catch {
     return { status: 400, data: { message: "Invalid visitor" } };
   }
@@ -80,15 +85,19 @@ async function commit(input) {
     }
     if (seat.status !== "editing" || input.leave)
       return { status: 200, data: { seat }, removed };
-    const current = !input.action && (await FolioRoom.get("world"));
+    const current =
+      !input.action && (await FolioRoom.get(input.room ?? "world"));
     if (current) {
       const room = JSON.parse(current.payload);
       const result = sync(room, input);
       if (!result.dirty)
         return { status: 200, data: { seat, ...result.data }, removed };
     }
-    const row = await FolioRoom.lock("world", { scope: "node", timeout: 4000 });
-    const room = row.payload ? JSON.parse(row.payload) : createRoom();
+    const row = await FolioRoom.lock(input.room ?? "world", {
+      scope: "node",
+      timeout: 4000,
+    });
+    const room = row.payload ? JSON.parse(row.payload) : createRoom(input.room);
     let result;
     try {
       result = sync(room, input);
@@ -109,7 +118,8 @@ async function commit(input) {
   for (const left of outcome.removed || []) publish({ left });
   if (outcome.data.seat?.status === "editing")
     outcome.data.online = presence(input);
-  if (outcome.changed) publish({ changed: true, by: input.id });
+  if (outcome.changed)
+    publish({ changed: true, by: input.id, room: input.room ?? "world" });
   return { status: outcome.status, data: outcome.data };
 }
 
@@ -147,6 +157,11 @@ async function* liveStream(incoming, signal, headers, ip) {
       return;
     }
     if (!session || Date.now() >= validUntil) return;
+    if (
+      (event.peer || event.changed) &&
+      (event.peer?.room ?? event.room) !== session.room
+    )
+      return;
     if (event.peer?.id === session.id || event.by === session.id) return;
     send(event.peer?.id || event.left || "changed", event);
   }
@@ -171,7 +186,10 @@ async function* liveStream(incoming, signal, headers, ip) {
     if (
       !input ||
       input.probe ||
-      (session && (input.id !== session.id || input.token !== session.token))
+      (session &&
+        (input.id !== session.id ||
+          input.token !== session.token ||
+          (input.room ?? "world") !== session.room))
     )
       return close();
     pending = true;
@@ -195,7 +213,11 @@ async function* liveStream(incoming, signal, headers, ip) {
     if (closed) return;
     const seat = response.data.seat;
     if (seat?.status === "editing") {
-      session = { ...visitor(input), token: input.token };
+      session = {
+        ...visitor(input),
+        room: input.room ?? "world",
+        token: input.token,
+      };
       validUntil = now + Math.min(15000, seat.remaining);
     } else if (seat) validUntil = 0;
     send("reply", { reply: response });
