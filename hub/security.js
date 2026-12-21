@@ -157,6 +157,8 @@ export function installSecurity(server, observe, schedule) {
     // so alternate URL spellings cannot bypass admission. Keep Fabric status/ops intact.
     const path=request.pathname;
     if(request.isOperationsServer || path==='/status')return next(request);
+    // Reject malformed writes before the calendar checks whether the day is open.
+    if(request.method==='POST' && (path.includes('//') || path.includes('%')))return reply(400,'Invalid request path.');
     if(schedule && !schedule.allows(path))return reply(404,'Day unavailable.');
     const crawlRedirect=explorerRedirect(path,server.hostname);if(crawlRedirect)return crawlRedirect;
     const booth = path.startsWith('/day/12/booth') || path.startsWith('/day/12/api/booth/') || path.startsWith('/day/12/premiere') || ['/day/12','/day/12/','/day/12/index.html'].includes(path);
