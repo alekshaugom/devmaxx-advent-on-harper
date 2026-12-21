@@ -175,7 +175,7 @@ export function installSecurity(server, observe, schedule) {
     if(policy?.active>=policy?.concurrent)return busyResponse(request,busyDetails('capacity',policy.concurrent,Date.now()+60000),securityHeaders);
     if(policy)policy.active++;
     const started = observe && performance.now();
-    let action, status;
+    let action, status, peer;
     try {
       if(request.method==='POST') {
         if(path.startsWith('/day/7/') && request.headers.get('origin') && !EXPLORER_ORIGINS.has(request.headers.get('origin')))return reply(403,'Use the same site to send chat requests.');
@@ -233,7 +233,20 @@ export function installSecurity(server, observe, schedule) {
         if(refreshAfter)headers['X-Advent-Refresh-Ms']=String(refreshAfter);
         return {status,headers,body:request.method==='HEAD'?'':JSON.stringify(calendar)};
       }
-      const response=(await forwardSession(request,server.hostname)) || (await forwardNight(request,server.hostname)) || (await forwardBooth(request,server.hostname)) || await next(request);
+      // Record a hop only when the internal fetch returned a response.
+      const relay = async (url, options) => {
+        const result = await fetch(url, options);
+        peer = new URL(url).hostname;
+        return result;
+      };
+      const response = (await forwardSession(request,server.hostname,relay))
+        || (await forwardNight(request,server.hostname,relay))
+        || (await forwardBooth(request,server.hostname,relay))
+        || await next(request);
+      if (path === '/day/18/api/sync' || path === '/day/22/api/sync') {
+        const headers = response?.headers;
+        peer = headers?.get?.('x-pulse-peer') ?? headers?.['x-pulse-peer'];
+      }
       status = response?.status ?? 200;
       if (sessionPath(path) && (status >= 500 || status === 423)) {
         if (response.body instanceof ReadableStream) await response.body.cancel().catch(()=>{});
@@ -253,7 +266,7 @@ for(const [key,value] of Object.entries(pageHeaders)){
     } catch(error) {status=error.statusCode||500;if(sessionPath(path) && (status>=500 || status===423))return reply(status,sessionMessage(path),{'Retry-After':'5'});return reply(error.statusCode||500,error.statusCode && error.statusCode<500?error.message:'The request could not be completed.');}
     finally{
       if(policy)policy.active--;
-      if(observe && status)try {observe(request, action, status, performance.now()-started);} catch { /* Telemetry cannot block the application. */ }
+      if(observe && status)try {observe(request, action, status, performance.now()-started, peer);} catch { /* Telemetry cannot block the application. */ }
     }
   },{name:'advent-security',runFirst:true});
 }
