@@ -1,0 +1,5 @@
+# One bounded aggregate keeps claims, work in progress and delivery receipts atomic.
+type NorthPoleShift @table(database: "advent_day21") {
+  id: ID @primaryKey
+  payload: String
+}
