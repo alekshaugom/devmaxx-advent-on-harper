@@ -1,3 +1,4 @@
+import { catalog, validRoom } from "./lib/catalog.js";
 import { liveRoom } from "./live.js";
 import { workbench } from "./workbench.js";
 import { Editor } from "@tiptap/core";
@@ -11,6 +12,24 @@ import * as Y from "yjs";
 import { kit, encode, decode, visitor, createRoom, sync } from "./lib/room.js";
 const $ = (s) => document.querySelector(s),
   all = (s) => [...document.querySelectorAll(s)];
+const driveLink = $("[data-drive-link]");
+if (driveLink) {
+  const showDrive = async () => {
+    const response = await fetch("/days.json", { cache: "no-store" });
+    if (!response.ok) return;
+    const day = (await response.json()).find((d) => d.day === 22);
+    if (day?.href) driveLink.hidden = false;
+    else if (day?.opensAt) {
+      const delay = Number(response.headers.get("X-Advent-Refresh-Ms"));
+      if (delay > 0)
+        setTimeout(
+          () => showDrive().catch(() => {}),
+          Math.min(delay + 100, 86400000),
+        );
+    }
+  };
+  showDrive().catch(() => {});
+}
 const make = (parent, tag, text) => {
   const e = document.createElement(tag);
   if (text != null) e.textContent = text;
@@ -32,7 +51,15 @@ const me = visitor({
 const local = location.protocol === "file:";
 if (!local && location.search === "?local")
   history.replaceState(null, "", location.pathname + location.hash);
-const storage = "folio18-" + (local ? "preview" : "world");
+const key = new URLSearchParams(location.search).get("doc");
+const roomKey = validRoom(key) ? key : "world";
+const storage = "folio18-" + (local ? "preview-" + roomKey : roomKey);
+$(".mast a").href = location.href;
+if (roomKey !== "world") {
+  const title = catalog[roomKey]?.[0] || "Workshop note " + roomKey.slice(5);
+  $(".mast h1").textContent = title;
+  document.title = title + " · North Pole Docs";
+}
 const queue = JSON.parse(sessionStorage.getItem(storage) || "[]");
 const save = () => sessionStorage.setItem(storage, JSON.stringify(queue));
 const channel = local ? new BroadcastChannel(storage) : null;
@@ -500,7 +527,8 @@ if (channel)
 async function request(input) {
   if (local)
     return navigator.locks.request(storage, () => {
-      const room = JSON.parse(localStorage.getItem(storage)) || createRoom();
+      const room =
+        JSON.parse(localStorage.getItem(storage)) || createRoom(roomKey);
       const result = sync(room, input);
       if (result.dirty) localStorage.setItem(storage, JSON.stringify(room));
       return result.data;
@@ -556,6 +584,7 @@ async function run() {
     sending = editor ? queue[0] : null;
     const input = {
       ...me,
+      room: roomKey,
       point: awareness(),
       rev: state.rev,
       meta: state.meta,
