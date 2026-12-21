@@ -20,7 +20,11 @@ async function call(path, body, expected = 200, credential = key) {
 }
 const page = await fetch(base + "/day/16/");
 assert.equal(page.status, 200);
-assert.match(await page.text(), /Small toys/);
+const html=await page.text();
+if(html.includes('id="floor"')){
+  assert.match(html,/id="monitor"/);
+  assert.match(await (await fetch(base+"/day/16/sandbox/")).text(),/Small toys/);
+} else assert.match(html,/Small toys/);
 const started = await call("start", {});
 key = started.key;
 await call("state", undefined, 401, "");

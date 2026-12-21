@@ -4,16 +4,16 @@ import { resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { writeWalkthrough } from './code-walkthroughs.mjs';
 import { prepareRiverRelease } from './day10-public-package.mjs';
-import { calendarDays } from '../hub/calendar.js';
+import { calendarDays, includedDay } from '../hub/calendar.js';
 const root = resolve(import.meta.dirname, '..');
 export async function assembleHub({ archive = false } = {}) {
   const includeDrafts = !archive && process.env.INCLUDE_DRAFTS === '1';
   const dest = resolve(root, 'dist/advent-hub');
   const days = JSON.parse(await readFile(resolve(root, 'hub/days.json'), 'utf8'));
-  if (days.length !== 31 || days.some((day, i) => day.day !== i + 1 || !['published','planned'].includes(day.status))) throw new Error('Calendar must contain 31 ordered days with valid publication states.');
+  if (days.length !== 31 || days.some((day, i) => day.day !== i + 1 || !['published','planned','scheduled'].includes(day.status))) throw new Error('Calendar must contain 31 ordered days with valid publication states.');
   await rm(dest, { recursive: true, force: true });
   await mkdir(dest, { recursive: true });
-  for (const file of ['package.json', 'package-lock.json', 'config.yaml', 'resources.js', 'security.js', 'session-routing.js', 'busy.js', 'runtime-audit.js', 'day03-input.js', 'day04-input.js']) await copyFile(resolve(root, 'hub', file), resolve(dest, file));
+  for (const file of ['package.json', 'package-lock.json', 'config.yaml', 'calendar.js', 'resources.js', 'security.js', 'session-routing.js', 'busy.js', 'runtime-audit.js', 'day03-input.js', 'day04-input.js']) await copyFile(resolve(root, 'hub', file), resolve(dest, file));
   await mkdir(resolve(dest,'shared'), {recursive:true});
   await copyFile(resolve(root,'shared/session-owner.js'),resolve(dest,'shared/session-owner.js'));
   await writeFile(resolve(dest,'session-owner.js'), "export * from './shared/session-owner.js';\n");
@@ -21,9 +21,10 @@ export async function assembleHub({ archive = false } = {}) {
   await copyFile(resolve(root,'examples/day-14-web-garden/lib/routing.js'),resolve(dest,'explorer-routing.js'));
   await copyFile(resolve(root, 'README.md'), resolve(dest, 'README.md'));
   await cp(resolve(root, 'hub/web'), resolve(dest, 'web'), { recursive: true });
-  // Only this reviewed preview can ship without a published calendar entry.
-  const included = days.filter(day => day.status === 'published' || (includeDrafts && day.example)
-    || (day.day === 20 && day.unlisted === true && day.example === 'day-20-pulse'));
+  const included = days.filter(day => includedDay(day, includeDrafts));
+  // Preview mode is fixed at assembly. Fabric archives never honor INCLUDE_DRAFTS.
+  await writeFile(resolve(dest,'schedule.js'),
+    `export const days = ${JSON.stringify(days)};\nexport const preview = ${includeDrafts};\n`);
   for (const day of included) {
     if (!/^day-\d{2}-[a-z0-9-]+$/.test(day.example || '')) throw new Error(`Invalid source directory for day ${day.day}`);
     const source = resolve(root, 'examples', day.example), target = resolve(dest, 'days', String(day.day));
@@ -35,7 +36,13 @@ export async function assembleHub({ archive = false } = {}) {
     await cp(resolve(source,'lib'), resolve(target,'lib'), { recursive: true });
     await cp(resolve(source,'web'), resolve(dest,'web/day',String(day.day)), { recursive: true });
     if(day.day===4)await copyFile(resolve(source,'lib/input.js'),resolve(dest,'web/day/4/input.js'));
-    if([5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20].includes(day.day))await copyFile(resolve(root,'shared/daily-frame.css'),resolve(dest,'web/day',String(day.day),'frame.css'));
+    if([5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22].includes(day.day))await copyFile(resolve(root,'shared/daily-frame.css'),resolve(dest,'web/day',String(day.day),'frame.css'));
+    if(day.day===21){
+      await writeFile(resolve(dest,'web/day/21/scene.js'), 'export * from "../16/isometric.js?v=dials1";\n');
+      const shared = resolve(target,'lib/shared.js');
+      await writeFile(shared,(await readFile(shared,'utf8')).replace('../../day-16-workshop/web/', '../../../web/day/16/').replace('../../day-16-workshop/lib/', '../../16/lib/'));
+    }
+    if(day.day===22)for(const file of ['bytes.js','reasons.js','names.js'])await copyFile(resolve(source,'lib',file),resolve(dest,'web/day/22',file));
     if(day.day===19)await copyFile(resolve(source,'lib/game.js'),resolve(dest,'web/day/19/game.js'));
     if(day.day===18)await (await import('./folio-build.mjs')).buildFolio(source,dest);
     if(day.day===17)await copyFile(resolve(source,'lib/placement.js'),resolve(dest,'web/day/17/placement.js'));
@@ -58,6 +65,24 @@ export async function assembleHub({ archive = false } = {}) {
     }
     await writeWalkthrough(day.day,resolve(dest,'web/day',String(day.day)));
   }
+  if (included.some(day=>day.day===21)) {
+    const { workshopPages }=await import('./workshop-pages.mjs');
+    await workshopPages(resolve(dest,'web/day'),await readFile(resolve(dest,'web/day/16/index.html'),'utf8'));
+  }
+  if (!included.some(day=>day.day===21) && included.some(day=>day.day===16)) {
+    const sandbox = resolve(dest,'web/day/16/index.html');
+    await writeFile(sandbox,(await readFile(sandbox,'utf8')).replace(/<nav class="worknav"[^>]*>[\s\S]*?<\/nav>/,''));
+    await rm(resolve(dest,'web/day/16/live'),{recursive:true,force:true});
+    await rm(resolve(dest,'web/day/16/live.js'),{force:true});
+  }
+  if (included.some(day=>day.day===22)) {
+    if (included.some(day=>day.day===21)) {
+      const drive=resolve(dest,'web/day/22/index.html');
+      await writeFile(drive,(await readFile(drive,'utf8')).replace('<!--scheduler-link-->','<a href="/day/21/">Scheduler ↗</a>'));
+    }
+    const docs = resolve(dest,'web/day/18/index.html');
+    await writeFile(docs,(await readFile(docs,'utf8')).replace('<!--drive-link-->','<a data-drive-link hidden href="/day/22/">North Pole Drive</a>'));
+  }
   // Instrument the assembled site only when Pulse itself ships.
   const pulse = included.some(day => day.day === 20);
   await writeFile(resolve(dest,'observer.js'), pulse
@@ -75,9 +100,8 @@ export async function assembleHub({ archive = false } = {}) {
     }
   }
   if (archive && days.some(day => day.day === 10 && day.status === 'published')) await prepareRiverRelease(dest);
-  // Publication is explicit: the calendar never invents a live build based on date.
-  const publicDays = calendarDays(days, includeDrafts);
-  await writeFile(resolve(dest,'web/days.json'), JSON.stringify(publicDays));
+  // West recovery compares this build-time snapshot with Central. HTTP always uses the runtime calendar.
+  if (archive && process.env.ADVENT_WEST_ONLY === '1') await writeFile(resolve(dest,'web/days.json'), JSON.stringify(calendarDays(days)));
   if (archive && days.some(day => day.day === 12 && day.status === 'published')) await packageEncoder(dest);
   let exclusions = [];
   if (archive && process.env.ADVENT_REUSE_PREMIERE === '1') {

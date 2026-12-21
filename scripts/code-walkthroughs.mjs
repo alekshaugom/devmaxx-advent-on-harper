@@ -2,9 +2,15 @@ import { readFile, writeFile, copyFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { format } from 'prettier';
 const root=resolve(import.meta.dirname,'..');
-const examples={1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard',8:'day-08-dispatch',9:'day-09-front-row',10:'day-10-river-atlas',11:'day-11-snowflake-factory',12:'day-12-premiere',13:'day-13-night-shift',14:'day-14-web-garden',15:'day-15-christmas-market',16:'day-16-workshop',17:'day-17-commonroom',18:'day-18-folio',19:'day-19-chimney-drop',20:'day-20-pulse'};
+const examples={1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard',8:'day-08-dispatch',9:'day-09-front-row',10:'day-10-river-atlas',11:'day-11-snowflake-factory',12:'day-12-premiere',13:'day-13-night-shift',14:'day-14-web-garden',15:'day-15-christmas-market',16:'day-16-workshop',17:'day-17-commonroom',18:'day-18-folio',19:'day-19-chimney-drop',20:'day-20-pulse',21:'day-21-north-pole',22:'day-22-drive'};
 // Excerpts are extracted from the deployed source, never maintained as parallel implementations.
 const specs={
+22:[
+ ['transfer','web/sync.js','Send missing chunks','export async function upload',null,'Ask Harper which 32 KiB pieces already exist before uploading bytes.','Retry the same file to reuse blocks that arrived before a disconnect.'],
+ ['store','lib/drive.js','Store one copy','async function put','const usage','Check the content hash and count only new bytes against the shared quota.','A copied file can reuse its entire manifest.'],
+ ['commit','lib/drive.js','Protect competing edits','export async function operate',null,'Compare the starting version with the latest version before saving.','If Santa saved first, the client can keep a separate copy.'],
+ ['harper','resources.js','Serialize writes','export class PoleDrive',null,'Use a Harper row lock on one owner for the shared directory.','Publish a manifest only after checking every chunk.']
+],
 19:[
  ['commit','resources.js','Save a score','const data = await transaction','return { data','Each request locks the shared board, applies the validated change and saves it in one Harper transaction.','Without the lock, simultaneous readers could each save an older copy and erase the other player’s progress.'],
  ['bests','lib/board.js','Keep personal bests','function finish(run)','for (const run of','Take the player off the live list and keep the stronger result for this village. Sort the saved scores and trim the list to 50.','One browser can hold a personal best in every village. A weaker replay leaves the earlier best intact.'],
@@ -28,6 +34,13 @@ const specs={
  ['count','lib/placement.js','Group the likes','export function project','export function workload','Count unique Day 6 edges by target. Store each target with one owner.','Only aggregate counts cross into Day 17. Rebuilding also removes deleted likes.'],
  ['mirror','resources.js','Reconcile with Commonroom','async function reconcile','export class ShardView','Refresh the six private rows when Commonroom changes.','The revision lets readers detect changes during a scan. This is a local read model, not a second source of truth.'],
  ['burst','lib/placement.js','Split a hot key','export function workload',null,'Distribute eight equal streams across the available owners.','These rates are calculated in the browser and never enter the community feed.']
+],
+21:[
+ ['jobs','lib/scheduler.js','Schedule work','function enqueue','function fault','Each toy gets an ID and a due time. The earliest due job comes first.','A bounded sorted list fits the workshop. A larger queue would need an index on due time.'],
+ ['leases','lib/scheduler.js','Recover a claim','function workers','function floor','Renew live claims, release expired ones and wait before retrying.','The assigned elf can change while the toy stays on the belt.'],
+ ['receipt','lib/scheduler.js','Prevent duplicates','export function deliver','function workers','Check the attempt and ownership before releasing a gift.','A returning worker cannot deliver an old claim.'],
+ ['metrics','lib/scheduler.js','Connect Day 16','function floor','export function advance','Step the same nine machines, then process readings through the Day 16 pipeline.','Both views inspect the same saved floor.'],
+ ['commit','resources.js','Commit the shift','async function update','async function read','A transaction locks one private Harper row on the designated node.','The claim and delivery receipt are saved with the machine state.']
 ],
 20:[
  ['probe','resources.js','Send a pulse','export class PulseProbe',null,'Write a unique marker to the serving node. Ask the other region to read that same marker.','Harper handles replication. The only data the probe sends directly to the other node is the lookup key.'],
