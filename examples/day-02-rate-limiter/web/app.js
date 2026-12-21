@@ -5,7 +5,9 @@ const names={free:'Everyday client',paid:'Paying customer',scraper:'Busy scraper
 function status(message){$('#status').textContent=message;}
 function buttons(){for(const id of ['burst'])$('#'+id).disabled=!session||running||draft||saving||Date.now()<blockedUntil;for(const el of document.querySelectorAll('.flow-settings input,.flow-settings select,[data-release],[data-capacity],[data-refill],#key,.client-tab,[data-add],#clear'))el.disabled=!session||running||saving||(el.id==='key'&&draft);document.dispatchEvent(new Event('playground:changed'));}
 async function api(path,data){
- const response=await fetch('/day/2/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(12000),cache:'no-store'});
+ const unavailableMessage = "The rate limiter is temporarily unavailable. Please try again in a moment.";
+ const response=await fetch('/day/2/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(12000),cache:'no-store'}).catch(() => { throw Error(unavailableMessage); });
+  if (response.status >= 500 || response.status === 423) throw Object.assign(Error(unavailableMessage), {httpStatus: response.status, kind: "server"});
  let body;try{body=await response.json();}catch{throw Error('The demo could not read the server response. Please try again.');}
  if(response.status===410){session=null;sessionStorage.removeItem('day2-session');$('#restart').hidden=false;buttons();}
  if(!response.ok&&!(path==='request'&&response.status===429&&typeof body.allowed==='boolean')){

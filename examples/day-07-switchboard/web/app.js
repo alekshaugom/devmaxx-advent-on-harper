@@ -23,14 +23,24 @@
     lastCount = 0;
   const notice = (text) => ($("notice").textContent = text);
   async function api(path, body) {
+    const unavailableMessage =
+      "Chat is temporarily unavailable. Please try again in a moment.";
     const response = await fetch(`/day/7/api/${path}`, {
       method: body ? "POST" : "GET",
       headers: body ? { "Content-Type": "application/json" } : {},
       body: body ? JSON.stringify(body) : undefined,
       cache: "no-store",
       signal: AbortSignal.timeout(10000),
+    }).catch(() => {
+      throw Error(unavailableMessage);
     });
-    const data = await response.json();
+    if (response.status >= 500 || response.status === 423)
+      throw Object.assign(Error(unavailableMessage), {
+        status: response.status,
+      });
+    const data = await response.json().catch(() => {
+      throw Error("Chat could not load. Please try again.");
+    });
     if (!response.ok)
       throw Object.assign(
         new Error(data.title || data.message || "Please try again."),

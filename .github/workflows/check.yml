@@ -36,6 +36,8 @@ jobs:
       - name: Wait for river dataset import
         run: node scripts/day10-wait-ready.mjs http://localhost:10426
       - run: npm run test:integration
+      - name: Verify rate limiting, private chat and notification delivery
+        run: node scripts/session-live-check.mjs --local
       - run: node scripts/booth-integration.mjs
       - run: node scripts/live-totals-check.mjs
       - run: node scripts/day02-integration.mjs

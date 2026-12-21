@@ -11,3 +11,7 @@ Owner, read-only reader, and customer credentials are distinct random capabiliti
 No actual driver, SMS, or push service is contacted. Provider latency and temporary failures are simulated. Stored jobs, acknowledgements, retries, and live inbox updates run on Harper; no external exactly-once delivery guarantee is claimed.
 
 Validate with `npm test`, `npm run test:integration`, and `node scripts/day08-integration.mjs`. The walkthrough is extracted from source during hub assembly. All routes/assets remain under `/day/8/`, data under `advent_day08`, and any eventual deployment must use the allowlisted combined `advent-hub` package. This change is for local review first.
+
+## Session ownership on Fabric
+
+US Central owns all session decisions. West relays the session API over HTTPS and never takes over writes. Node-scoped record locks serialize the owner’s workers. Replication still copies records to West. If the owner cannot be reached, requests fail closed. Restore cluster lock history before considering multiple writers again.

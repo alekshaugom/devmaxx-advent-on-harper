@@ -1,4 +1,5 @@
-import { Resource, databases, transaction } from "harper";
+import { sessionLock, ownsSessions } from "../../shared/session-owner.js";
+import { Resource, server, databases, transaction } from "harper";
 import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
 import { TTL, active, append, fail, roleOf } from "./lib/domain.js";
 const { SupportRoom: Room, SupportControl: Control } = databases.advent_day07;
@@ -73,7 +74,7 @@ function publicRoom(room, role) {
 async function change(ctx, role, fn) {
   const cred = credential(ctx, role);
   return transaction({}, async () => {
-    const row = await Room.lock(cred.id, { timeout: 5000 }),
+    const row = await Room.lock(cred.id, sessionLock(server.hostname, 5000)),
       room = unpack(row);
     authorize(room, cred, role);
     const result = await fn(room, cred);
@@ -108,7 +109,7 @@ export class ChatStart extends Resource {
       if (![401, 403, 410].includes(e.statusCode)) throw e;
     }
     return transaction({}, async () => {
-      const control = await Control.lock("creation", { timeout: 5000 });
+      const control = await Control.lock("creation", sessionLock(server.hostname, 5000));
       let meter = unpack(control) || { day: 0, count: 0 };
       const day = Math.floor(Date.now() / 86400000);
       if (meter.day !== day) meter = { day, count: 0 };
@@ -218,7 +219,7 @@ export class ChatPair extends Resource {
         "This support link is incomplete. Copy a new link from the customer chat.",
       );
     return transaction({}, async () => {
-      const row = await Room.lock(match[1], { timeout: 5000 }),
+      const row = await Room.lock(match[1], sessionLock(server.hostname, 5000)),
         room = unpack(row);
       if (!active(room)) fail("This conversation expired or was deleted.", 410);
       if (!equal(room.inviteHash, hash(match[2])))
@@ -287,6 +288,7 @@ export class ChatEvents extends Resource {
 // follows within a minute while running, or after startup. No transcript logging.
 let sweeping = false;
 async function sweep() {
+  if (!ownsSessions(server.hostname)) return;
   if (sweeping) return;
   sweeping = true;
   try {
@@ -295,7 +297,7 @@ async function sweep() {
       if (!active(unpack(row))) ids.push(row.id);
     for (const id of ids)
       await transaction({}, async () => {
-        const row = await Room.lock(id, { timeout: 5000 });
+        const row = await Room.lock(id, sessionLock(server.hostname, 5000));
         if (row.payload && !active(unpack(row))) await Room.delete(id);
       });
   } catch (e) {

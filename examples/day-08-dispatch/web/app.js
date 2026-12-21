@@ -12,6 +12,8 @@ function notice(text) {
   $("notice").textContent = text;
 }
 async function api(path, body) {
+  const unavailableMessage =
+    "The delivery desk is temporarily unavailable. Please try again in a moment.";
   const response = await fetch("/day/8/api/" + path, {
     method: body ? "POST" : "GET",
     headers: {
@@ -20,8 +22,13 @@ async function api(path, body) {
         ? { "X-Dispatch-Key": recipient ? session.reader : session.owner }
         : {}),
     },
+    signal: AbortSignal.timeout(12000),
     body: body ? JSON.stringify(body) : undefined,
+  }).catch(() => {
+    throw Error(unavailableMessage);
   });
+  if (response.status >= 500 || response.status === 423)
+    throw Error(unavailableMessage);
   if (!response.ok) {
     let e;
     try {

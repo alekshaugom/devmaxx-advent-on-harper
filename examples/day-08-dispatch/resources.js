@@ -1,4 +1,5 @@
-import { Resource, databases, transaction } from "harper";
+import { sessionLock, ownsSessions } from "../../shared/session-owner.js";
+import { Resource, server, databases, transaction } from "harper";
 import { randomBytes, createHash } from "node:crypto";
 import { initial, fail, action, claim, finish } from "./lib/domain.js";
 const { DispatchSession: Session, DispatchQuota: Quota } =
@@ -47,7 +48,7 @@ function snapshot(s, key) {
 }
 async function mutate(id, fn) {
   return transaction({}, async () => {
-    const row = await Session.lock(id, { timeout: 5000 });
+    const row = await Session.lock(id, sessionLock(server.hostname, 5000));
     const s = unpack(row);
     const result = await fn(s);
     if (result?.changed) {
@@ -64,7 +65,7 @@ export class DispatchStart extends Resource {
   }
   async post() {
     return transaction({}, async () => {
-      const row = await Quota.lock("creation", { timeout: 5000 });
+      const row = await Quota.lock("creation", sessionLock(server.hostname, 5000));
       const day = Math.floor(Date.now() / 86400000);
       let q = unpack(row) || { day, count: 0 };
       if (q.day !== day) q = { day, count: 0 };
@@ -157,10 +158,11 @@ export class DispatchEvents extends Resource {
     })();
   }
 }
-// All Harper threads may run this bounded scan. Record locks and expiring claims
+// Only the owner’s Harper threads run this bounded scan. Record locks and expiring claims
 // coordinate them. Stored work survives a restart; the interval itself is not durable.
 let running = false;
 async function processDue() {
+  if (!ownsSessions(server.hostname)) return;
   if (running) return;
   running = true;
   try {
@@ -168,7 +170,7 @@ async function processDue() {
       const s = unpack(row);
       const now = Date.now();
       if (!s || s.expiresAt <= now || s.paused) continue;
-      // An idle inbox does not need a cluster lock. This is only a scan hint;
+      // An idle inbox does not need a record lock. This is only a scan hint;
       // eligibility is rechecked under the authoritative lock below.
       if (
         !s.jobs.some(

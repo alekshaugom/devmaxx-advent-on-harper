@@ -1,4 +1,5 @@
-import {Resource,databases,transaction} from 'harper';
+import { sessionLock } from "../../shared/session-owner.js";
+import {Resource, server,databases,transaction} from 'harper';
 import {randomBytes} from 'node:crypto';
 import {policies,consume,snapshot,validate,policyFor,validateSettings} from './lib/bucket.js';
 const {Bucket,DemoQuota}=databases.advent_day02;
@@ -7,7 +8,7 @@ const fail=(message,statusCode)=>{throw Object.assign(Error(message),{statusCode
 export class Session extends Resource {
  static path='/day/2/api/session'; allowCreate(){return true;}
  async post(){return transaction(async()=>{
-  const now=Date.now(),q=await DemoQuota.lock('sessions',{timeout:3000});
+  const now=Date.now(),q=await DemoQuota.lock('sessions',sessionLock(server.hostname, 3000));
   const minute=Math.floor(now/60000),day=Math.floor(now/86400000);
   const count=q.minute===minute?q.count||0:0,daily=q.day===day?q.daily||0:0;
   if(count>=60||daily>=1000)return {status:429,headers:{'Retry-After':'60','Cache-Control':'no-store'},data:{title:'Demo session capacity reached. Please try again later.'}};
@@ -21,7 +22,7 @@ export class Attempt extends Resource {
  static path='/day/2/api/request';allowCreate(){return true;}
  async post(data){const {session,key}=validate(await data,true);
   return transaction(async()=>{
-   const record=await Bucket.lock(`${session}:${key}`,{timeout:3000});const now=Date.now();
+   const record=await Bucket.lock(`${session}:${key}`,sessionLock(server.hostname, 3000));const now=Date.now();
    if(!record.expiresAt||now>=record.expiresAt)fail('This demo session expired. Start a new session.',410);
    const policy=policyFor(record,key),decision=consume(record,policy,now);
    const windowStart=now-(record.windowStart||0)>=10000?now:record.windowStart;
@@ -48,7 +49,7 @@ export class Configure extends Resource {
  static path='/day/2/api/configure';allowCreate(){return true;}
  async post(data){const {session,key,capacity,rate}=validateSettings(await data);
   return transaction(async()=>{
-   const r=await Bucket.lock(`${session}:${key}`,{timeout:3000}),now=Date.now();
+   const r=await Bucket.lock(`${session}:${key}`,sessionLock(server.hostname, 3000)),now=Date.now();
    if(!r.expiresAt||now>=r.expiresAt)fail('This demo session expired. Start a new session.',410);
    // Explicit reset: changing a policy fills this bucket but preserves its lifetime totals.
    r.update({capacity,rate,tokens:capacity,updatedAt:now,revision:(r.revision||0)+1,windowStart:now,windowRejected:0});await r.save();

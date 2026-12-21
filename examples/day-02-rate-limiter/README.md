@@ -24,8 +24,6 @@ The capability is kept in tab session storage and sent in JSON bodies, not URLs.
 
 ## Distributed tradeoffs
 
-Fabric must enable cluster record locks and a lock home map for `advent_day02`. For this deployment the new database initially returned `LOCK_UNAVAILABLE`; an administrator applied a home map containing both existing nodes using `record_lock_apply_homes`. If the operation returns `staged`, wait its full `retryAfterMs`, then repeat the same generation with `drained: true`. Never bypass that safety drain. On a replicated table, this serializes admission for one key across nodes; different keys do not share that lock. Failure to acquire the lock fails closed, with an error rather than an admission. Do not silently fall back to a node-local lock. A regional partition can reduce availability. A single hot key is deliberately serialized and may incur a cross-region round trip. Server clock skew can affect refill timing; backwards movement is clamped, but this is not a clock-synchronization solution. This is not a global capacity limiter, production API-key authentication system, or a DDoS service.
-
 [Harper cluster record-lock documentation](https://docs.harper.fast/reference/v5/replication/overview)
 
 Deploy the combined `advent-hub` package using `npm run package`. This day stays under `/day/2/` and uses the separate `advent_day02` database.
@@ -47,3 +45,7 @@ Run `node scripts/day02-playground-check.mjs` to verify bounded settings, preser
 ## Public demo safeguards
 
 The adjustable token bucket is separate from the demo’s ingress safeguards: 300 attempts per connection per minute and 3,000 per worker per minute, with 48 concurrent demo requests per worker. These protections remain enabled. Green means admitted; pink means the configured bucket was empty; yellow means a request was interrupted by a demo safeguard, an expired sandbox, or a network/server error. A safeguard response displays its actual explanation and Retry-After countdown. The browser stops launching the rest of that run; unsent requests are not miscounted as failures. In-flight requests may still finish. No requests are automatically retried.
+
+## Session ownership on Fabric
+
+US Central owns all session decisions. West relays the session API over HTTPS and never takes over writes. Node-scoped record locks serialize the owner’s workers. Replication still copies records to West. If the owner cannot be reached, requests fail closed. Restore cluster lock history before considering multiple writers again.

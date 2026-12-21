@@ -27,3 +27,7 @@ Native per-record SSE subscriptions expose only ready/change signals after autho
 ## Verified locally — December 7, 2026
 
 65 unit tests passed, plus hub/Day 7 integration and security checks. Integration covers cookie restoration, unauthorized access, cross-site rejection, private-link access and support credential rotation, native SSE, concurrent ordered sends, duplicate-send retries, reconnect history, heartbeat retention behavior, end/delete, and private tables. A separate expired fixture was rejected on reads and resume, then physically removed by the background sweeper. Browser checks exercised customer/support exchange, pause/reconnect recovery, page reload, and recovery after a Harper restart, at desktop and 390-pixel phone widths. The release package was checked to exclude unpublished Day 7; the running local application was then rebuilt with drafts enabled. No push or Fabric deployment was performed.
+
+## Session ownership on Fabric
+
+US Central owns all session decisions. West relays the session API over HTTPS and never takes over writes. Node-scoped record locks serialize the owner’s workers. Replication still copies records to West. If the owner cannot be reached, requests fail closed. Restore cluster lock history before considering multiple writers again.

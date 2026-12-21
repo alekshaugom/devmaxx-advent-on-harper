@@ -1,3 +1,4 @@
+import { forwardSession, sessionPath, sessionMessage } from './session-routing.js';
 import { EXPLORER_ORIGINS, explorerRedirect } from './explorer-routing.js';
 import { forwardNight } from './night-routing.js';
 import { boothHost, boothOrigin, forwardBooth } from './booth-routing.js';
@@ -167,7 +168,7 @@ export function installSecurity(server, observe) {
     let action, status;
     try {
       if(request.method==='POST') {
-        if(path.startsWith('/day/7/') && request.headers.get('origin') && !['http://localhost:10426','http://127.0.0.1:10426','https://2026.devmaxx-advent.harperfabric.com'].includes(request.headers.get('origin')))return reply(403,'Use the same site to send chat requests.');
+        if(path.startsWith('/day/7/') && request.headers.get('origin') && !EXPLORER_ORIGINS.has(request.headers.get('origin')))return reply(403,'Use the same site to send chat requests.');
         if(!/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type')||''))return reply(415,'Send application/json.');
         if(request.headers.get('content-encoding') && request.headers.get('content-encoding')!=='identity')return reply(415,'Compressed request bodies are not supported.');
         const maxBody=path==='/day/18/api/sync'?196608:path==='/day/16/api/ingest'?16000:path==='/day/12/api/booth/publish'?5400000:path==='/day/4/api/create'?400000:path==='/day/4/api/list'?12000:8192;
@@ -215,8 +216,12 @@ export function installSecurity(server, observe) {
           return reply(error.statusCode||400,error.statusCode?error.message:'Unable to read request body.');
         }
       }
-      const response=(await forwardNight(request,server.hostname)) || (await forwardBooth(request,server.hostname)) || await next(request);
+      const response=(await forwardSession(request,server.hostname)) || (await forwardNight(request,server.hostname)) || (await forwardBooth(request,server.hostname)) || await next(request);
       status = response?.status ?? 200;
+      if (sessionPath(path) && (status >= 500 || status === 423)) {
+        if (response.body instanceof ReadableStream) await response.body.cancel().catch(()=>{});
+        return reply(status, sessionMessage(path), {'Retry-After':'5'});
+      }
       const pageHeaders = (path.startsWith('/day/18/') || path.startsWith('/day/19/')) ? {...securityHeaders, 'Content-Security-Policy': securityHeaders['Content-Security-Policy'].replace("connect-src 'self'", "connect-src 'self' ws://localhost:10426 ws://127.0.0.1:10426 wss://2026.devmaxx-advent.harperfabric.com wss://*.2026.devmaxx-advent.harperfabric.com")} : path.startsWith('/day/13/') ? {...securityHeaders, 'Content-Security-Policy': securityHeaders['Content-Security-Policy'].replace("connect-src 'self'", "connect-src 'self' https://tiles.openfreemap.org").replace("img-src 'self' data:", "img-src 'self' data: blob:") + "; worker-src 'self'"} : path === '/day/10/' || path === '/day/10/index.html'
         ? {...securityHeaders, 'Content-Security-Policy': securityHeaders['Content-Security-Policy'].replace("img-src 'self' data:", "img-src 'self' data: https://tile.openstreetmap.org") + "; frame-src https://www.openstreetmap.org/export/embed.html"}
         : path.startsWith('/day/12/') ? {...securityHeaders, 'Content-Security-Policy': securityHeaders['Content-Security-Policy'] + "; media-src 'self' blob:"} : securityHeaders;
@@ -228,7 +233,7 @@ for(const [key,value] of Object.entries(pageHeaders)){
         if(typeof response.headers.set==='function')response.headers.set(key,value);else response.headers[key]=value;
       }}
       return response;
-    } catch(error) {status=error.statusCode||500;return reply(error.statusCode||500,error.statusCode && error.statusCode<500?error.message:'The request could not be completed.');}
+    } catch(error) {status=error.statusCode||500;if(sessionPath(path) && (status>=500 || status===423))return reply(status,sessionMessage(path),{'Retry-After':'5'});return reply(error.statusCode||500,error.statusCode && error.statusCode<500?error.message:'The request could not be completed.');}
     finally{
       if(policy)policy.active--;
       if(observe && status)try {observe(request, action, status, performance.now()-started);} catch { /* Telemetry cannot block the application. */ }

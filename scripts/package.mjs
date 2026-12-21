@@ -13,7 +13,10 @@ export async function assembleHub({ archive = false } = {}) {
   if (days.length !== 31 || days.some((day, i) => day.day !== i + 1 || !['published','planned'].includes(day.status))) throw new Error('Calendar must contain 31 ordered days with valid publication states.');
   await rm(dest, { recursive: true, force: true });
   await mkdir(dest, { recursive: true });
-  for (const file of ['package.json', 'package-lock.json', 'config.yaml', 'resources.js', 'security.js', 'busy.js', 'runtime-audit.js', 'day03-input.js', 'day04-input.js']) await copyFile(resolve(root, 'hub', file), resolve(dest, file));
+  for (const file of ['package.json', 'package-lock.json', 'config.yaml', 'resources.js', 'security.js', 'session-routing.js', 'busy.js', 'runtime-audit.js', 'day03-input.js', 'day04-input.js']) await copyFile(resolve(root, 'hub', file), resolve(dest, file));
+  await mkdir(resolve(dest,'shared'), {recursive:true});
+  await copyFile(resolve(root,'shared/session-owner.js'),resolve(dest,'shared/session-owner.js'));
+  await writeFile(resolve(dest,'session-owner.js'), "export * from './shared/session-owner.js';\n");
   await copyFile(resolve(root,'examples/day-13-night-shift/lib/routing.js'),resolve(dest,'night-routing.js'));
   await copyFile(resolve(root,'examples/day-14-web-garden/lib/routing.js'),resolve(dest,'explorer-routing.js'));
   await copyFile(resolve(root, 'README.md'), resolve(dest, 'README.md'));
