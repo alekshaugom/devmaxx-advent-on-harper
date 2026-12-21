@@ -663,3 +663,24 @@ input[type="range"] {
     min-width: 0;
   }
 }
+
+.floor-world canvas[hidden] {
+  display: none;
+}
+.floor-world.iso {
+  min-width: 0;
+}
+.floor-world.iso #floor-controls {
+  position: static;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+  gap: 7px;
+  padding: 10px;
+}
+.floor-world.iso .station-control {
+  position: relative;
+  left: auto !important;
+  top: auto !important;
+  transform: none;
+  width: auto;
+}

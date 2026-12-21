@@ -25,9 +25,10 @@
     <meta name="twitter:image" content="https://2026.devmaxx-advent.harperfabric.com/day/16/assets/social-preview-v1.png" />
     <meta name="twitter:image:alt" content="An elf watches live metrics beside teddy bears, a wooden train, and Christmas presents in Santa’s workshop." />
     <link rel="stylesheet" href="/day/16/frame.css" />
-    <link rel="stylesheet" href="/day/16/style.css" />
+    <link rel="stylesheet" href="/day/16/style.css?v=dials1" />
+    <link rel="stylesheet" href="/day/16/workshop.css?v=dials1" />
     <link rel="stylesheet" href="/day/16/code.css" />
-    <script type="module" src="/day/16/app.js"></script>
+    <script type="module" src="/day/16/app.js?v=dials1"></script>
     <script type="module" src="/day/16/code.js"></script>
   </head>
   <body>
@@ -50,6 +51,7 @@
       </nav>
     </header>
     <main class="day-main">
+      <nav class="worknav" aria-label="Workshop views"><span>Santa’s Workshop</span><a href="/day/21/">21 · Operations</a><a href="/day/16/live/">16 · Live telemetry</a><a href="/day/16/" aria-current="page">16 · Sandbox</a></nav>
       <section class="intro">
         <div>
           <p class="eyebrow">
@@ -103,13 +105,15 @@
               ><strong id="bear-order">0 / 60 bears</strong
               ><strong id="wood-order">0 / 40 toys</strong>
             </div>
+            <button id="view-toggle">Switch to 2D</button>
             <button id="start" class="primary">Start the shift ↗</button
             ><button id="pause-factory" hidden>Pause factory</button>
           </div>
           <div class="floor">
-            <div class="floor-world">
+            <div class="floor-world iso">
+              <canvas id="iso-factory" aria-label="Isometric workshop. Select a machine to inspect its sensors and controls."></canvas>
               <canvas
-                id="factory"
+                id="factory" hidden
                 width="1320"
                 height="640"
                 aria-label="Animated workshop: fabric cutting, stitching, stuffing and boxing; log milling, component cutting, assembly and boxing; both feed present wrapping."

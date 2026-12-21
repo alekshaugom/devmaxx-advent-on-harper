@@ -1,4 +1,5 @@
 import { MACHINES, factory, restoreFactory, step, readings } from "./model.js";
+import { workshop } from "./isometric.js?v=dials1";
 import { scene } from "./scene.js";
 import { floorControls } from "./floor-controls.js";
 const $ = (id) => document.getElementById(id);
@@ -69,7 +70,9 @@ async function api(path, body) {
       expired = true;
       render();
     }
-    throw new Error(data.title || data.message || `Harper returned ${response.status}.`);
+    throw new Error(
+      data.title || data.message || `Harper returned ${response.status}.`,
+    );
   }
   return data;
 }
@@ -192,7 +195,10 @@ $("start").onclick = async () => {
 // An expired server session must never look like a healthy, empty dashboard.
 // Reconnecting starts a fresh metric history while retaining factory progress.
 $("reconnect-readings").onclick = async () => {
-  if (sending || polling) { showError("Finishing a telemetry request. Reconnect again in a moment."); return; }
+  if (sending || polling) {
+    showError("Finishing a telemetry request. Reconnect again in a moment.");
+    return;
+  }
   $("reconnect-readings").disabled = true;
   $("reconnect-readings").textContent = "Reconnecting…";
   try {
@@ -212,8 +218,12 @@ $("reconnect-readings").onclick = async () => {
     render();
     await send();
     await poll();
-  } catch (e) { showError(e.message); }
-  finally { $("reconnect-readings").disabled = false; $("reconnect-readings").textContent = "Reconnect live readings"; }
+  } catch (e) {
+    showError(e.message);
+  } finally {
+    $("reconnect-readings").disabled = false;
+    $("reconnect-readings").textContent = "Reconnect live readings";
+  }
 };
 $("wire").onclick = () => {
   wire = !wire;
@@ -384,9 +394,11 @@ function monitor() {
   const age = latest ? Math.max(0, (Date.now() - latest.at) / 1000) : 0;
   $("reconnect-readings").hidden = !expired;
   $("telemetry-notice").hidden = !expired;
-  $("freshness").textContent = expired ? "Session expired · reconnect below" : latest
-    ? `${age < 5 ? "Live" : "Stale"} · ${Math.floor(age)}s old`
-    : "Waiting for readings";
+  $("freshness").textContent = expired
+    ? "Session expired · reconnect below"
+    : latest
+      ? `${age < 5 ? "Live" : "Stale"} · ${Math.floor(age)}s old`
+      : "Waiting for readings";
   $("freshness").classList.toggle("warn", !!latest && age >= 5);
   $("temperature").textContent = r ? r.temperature.toFixed(1) : "—";
   $("queue").textContent = r ? r.queue : "—";
@@ -501,13 +513,29 @@ syncFloor = floorControls(
   showError,
 );
 const draw = scene($("factory"), select);
+const isoCanvas = $("iso-factory");
+const drawIso = workshop(isoCanvas, null, null, select);
+$("view-toggle").onclick = () => {
+  const iso = isoCanvas.parentElement.classList.toggle("iso");
+  isoCanvas.hidden = !iso;
+  $("factory").hidden = iso;
+  $("view-toggle").textContent = iso ? "Switch to 2D" : "Switch to 3D";
+};
 let previous = performance.now(),
   lastRender = 0;
 function animate(now) {
   const dt = Math.min(0.1, (now - previous) / 1000);
   previous = now;
   if (!document.hidden) step(f, dt);
-  draw(f, selected, f.seconds);
+  if (isoCanvas.hidden) draw(f, selected, f.seconds);
+  else
+    drawIso(
+      { f, delivered: f.gifts.bear + f.gifts.wood },
+      now,
+      -1,
+      selected,
+      true,
+    );
   if (now - lastRender > 500) {
     render();
     lastRender = now;
