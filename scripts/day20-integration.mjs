@@ -53,6 +53,8 @@ async function* frames(index) {
       if (line.startsWith("data:")) {
         const f = JSON.parse(line.slice(5));
         assert.equal(f.region, "local");
+        assert.equal(f.viewerState, null);
+        assert(!line.includes("127.0.0.1"));
         assert(!line.includes(cookie.split("=")[1]));
         assert(!line.includes('"tag"'));
         assert.equal(f.following, index === 0);
@@ -82,6 +84,8 @@ try {
         );
         if (event && active) {
           assert.equal(event.mine, i === 0);
+          assert.equal(event.state, null);
+          assert(frame.origins.unknown >= 1);
           assert.equal(event.status, 200);
           return event.id;
         }

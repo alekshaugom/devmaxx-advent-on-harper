@@ -38,7 +38,7 @@
             <path d="M1 23H13L20 5L29 37L36 15L41 23H55" /></svg
           >Pulse
         </h1>
-        <p>Watch requests move through the Advent apps.</p>
+        <p>See where requests start and which node responds.</p>
         <button id="follow" aria-pressed="false" disabled>
           Highlight my activity
         </button>
@@ -54,7 +54,7 @@
               id="network"
               viewBox="0 0 1020 646"
               role="img"
-              aria-label="US West in Las Vegas and US Central in Iowa. Request paths are schematic."
+              aria-label="Approximate US state origins and the nodes in Las Vegas and Iowa. Paths are schematic."
             >
               <image
                 href="/day/20/states.svg"
@@ -67,33 +67,38 @@
               <g id="west" transform="translate(183 342)">
                 <circle r="22" />
                 <circle r="9" />
-                <rect x="-81" y="31" width="162" height="69" rx="10" />
-                <text y="59">US West</text>
-                <text class="sub" y="84">Las Vegas</text>
+                <path class="leader" d="M-16 17 L-77 84" />
+                <rect x="-166" y="84" width="162" height="69" rx="10" />
+                <text x="-85" y="112">US West</text>
+                <text class="sub" x="-85" y="137">Las Vegas</text>
               </g>
               <g id="central" transform="translate(530 260)">
                 <circle r="22" />
                 <circle r="9" />
-                <rect x="-81" y="-103" width="162" height="69" rx="10" />
-                <text y="-74">US Central</text>
-                <text class="sub" y="-49">Iowa</text>
+                <path class="leader" d="M0 -24 V-176" />
+                <rect x="-81" y="-245" width="162" height="69" rx="10" />
+                <text y="-216">US Central</text>
+                <text class="sub" y="-191">Iowa</text>
               </g>
               <g id="local" transform="translate(271 555)" visibility="hidden">
                 <circle r="22" />
                 <circle r="9" />
                 <text y="48">Local node</text>
               </g>
-              <g id="tabs" transform="translate(65 555)">
-                <rect x="-22" y="-16" width="44" height="32" rx="4" />
-                <path d="M-22 -6H22" />
-                <text y="48">Apps</text>
-              </g>
+              <g id="origins"></g>
               <g id="traces"></g>
             </svg>
           </div>
+          <div class="locations">
+            <strong id="location">Locating your connection…</strong>
+            <span id="originCounts"></span>
+          </div>
           <div class="legend">
             <span>Request</span><span>Response</span><span>Verified probe</span
-            ><span>Mine</span>
+            ><span>Mine</span
+            ><a href="https://db-ip.com/" rel="noopener" target="_blank"
+              >IP Geolocation by DB-IP</a
+            >
           </div>
         </section>
         <aside>
@@ -158,17 +163,21 @@
           Pulse itself are excluded.
         </p>
         <p>
-          The paths replay completed requests at a readable speed. “Apps”
-          represents browser traffic without showing visitor locations. Muted
-          nodes show the configured locations. A lit node served this feed or
-          handled recent activity. Regional totals include sampled-out requests.
-          During bursts, only a selection appears in the feed.
+          Dots mark approximate US states for active tabs and recent requests.
+          Each path replays a completed request to the entry node and back.
+          Forwarded work can finish in another region. IP estimates can be
+          wrong, especially on VPNs and mobile networks. Locations outside the
+          contiguous US or without an estimate stay in the feed without a map
+          pin. Muted nodes show the configured locations. A lit node served this
+          feed or handled recent activity. Regional totals include sampled-out
+          requests. During bursts, only a selection appears in the feed.
         </p>
         <p>
           Active tabs reported visibility in the last 65 seconds. Counts are
           approximate. Highlighting uses a 30-minute cookie on this host. Only
-          your browser sees the highlight. No messages, addresses or order
-          details are shown.
+          your browser sees the highlight. Pulse shares only the estimated state
+          for location. It never stores visitor IP addresses or asks for GPS
+          access.
         </p>
         <p>
           Only a matching marker read on the other node confirms a cross-region

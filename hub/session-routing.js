@@ -15,7 +15,7 @@ export async function forwardSession(request, host, fetcher = fetch) {
   const path = request.pathname;
   if (!paths.test(path) || ownsSessions(host)) return null;
   if (host !== secondary) return { status: 503 };
-  const headers = new Headers();
+  const headers = new Headers({"x-advent-relay":"1"});
   for (const key of ["accept", "content-type"]) {
     const value = request.headers.get(key);
     if (value) headers.set(key, value);

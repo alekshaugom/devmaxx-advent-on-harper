@@ -13,7 +13,7 @@ export function boothOrigin(origin) {
 }
 export async function forwardBooth(request, hostname, fetcher = fetch) {
   if (!request.pathname.startsWith('/day/12/api/booth/') || boothNode(hostname) !== 'secondary') return null;
-  const headers = new Headers();
+  const headers = new Headers({"x-advent-relay":"1"});
   for (const name of ['cookie','origin','range','content-type']) {
     const value=request.headers.get(name); if(value)headers.set(name,value);
   }

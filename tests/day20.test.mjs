@@ -231,3 +231,50 @@ test("Only reuse the exact Premiere publication with matching Blob metadata", as
     /Cannot confirm/,
   );
 });
+
+test("Pulse only maps trusted transport addresses to coarse US states", async () => {
+  const { stateFor } = await import("../examples/day-20-pulse/lib/location.js");
+  // Public range boundaries from the pinned DB-IP release, no visitor data.
+  for (const ip of [
+    "3.92.125.0",
+    "3.92.125.255",
+    "::ffff:3.92.125.1",
+    "2001:428:3801:1::",
+  ]) {
+    assert.equal(stateFor({ ip }), "CO");
+  }
+  assert.equal(stateFor({ requestContext: { ip: "2.18.112.1" } }), "NY");
+  assert.equal(stateFor({ ip: "1.178.100.1" }), "CA");
+  for (const ip of [
+    null,
+    "bad",
+    "::1",
+    "127.0.0.1",
+    "10.0.0.1",
+    "192.0.2.1",
+    "1.1.1.1",
+  ]) {
+    assert.equal(
+      stateFor({
+        ip,
+        headers: new Headers({ "x-forwarded-for": "3.92.125.1" }),
+      }),
+      null,
+    );
+  }
+});
+
+test("Pulse groups visible tabs by state without sending tab IDs or stale locations", () => {
+  const now = 100000;
+  const tabs = ["CO", "CO", "NY", null, "CA"].map((state, i) => ({
+    state,
+    day: 7,
+    region: "central",
+    id: "private",
+    at: i === 4 ? 100 : now,
+  }));
+  const summary = summarize([], tabs, now);
+  assert.deepEqual(summary.origins, { CO: 2, NY: 1, unknown: 1 });
+  assert.equal(summary.presence[7].central, 4);
+  assert(!JSON.stringify(summary).includes("private"));
+});

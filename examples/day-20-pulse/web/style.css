@@ -242,7 +242,7 @@ details {
   filter: drop-shadow(0 0 9px var(--mint));
 }
 #bridge,
-#tabs path {
+.leader {
   fill: none;
   stroke: #7296aa;
   stroke-width: 2;
@@ -265,7 +265,7 @@ details {
 .legend span:nth-child(3):before {
   background: var(--purple);
 }
-.legend span:last-child:before {
+.legend span:last-of-type:before {
   background: var(--gold);
 }
 .stats {
@@ -448,9 +448,7 @@ footer {
   #network .sub {
     font-size: 22px;
   }
-  #network #tabs text {
-    font-size: 25px;
-  }
+
   small {
     font-size: 10px;
   }
@@ -542,5 +540,83 @@ footer {
     grid-template-columns: 1fr;
     gap: 18px;
     padding: 22px;
+  }
+}
+
+#network .pin {
+  color: var(--blue);
+}
+#network .pin.own,
+#location {
+  color: var(--gold);
+}
+#network .pin circle:first-of-type {
+  fill: currentColor;
+  opacity: 0.18;
+}
+#network .pin circle + circle {
+  stroke: #0b1722;
+  stroke-width: 3px;
+  filter: drop-shadow(0 0 7px currentColor);
+}
+#network .pin text {
+  font-size: 22px;
+  stroke-width: 6px;
+}
+.leader {
+  stroke-dasharray: 3 5;
+  opacity: 0.75;
+}
+.locations {
+  display: flex;
+  align-items: baseline;
+  gap: 6px 14px;
+  flex-wrap: wrap;
+  margin: 0 0 14px;
+  font-size: 13px;
+}
+#originCounts {
+  color: var(--quiet);
+  max-height: 60px;
+  overflow: auto;
+  margin-left: auto;
+}
+.legend a {
+  margin-left: auto;
+  font-size: 11px;
+}
+.row.mine .route {
+  color: var(--gold);
+}
+.row .route {
+  max-width: 175px;
+}
+@media (max-width: 660px) {
+  .locations {
+    display: grid;
+  }
+  #originCounts {
+    margin: 0;
+  }
+  .legend a {
+    margin-left: 0;
+  }
+  #network .pin text {
+    font-size: 29px;
+  }
+  .row {
+    grid-template-columns: 20px 56px 28px minmax(0, 1fr) auto;
+  }
+  .row .route {
+    grid-column: 2/5;
+    grid-row: 2;
+    max-width: none;
+  }
+  .row span:nth-last-child(2) {
+    grid-column: 5;
+    grid-row: 1;
+  }
+  .row strong {
+    overflow-wrap: anywhere;
   }
 }

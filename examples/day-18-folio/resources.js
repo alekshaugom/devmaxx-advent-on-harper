@@ -119,11 +119,11 @@ export class FolioLive extends Resource {
     return true;
   }
   connect(incoming) {
-    const { signal, headers } = this.getContext();
-    return liveStream(incoming, signal, headers);
+    const { signal, headers, ip } = this.getContext();
+    return liveStream(incoming, signal, headers, ip);
   }
 }
-async function* liveStream(incoming, signal, headers) {
+async function* liveStream(incoming, signal, headers, ip) {
   if (listeners.size >= 100) return;
   let closed = false,
     wake,
@@ -185,6 +185,7 @@ async function* liveStream(incoming, signal, headers) {
           input.action.type,
           response.status,
           performance.now() - started,
+          ip,
         );
       } catch {
         // Telemetry must never interrupt document sync.

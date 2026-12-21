@@ -1,3 +1,4 @@
+import { stateFor } from "./location.js";
 import { databases, server } from "harper";
 import { createHash, randomUUID } from "node:crypto";
 import { classify, regionOf, summarize } from "./model.js";
@@ -31,19 +32,30 @@ async function flush() {
   }
 }
 export function observe(request, action, status, elapsed) {
-  if (!region) return;
+  if (
+    !region ||
+    request.headers.get("x-advent-relay") === "1" ||
+    request.headers.get("x-folio-relay") === "1"
+  )
+    return;
   const label = classify(
     request.pathname,
     request.method,
     action,
     request.headers.get("x-advent-day"),
   );
-  record(label, request.headers, status, elapsed);
+  record(label, request.headers, status, elapsed, request);
 }
-export function observeFolio(headers, action, status, elapsed) {
-  record(classify("/day/18/api/sync", "POST", action), headers, status, elapsed);
+export function observeFolio(headers, action, status, elapsed, ip) {
+  record(
+    classify("/day/18/api/sync", "POST", action),
+    headers,
+    status,
+    elapsed,
+    { ip },
+  );
 }
-function record(label, headers, status, elapsed) {
+function record(label, headers, status, elapsed, context) {
   if (!region || !label) return;
   if (!pending) {
     pending = { region, count: 0, total: 0, samples: [] };
@@ -58,6 +70,7 @@ function record(label, headers, status, elapsed) {
     at: Date.now(),
     day,
     name,
+    state: stateFor(context),
     status,
     ms: Math.round(elapsed * 10) / 10,
     tag: owner(headers?.get?.("cookie") ?? headers?.cookie),

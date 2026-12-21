@@ -18,7 +18,7 @@ export async function forwardNight(request, hostname, fetcher = fetch) {
     nightNode(hostname) !== "secondary"
   )
     return null;
-  const headers = new Headers();
+  const headers = new Headers({"x-advent-relay":"1"});
   for (const name of ["x-night-key", "content-type", "accept"]) {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);

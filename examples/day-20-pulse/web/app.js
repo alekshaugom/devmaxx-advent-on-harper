@@ -1,10 +1,15 @@
+import { states } from "./states.js";
 const $ = (id) => document.getElementById(id);
 const labels = { west: "US West", central: "US Central", local: "Local" };
 const points = {
   west: [183, 342],
   central: [530, 260],
   local: [271, 555],
-  apps: [65, 555],
+  ...Object.fromEntries(
+    Object.entries(states)
+      .filter(([, v]) => v.length === 3)
+      .map(([k, [, x, y]]) => [k, [x, y]]),
+  ),
 };
 const colors = {
   request: "#69bbff",
@@ -57,14 +62,14 @@ function trace(from, to, color, delay = 0) {
     return;
   const [x, y] = points[from],
     [a, b] = points[to];
-  const cx = (x + a) / 2,
-    cy = Math.min(y, b) - (from === "apps" ? 66 : from === "local" ? 100 : 128);
+  const probe = color === colors.probe;
+  const lift = Math.min(92, Math.hypot(x - a, y - b) * 0.34 + 16);
+  const cx = probe ? 330 : (x + a) / 2;
+  const cy = probe ? 135 : Math.max(10, Math.min(y, b) - lift);
   const d =
     from === to
-      ? "M271 555 c100 -140 175 90 0 0"
-      : from !== "apps" && to !== "apps"
-        ? "M" + x + " " + y + " Q330 135 " + a + " " + b
-        : "M" + x + " " + y + " Q" + cx + " " + cy + " " + a + " " + b;
+      ? "M" + x + " " + y + " c100 -140 175 90 0 0"
+      : "M" + x + " " + y + " Q" + cx + " " + cy + " " + a + " " + b;
   const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
   for (const [k, v] of Object.entries({
     d,
@@ -85,12 +90,81 @@ function trace(from, to, color, delay = 0) {
   animation.onfinish = () => path.remove();
 }
 function replay(e, delay = 0) {
-  trace("apps", e.region, e.mine ? colors.mine : colors.request, delay);
+  if (!states[e.state] || !points[e.state]) {
+    if (!reduced.matches && !document.hidden)
+      $(e.region)
+        ?.querySelector("circle")
+        ?.animate([{ opacity: 0.25 }, { opacity: 1 }], {
+          duration: 700,
+          delay,
+        });
+    return;
+  }
+  trace(e.state, e.region, e.mine ? colors.mine : colors.request, delay);
   trace(
     e.region,
-    "apps",
+    e.state,
     e.status >= 400 ? colors.error : e.mine ? colors.mine : colors.response,
     790 + delay,
+  );
+}
+function locationName(code) {
+  return states[code]?.[0] || "Unknown";
+}
+function svg(tag, attrs, text) {
+  const item = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) item.setAttribute(k, v);
+  if (text) item.textContent = text;
+  return item;
+}
+let lastMap = "";
+function drawOrigins(data) {
+  const counts = data.origins || {};
+  const viewer = data.viewerState;
+  const recent = new Set(historyRows.map((e) => e.state));
+  const mine = new Set(historyRows.filter((e) => e.mine).map((e) => e.state));
+  const codes = [
+    ...new Set([viewer, ...Object.keys(counts), ...recent]),
+  ].filter((code) => states[code] && points[code]);
+  const signature = JSON.stringify([viewer, counts, codes, [...mine]]);
+  if (lastMap === signature) return;
+  lastMap = signature;
+  $("location").textContent = viewer
+    ? "You · " + locationName(viewer) + " (approx.)"
+    : region === "local"
+      ? "Local connection"
+      : "Your state is unavailable";
+  $("originCounts").textContent =
+    Object.entries(counts)
+      .sort((a, b) => b[1] - a[1])
+      .map(([code, n]) => locationName(code) + " ×" + n)
+      .join("   ·   ") || "No active app tabs";
+  const labels = [];
+  $("origins").replaceChildren(
+    ...codes.map((code) => {
+      const [x, y] = points[code],
+        own = viewer === code;
+      const pin = svg("g", {
+        transform: "translate(" + x + " " + y + ")",
+        class: "pin" + (own || mine.has(code) ? " own" : ""),
+      });
+      pin.append(
+        svg(
+          "title",
+          {},
+          locationName(code) + " · " + (counts[code] || 0) + " active tabs",
+        ),
+        svg("circle", { r: 17 }),
+        svg("circle", { r: 8 }),
+      );
+      if (
+        !labels.some(([a, b]) => Math.abs(a - x) < 65 && Math.abs(b - y) < 45)
+      ) {
+        labels.push([x, y]);
+        pin.append(svg("text", { y: -23 }, own ? "You · " + code : code));
+      }
+      return pin;
+    }),
   );
 }
 function render() {
@@ -105,7 +179,7 @@ function render() {
         el("time", new Date(e.at).toLocaleTimeString("en-GB")),
         el("a", "D" + String(e.day).padStart(2, "0")),
         el("strong", (e.mine ? "You · " : "") + e.name),
-        el("span", labels[e.region]),
+        el("span", locationName(e.state) + " → " + labels[e.region], "route"),
         el("span", String(e.status), e.status < 400 ? "ok" : "bad"),
         el("span", e.ms + " ms"),
       );
@@ -232,6 +306,7 @@ function update(data) {
   historyRows = [...added, ...historyRows]
     .filter((e) => e.at >= data.now - 60000)
     .slice(0, 48);
+  drawOrigins(data);
   if (added.length || previous !== historyRows.length) render();
   $("count").title = sampled + " requests omitted from the detailed feed";
 }

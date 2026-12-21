@@ -8,6 +8,7 @@ type PulseTab @table(database: "advent_day20", expiration: 80) {
   at: Float @indexed
   day: Int
   region: String
+  state: String
 }
 type PulseMarker @table(database: "advent_day20", expiration: 60) {
   id: ID @primaryKey

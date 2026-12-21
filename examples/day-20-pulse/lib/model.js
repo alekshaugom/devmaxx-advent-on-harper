@@ -87,7 +87,10 @@ export function classify(path, method, action, sourceDay) {
   if (method !== "POST" || !tail.startsWith("api/") || action === "heartbeat")
     return;
   // Ignore Folio polling and intermediate score updates.
-  if ((day === 18 && tail === "api/sync") || (day === 19 && tail === "api/play")) {
+  if (
+    (day === 18 && tail === "api/sync") ||
+    (day === 19 && tail === "api/play")
+  ) {
     const event = actions.get(day + "/" + action);
     return event ? [day, event] : undefined;
   }
@@ -103,6 +106,7 @@ export function classify(path, method, action, sourceDay) {
 export function summarize(batches, tabs, now) {
   const regions = {},
     events = [],
+    origins = {},
     presence = {};
   for (const batch of batches) {
     const { region, count, total, samples } = batch;
@@ -113,13 +117,16 @@ export function summarize(batches, tabs, now) {
     for (const e of samples)
       if (e.at >= now - 60000) events.push({ ...e, region });
   }
-  for (const { region, day, at } of tabs) {
+  for (const { region, day, at, state } of tabs) {
     if (at < now - 65000) continue;
+    const code = state || "unknown";
+    origins[code] = (origins[code] || 0) + 1;
     const item = (presence[day] ??= {});
     item[region] = (item[region] || 0) + 1;
   }
   return {
     regions,
+    origins,
     presence,
     events: events.sort((a, b) => b.at - a.at).slice(0, 48),
   };

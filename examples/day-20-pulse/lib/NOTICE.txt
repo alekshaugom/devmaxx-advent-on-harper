@@ -1,0 +1,6 @@
+US state ranges derived from DB-IP City Lite, December 2026, by DB-IP.
+https://db-ip.com/db/download/ip-to-city-lite
+Creative Commons Attribution 4.0 https://creativecommons.org/licenses/by/4.0/
+Only US state codes and network boundaries remain. Adjacent ranges are merged.
+Rebuild with python3 scripts/pulse-states.py /path/to/dbip-city-lite-2026-12.csv.gz
+Update the pinned uncompressed source checksum and this notice for each release.

@@ -1,3 +1,4 @@
+import { stateFor } from "./lib/location.js";
 import { Resource, databases, transaction } from "harper";
 import { randomUUID } from "node:crypto";
 import { hosts, personalize, checkMarker } from "./lib/model.js";
@@ -39,7 +40,13 @@ export class PulsePresence extends Resource {
     )
       fail(400, "Invalid tab.");
     const id = digest(tab);
-    await Tab.put(id, { id, day, region, at: Date.now() });
+    await Tab.put(id, {
+      id,
+      day,
+      region,
+      state: stateFor(this.getContext()),
+      at: Date.now(),
+    });
     return json({ ok: true });
   }
 }
@@ -73,7 +80,8 @@ export class PulseFeed extends Resource {
   }
   connect() {
     const ctx = this.getContext(),
-      tag = owner(header(ctx, "cookie"));
+      tag = owner(header(ctx, "cookie")),
+      viewerState = stateFor(ctx);
     return (async function* () {
       if (!region || streams >= 48) fail(503, "Feed unavailable.");
       streams++;
@@ -81,7 +89,13 @@ export class PulseFeed extends Resource {
         let seen = new Set();
         for (let i = 0; i < 90 && !ctx.signal?.aborted; i++) {
           const data = await snapshot();
-          yield { data: { ...personalize(data, tag, seen), following: !!tag } };
+          yield {
+            data: {
+              ...personalize(data, tag, seen),
+              following: !!tag,
+              viewerState,
+            },
+          };
           seen = new Set(data.events.map((e) => e.id));
           await wait(1000);
         }
