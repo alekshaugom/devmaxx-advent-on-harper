@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>North Pole Drive · File sync · Day 22</title>
+    <link rel="stylesheet" href="/day/22/frame.css" />
+    <link rel="stylesheet" href="/day/22/style.css" />
+    <link rel="stylesheet" href="/day/22/code.css" />
+    <script type="module" src="/day/22/app.js"></script>
+    <script defer src="/day/22/code.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="top">
+        <div class="brand">
+          Advent on <a href="https://www.harper.fast/">Harper</a>
+        </div>
+        <div class="page-links">
+          <a href="/">Advent hub</a
+          ><a href="#code-walkthrough">Explore the code</a
+          ><a href="https://www.devmaxx.dev/advent/day/22"
+            >DevMax Challenge ↗</a
+          >
+        </div>
+      </nav>
+    </header>
+    <main class="day-main">
+      <section class="hero">
+        <small>DAY 22　 /　 FILE SYNC</small>
+        <h1>North Pole <i>Drive</i></h1>
+        <p>Someone gave you write access to Santa’s files.</p>
+        <svg viewBox="0 0 440 160" aria-hidden="true">
+          <defs>
+            <g id="pine">
+              <path
+                d="M0 0 -10 21 -6 20 -16 34 -9 33 -22 52 22 52 9 33 16 34 6 20 10 21Z"
+                fill="#096054"
+              />
+              <path
+                d="M0 0 -10 21 0 16 10 21ZM-8 24 -16 34 0 30 16 34 8 24 0 28Z"
+                fill="#e0f1e8"
+              />
+            </g>
+          </defs>
+          <circle cx="299" cy="60" r="44" fill="#ffe0a1" />
+          <path fill="#9ccbc0" d="M0 160Q92 78 202 115T440 91V160Z" />
+          <use href="#pine" transform="translate(356 37) scale(1.9)" />
+          <use href="#pine" transform="translate(399 77) scale(1.2)" />
+          <use href="#pine" transform="translate(104 70) scale(1.5)" />
+          <path fill="#912b35" d="M160 142V82L215 40 280 82V142Z" />
+          <path fill="#bd4245" d="M235 44H303L355 90V144H265V84Z" />
+          <path
+            fill="#fff9eb"
+            d="M140 89 212 31H300L369 89H262L212 51 158 94Z"
+          />
+          <path
+            d="M178 132V99H202V132M226 134V99H250V134M280 135V103H335V135"
+            fill="#ffd989"
+          />
+          <path d="M0 160Q85 124 181 131T440 120V160Z" fill="#fffbf1" />
+          <use href="#pine" transform="translate(136 97)" />
+          <use href="#pine" transform="translate(372 100)" />
+          <path
+            fill="#ffe4ae"
+            d="M212 5 216 15 227 16 218 23 221 34 212 27 203 34 206 23 197 16 208 15Z"
+          />
+        </svg>
+      </section>
+      <section class="drive">
+        <nav class="rail" aria-label="Workspace">
+          <strong>❄　Workspace</strong> <button id="home">All files</button
+          ><button id="trash">Recycle bin</button>
+          <a href="/day/18/?doc=handbook">North Pole Docs ↗</a
+          ><a href="/day/16/">Workshop ↗</a><!--scheduler-link-->
+          <div class="meter">
+            <small>SHARED STORAGE</small
+            ><progress id="meter" max="100" value="0"></progress
+            ><span id="usage">Connecting…</span>
+          </div>
+        </nav>
+        <section class="desk">
+          <div class="line">
+            <h2 id="heading">All files</h2>
+            <button id="create">+ New</button
+            ><button class="solid" id="upload">↑ Upload</button
+            ><input type="file" hidden id="picker" accept=".txt,.csv" />
+          </div>
+          <div class="cards">
+            <button id="bad"><small>CLASSIFIED　 ↗</small>Naughty List</button
+            ><button id="good"><small>APPROVED　 ↗</small>Nice List</button>
+          </div>
+          <input
+            id="search"
+            type="search"
+            placeholder="Search all files and folders"
+            aria-label="Search files"
+          />
+          <div id="files"></div>
+        </section>
+        <aside>
+          <small id="network">CONNECTING</small>
+          <h3>Sync inspector</h3>
+          <div id="stats">
+            Open the Naughty List and change a verdict to see which blocks
+            travel.
+          </div>
+          <hr />
+          <small>RECENT ACTIVITY</small>
+          <div id="feed"></div>
+        </aside>
+      </section>
+      <p class="fine">
+        Public drive · Use fictional data only. Everyone can edit. TXT and CSV
+        uploads up to 1 MiB expire after 24 hours. Treat downloads as untrusted
+        text.
+      </p>
+      <dialog>
+        <button id="close" aria-label="Close">×</button>
+        <div id="panel"></div>
+      </dialog>
+      <div id="toast" role="status" hidden></div>
+      <section id="code-walkthrough" data-code-walkthrough="22"></section>
+    </main>
+  </body>
+</html>
