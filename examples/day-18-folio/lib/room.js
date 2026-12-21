@@ -1,3 +1,4 @@
+import { catalog } from "./catalog.js";
 import * as Y from "yjs";
 import { formatting, validateFormat } from "./format.js";
 import { Extension, getSchema } from "@tiptap/core";
@@ -24,27 +25,32 @@ const node = (text, level) => ({
   ...(level ? { attrs: { level } } : {}),
   content: [{ type: "text", text }],
 });
-export function createRoom() {
+export function createRoom(key = "world") {
   const doc = new Y.Doc();
   doc.clientID = 1;
   const body = {
     type: "doc",
-    content: [
-      node("A field guide to small wonders", 1),
-      node(
-        "What would a stranger miss on a walk through your neighborhood? Add a detail from your corner of the world. Leave the next writer something to look for.",
-      ),
-      node("The first snow", 2),
-      node(
-        "In Denver, listen for the hush before you open the blinds. Even the early bus sounds like it’s wearing socks.",
-      ),
-      node("After dark", 2),
-      node(
-        "Look up at the lit windows on the last train home. For a second, every carriage is a moving library.",
-      ),
-      node("Where to next?", 2),
-      node("Start a new entry here, or help finish one above."),
-    ],
+    content:
+      key !== "world"
+        ? (catalog[key] || ["New workshop note", "Start writing here."]).map(
+            (line, i) => node(line, i === 0 ? 1 : undefined),
+          )
+        : [
+            node("A field guide to small wonders", 1),
+            node(
+              "What would a stranger miss on a walk through your neighborhood? Add a detail from your corner of the world. Leave the next writer something to look for.",
+            ),
+            node("The first snow", 2),
+            node(
+              "In Denver, listen for the hush before you open the blinds. Even the early bus sounds like it’s wearing socks.",
+            ),
+            node("After dark", 2),
+            node(
+              "Look up at the lit windows on the last train home. For a second, every carriage is a moving library.",
+            ),
+            node("Where to next?", 2),
+            node("Start a new entry here, or help finish one above."),
+          ],
   };
   prosemirrorJSONToYXmlFragment(schema, body, doc.getXmlFragment("default"));
   const snapshot = encode(Y.encodeStateAsUpdate(doc));
