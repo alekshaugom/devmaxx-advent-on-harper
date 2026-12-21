@@ -1,6 +1,6 @@
 # Pulse · Day 20
 
-Open [Pulse locally](http://localhost:10426/day/20/) with the hub running. The calendar stays on Planned even with drafts enabled. The combined archive includes this single unlisted preview. Anyone with its URL can access it.
+Open [Pulse locally](http://localhost:10426/day/20/) with the hub running or select the green Multi-region tile on the Advent calendar.
 
 Choose **Highlight my activity**, then open Snowflake Factory in another tab and generate an ID. The feed shows the day, action, handler region, HTTP status and handler duration. Replay a row with the arrow. The map draws paths from estimated US states to the entry node. The viewer’s estimate is attached to their own stream. Locally only the local node is active. **Test local node** writes a marker and reads it back from the same database.
 
@@ -24,10 +24,10 @@ See lib/NOTICE.txt for attribution and refresh instructions. Run the builder out
 
 Check 10425 and 10426 and confirm ownership, command, working directory and repository-local data before restarting any listener. Use `npm run dev` with the repository's existing local settings. Run `npm test`, `npm run test:integration` and `node scripts/day20-integration.mjs`. The last check is pinned to localhost. It opens 20 streams, generates one real Day 11 ID, checks presence, compares event IDs and verifies that exactly one viewer gets the highlight. This is a functional concurrency check, not a sustained capacity benchmark.
 
-## Unlisted Fabric rehearsal
+## Fabric verification
 
-The packager allowlists Day 20 by number, source directory and the unlisted flag. Other planned days are excluded from release. Remove the flag to withdraw this preview or mark the day published after verification to link it from the calendar. Keep the previous verified archive for rollback.
+Keep the previous verified archive for rollback.
 
-Deploy only the combined hub via the existing rolling release workflow. Verify the calendar has a null href and no preview flag, both calendar filters omit the link, and /status still belongs to Fabric. Check the direct route on each node, run a probe in each direction and verify the same marker is visible in the other region. Confirm each region sees activity from the other. The shared hostname can route requests to either node. Use the individual node hosts to guarantee direction.
+Deploy only the combined hub via the existing rolling release workflow. Verify both calendar filters show a live link to /day/20/, and /status still belongs to Fabric. Check the direct route on each node, run a probe in each direction and verify the same marker is visible in the other region. Confirm each region sees activity from the other. The shared hostname can route requests to either node. Use the individual node hosts to guarantee direction.
 
 Compare baseline and viewer traffic before making capacity claims. Watch response time, errors, CPU, memory and replication load. The local 20-stream check does not measure production capacity.

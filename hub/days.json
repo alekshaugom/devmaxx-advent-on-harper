@@ -219,8 +219,9 @@
     "day": 20,
     "title": "Multi-region",
     "example": "day-20-pulse",
-    "unlisted": true,
-    "status": "planned"
+    "summary": "Watch live requests travel across the US and send a pulse to verify replication between two Harper Fabric regions.",
+    "capabilities": ["Request routing", "Live activity", "Cross-region replication"],
+    "status": "published"
   },
   {
     "day": 21,

@@ -11,8 +11,8 @@ const post = (path, body, cookie = "", origin = base) =>
     signal: AbortSignal.timeout(6000),
   });
 const day = (await (await fetch(base + "/days.json")).json())[19];
-assert.equal(day.status, "planned");
-assert.equal(day.href, null);
+assert.equal(day.status, "published");
+assert.equal(day.href, "/day/20/");
 assert(!day.preview);
 assert.match(await (await fetch(base + "/day/20/")).text(), /Local|Pulse/);
 assert.match(
