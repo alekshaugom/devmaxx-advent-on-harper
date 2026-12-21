@@ -13,13 +13,14 @@ export function nightNode(hostname) {
         : "unknown";
 }
 export async function forwardNight(request, hostname, fetcher = fetch) {
+  const workshop = ["/day/21/api/command", "/day/21/api/state", "/day/16/api/factory"].includes(request.pathname)
   if (
-    !request.pathname.startsWith("/day/13/api/") ||
+    (!workshop && !request.pathname.startsWith("/day/13/api/")) ||
     nightNode(hostname) !== "secondary"
   )
     return null;
   const headers = new Headers({"x-advent-relay":"1"});
-  for (const name of ["x-night-key", "content-type", "accept"]) {
+  for (const name of [workshop ? "origin" : "x-night-key", "content-type", "accept"]) {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
   }
@@ -87,7 +88,7 @@ export async function forwardNight(request, hostname, fetcher = fetch) {
       },
       body: JSON.stringify({
         title:
-          "The shared city is reconnecting. No backup city will be created.",
+          workshop ? "The workshop is reconnecting." : "The shared city is reconnecting. No backup city will be created.",
       }),
     };
   }
