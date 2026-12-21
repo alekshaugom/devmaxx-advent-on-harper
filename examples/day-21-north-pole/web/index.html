@@ -25,9 +25,9 @@
     <meta name="twitter:image" content="https://2026.devmaxx-advent.harperfabric.com/day/21/assets/social-preview-v1.png" />
     <meta name="twitter:image:alt" content="Santa’s got a job for you. Elves build trains and bears and load a sleigh in Santa’s Workshop." />
     <link rel="stylesheet" href="/day/21/frame.css" />
-    <link rel="stylesheet" href="/day/16/workshop.css?v=dials1" />
+    <link rel="stylesheet" href="/day/16/workshop.css?v=regions1" />
     <link rel="stylesheet" href="/day/21/code.css" />
-    <script type="module" src="/day/21/app.js?v=dials1"></script>
+    <script type="module" src="/day/21/app.js?v=regions1"></script>
     <script type="module" src="/day/21/code.js"></script>
   </head>
   <body class="pole">
@@ -50,6 +50,11 @@
         <a href="#orders">21 · Job queue</a><a href="#floor">Workshop</a
         ><a href="#monitor">16 · Telemetry</a
         ><a href="/day/16/sandbox/">Private sandbox ↗</a>
+        <div class="workshops" role="group" aria-label="Choose workshop">
+          <small>Workshop</small>
+          <button type="button" data-region="central" aria-pressed="false">Central</button>
+          <button type="button" data-region="west" aria-pressed="false">West</button>
+        </div>
       </nav>
       <div class="mast">
         <h1>Santa’s <em>Workshop</em></h1>
@@ -320,7 +325,9 @@
           and the last 90 closed toys.
         </p>
         <p>
-          One Harper node coordinates the simulation. Elves are logical workers,
+          Central and West each run a workshop. The first server you reach selects your workshop.
+          Switch above to visit the other queue. Shared links open the workshop that owns the order.
+          Each server runs its own clock on worker zero. Elves are logical workers,
           and their failures are simulated. Factory time runs at double speed.
           Each active second adds 54 readings across nine machines. The next
           pass saves them, updates minute and hour summaries, and advances the

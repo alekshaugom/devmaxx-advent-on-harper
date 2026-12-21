@@ -2,6 +2,57 @@ import { ticket, jobStation } from "../16/job.js?v=dials1";
 import { workshop, posts } from "./scene.js?v=dials1";
 import { step, factory } from "../16/model.js";
 const $ = (id) => document.getElementById(id);
+const regionKey = "north-pole-workshop";
+const sessionRegion = () => {
+  const url = new URL(location.href);
+  const explicit = url.searchParams.get("workshop");
+  if (["central", "west"].includes(explicit)) return explicit;
+  // Existing tracking links predate the West workshop.
+  if (/^#\d+$/.test(url.hash) || url.searchParams.has("order"))
+    return "central";
+  try {
+    const saved = sessionStorage.getItem(regionKey);
+    if (["central", "west"].includes(saved)) return saved;
+  } catch {}
+  try {
+    return document.cookie.match(
+      /(?:^|; )poleWorkshop=(central|west)(?:;|$)/,
+    )?.[1];
+  } catch {}
+};
+let region = location.protocol === "file:" ? "central" : sessionRegion();
+const regionButtons = [...document.querySelectorAll("[data-region]")];
+function badge() {
+  for (const b of regionButtons)
+    b.setAttribute("aria-pressed", b.dataset.region === region);
+}
+let remembered;
+function remember(value) {
+  if (remembered === value) return;
+  remembered = value;
+  region = value;
+  badge();
+  if (location.protocol === "file:") return;
+  try {
+    sessionStorage.setItem(regionKey, value);
+  } catch {}
+  try {
+    document.cookie =
+      "poleWorkshop=" +
+      value +
+      "; Path=/day/; SameSite=Lax" +
+      (location.protocol === "https:" ? "; Secure" : "");
+  } catch {}
+}
+for (const b of regionButtons) {
+  b.onclick = () => {
+    if (pending || b.dataset.region === region) return;
+    location.assign(location.pathname + "?workshop=" + b.dataset.region);
+  };
+}
+if (location.protocol === "file:")
+  document.querySelector(".workshops").style.display = "none";
+badge();
 const stats = (entries) =>
   entries
     .map(
@@ -37,7 +88,9 @@ function track(order, id = 0) {
       null,
       "",
       location.pathname +
-        "?order=" +
+        "?workshop=" +
+        region +
+        "&order=" +
         order +
         (id ? "&toy=" + id : "") +
         "#" +
@@ -456,10 +509,14 @@ function paint(data, t, still) {
   if ($("cargo").textContent !== text) $("cargo").textContent = text;
 }
 // Paint equipment immediately. Only confirmed snapshots can populate live counts.
-const cacheKey = "north-pole/shift/v3";
+const cacheKey = () => "north-pole/shift/v4/" + region;
 try {
-  const saved = JSON.parse(sessionStorage.getItem(cacheKey));
-  if (saved && Date.now() - saved.at < 120000) {
+  const saved = JSON.parse(sessionStorage.getItem(cacheKey()));
+  if (
+    region &&
+    saved?.data?.region === region &&
+    Date.now() - saved.at < 120000
+  ) {
     s = saved.data;
     readings = s.telemetry;
     $("status").textContent =
@@ -640,6 +697,7 @@ async function legacyRead() {
     const r = await fetch("/day/16/api/factory", {
       cache: "no-store",
       signal: AbortSignal.timeout(5000),
+      headers: region ? { "X-Workshop": region } : {},
     });
     if (!r.ok) throw Error();
     readings = await r.json();
@@ -649,6 +707,10 @@ async function legacyRead() {
   }
 }
 async function request(body, guided = false) {
+  if (body && (!region || !s)) {
+    $("status").textContent = "Waiting for the workshop to connect…";
+    return;
+  }
   if (!body && (pending || polling)) return;
   if (!body) polling = true;
   const id = ++version;
@@ -666,10 +728,18 @@ async function request(body, guided = false) {
     const res = await fetch("/day/21/api/" + (body ? "command" : "state"), {
       cache: "no-store",
       signal: AbortSignal.timeout(8000),
+      headers: {
+        ...(region ? { "X-Workshop": region } : {}),
+        ...(body
+          ? {
+              "Content-Type": "application/json",
+              "X-Advent-Day": location.pathname.split("/")[2],
+            }
+          : {}),
+      },
       ...(body
         ? {
             method: "POST",
-            headers: { "Content-Type": "application/json", "X-Advent-Day": location.pathname.split("/")[2] },
             body: JSON.stringify(body),
           }
         : {}),
@@ -687,17 +757,25 @@ async function request(body, guided = false) {
     }
     const data = await res.json();
     if (id !== version) return;
+    const served = data.region ?? "central";
+    if (!["central", "west"].includes(served) || (region && served !== region))
+      throw Error("Wrong workshop");
+    remember(served);
     s = data;
     if (s.telemetry) readings = s.telemetry;
     else void legacyRead();
     try {
       sessionStorage.setItem(
-        cacheKey,
+        cacheKey(),
         JSON.stringify({ at: Date.now(), data: s }),
       );
     } catch {}
     s.received = performance.now();
-    $("status").textContent = "● Shared floor · " + clock(s.now);
+    $("status").textContent =
+      "● " +
+      (region === "west" ? "West" : "Central") +
+      " workshop · " +
+      clock(s.now);
     if (body) {
       if (s.order) {
         track(s.order);
@@ -717,7 +795,9 @@ async function request(body, guided = false) {
     if (id !== version) return;
     $("status").textContent = s
       ? "Reconnecting · last update " + clock(s.now)
-      : "Connecting · waiting for live data";
+      : region
+        ? (region === "west" ? "West" : "Central") + " workshop reconnecting…"
+        : "Connecting · waiting for live data";
     if (body)
       feedback.textContent = "No confirmation. Check the log before retrying.";
   } finally {
@@ -783,7 +863,14 @@ $("share").onclick = async () => {
       "Tracking stays in this preview. Open the shared workshop to copy a public link.";
     return;
   }
-  const link = location.origin + "/day/21/?toy=" + toy + "#" + tracking;
+  const link =
+    location.origin +
+    "/day/21/?workshop=" +
+    region +
+    "&toy=" +
+    toy +
+    "#" +
+    tracking;
   try {
     await navigator.clipboard.writeText(link);
     $("tracking").textContent = "Link copied for order #" + tracking;
