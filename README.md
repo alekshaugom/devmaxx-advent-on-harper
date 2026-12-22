@@ -93,7 +93,7 @@ Paste a public HTTPS URL to discover a real site as an expanding link map. Selec
 
 Run `npm run dev` and [open Web Garden locally](http://localhost:10426/day/14/), or [explore on Fabric](https://2026.devmaxx-advent.harperfabric.com/day/14/). [Implementation, limits, and verification](examples/day-14-web-garden/README.md). One authoritative node coordinates shared crawl limits.
 
-## Day 15 — Christmas Market
+## Day 15 — Payments
 
 100 fictional Santa Bucks, six Christmas gifts, shared daily stock, a persistent gift sack, and six ways to try to rob Santa. Purchases and refunds use Harper record locks and same-database transactions, with retained receipts and balanced ledger entries. Mrs. Claus keeps the receipt.
 
@@ -158,7 +158,7 @@ Fabric organization and cluster created for this project:
 | `/day/12/` | Premiere streaming demo |
 | `/day/13/` | Night Shift shared city |
 | `/day/14/` | Web Garden website explorer |
-| `/day/15/` | Christmas Market |
+| `/day/15/` | Payments |
 | `/day/16/` | Santa’s Workshop metrics pipeline |
 | `/day/17/` | Commonroom at Scale · Interactive sharding simulator |
 | `/day/18/` onward | Reserved for unpublished builds and unlisted previews |

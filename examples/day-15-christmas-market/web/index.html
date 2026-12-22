@@ -3,15 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Christmas Market · Day 15</title>
+    <title>Santa’s Bank · Payments · Day 15</title>
     <meta
       name="description"
-      content="100 Santa Bucks. A market full of gifts. Six ways to try to rob Santa. Real transactions on Harper."
+      content="Check your balance, review purchases and refunds, and test six payment challenges."
     />
     <link rel="canonical" href="https://2026.devmaxx-advent.harperfabric.com/day/15/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Advent on Harper" />
-    <meta property="og:title" content="Christmas Market · Day 15 · Advent on Harper" />
+    <meta property="og:title" content="Santa’s Bank · Payments · Day 15 · Advent on Harper" />
     <meta property="og:description" content="100 Santa Bucks. Six ways to try to rob Santa. Nice try. Mrs. Claus keeps the receipt." />
     <meta property="og:url" content="https://2026.devmaxx-advent.harperfabric.com/day/15/" />
     <meta property="og:image" content="https://2026.devmaxx-advent.harperfabric.com/day/15/assets/social-preview-v1.png" />
@@ -20,14 +20,14 @@
     <meta property="og:image:height" content="907" />
     <meta property="og:image:alt" content="Day 15 Christmas Market: Try to rob Santa. Mrs. Claus holds a receipt beside a snowy Santa &amp; Co. stall, gifts, Santa Bucks, and a golden sleigh, framed in evergreen and gold." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Christmas Market · Day 15 · Advent on Harper" />
+    <meta name="twitter:title" content="Santa’s Bank · Payments · Day 15 · Advent on Harper" />
     <meta name="twitter:description" content="100 Santa Bucks. Six ways to try to rob Santa. Mrs. Claus keeps the receipt." />
     <meta name="twitter:image" content="https://2026.devmaxx-advent.harperfabric.com/day/15/assets/social-preview-v1.png" />
     <meta name="twitter:image:alt" content="Mrs. Claus guards the receipts at a snowy Christmas Market, with gifts, Santa Bucks, and a golden sleigh." />
     <link rel="stylesheet" href="/day/15/frame.css" />
-    <link rel="stylesheet" href="/day/15/style.css" />
+    <link rel="stylesheet" href="/day/15/style.css?v=bank3" />
     <link rel="stylesheet" href="/day/15/code.css" />
-    <script type="module" src="/day/15/app.js"></script>
+    <script type="module" src="/day/15/app.js?v=bank3"></script>
     <script type="module" src="/day/15/code.js"></script>
   </head>
   <body>
@@ -49,209 +49,58 @@
       </nav>
     </header>
     <main>
-      <section class="hero">
-        <div class="hero-copy">
-          <p class="eyebrow">OPEN FOR BUSINESS. PREPARED FOR MISCHIEF.</p>
-          <h1>
-            Christmas<br /><em>Market</em
-            ><span class="title-star" aria-hidden="true">✳</span>
-          </h1>
-          <p class="intro">
-            A little holiday shopping.<br />A little attempted robbery.
-          </p>
-          <p class="hero-detail">
-            Santa gave you 100 bucks. Buy something lovely.<br />Then see if you
-            can outsmart his bookkeeper.
-          </p>
-          <a class="market-link" href="#market">Explore the stalls</a>
-        </div>
-        <div class="village" aria-hidden="true">
-          <div class="moon"></div>
-          <div class="snow s1">·</div>
-          <div class="snow s2">·</div>
-          <div class="snow s3">·</div>
-          <div class="snow s4">·</div>
-          <svg viewBox="0 0 600 420">
-            <defs>
-              <linearGradient id="roof" x2="0" y2="1">
-                <stop stop-color="#a83e3c" />
-                <stop offset="1" stop-color="#682a31" />
-              </linearGradient>
-              <linearGradient id="fir" x2="1" y2="1">
-                <stop stop-color="#42765b" />
-                <stop offset="1" stop-color="#143e35" />
-              </linearGradient>
-            </defs>
-            <ellipse
-              cx="320"
-              cy="366"
-              rx="260"
-              ry="34"
-              fill="#b9d6ca"
-              opacity=".2"
-            />
-            <path d="M26 362Q270 318 580 363L580 400H26Z" fill="#dbe6dd" />
-            <path
-              d="M85 338L117 272H100L126 219H114L146 148L178 219H166L192 272H176L210 338Z"
-              fill="url(#fir)"
-            />
-            <path
-              d="M470 339L495 288H482L505 238H493L520 172L550 238H538L562 288H550L578 339Z"
-              fill="url(#fir)"
-            />
-            <path d="M251 201L336 139L423 201V355H251Z" fill="#a66a4e" />
-            <path
-              d="M229 204L335 120L445 204L429 224L335 153L245 223Z"
-              fill="url(#roof)"
-            />
-            <path
-              d="M229 204L335 120L445 204L437 213L335 137L238 212Z"
-              fill="#f2efdf"
-            />
-            <rect x="371" y="119" width="25" height="45" fill="#a66a4e" />
-            <rect
-              x="367"
-              y="114"
-              width="33"
-              height="11"
-              rx="3"
-              fill="#f2efdf"
-            />
-            <rect
-              x="274"
-              y="244"
-              width="53"
-              height="58"
-              rx="2"
-              fill="#ffd17d"
-            />
-            <path
-              d="M300 244V302M274 272H327"
-              stroke="#704539"
-              stroke-width="6"
-            />
-            <rect
-              x="348"
-              y="238"
-              width="54"
-              height="117"
-              rx="23"
-              fill="#633d34"
-            />
-            <rect
-              x="358"
-              y="251"
-              width="34"
-              height="37"
-              rx="15"
-              fill="#e9b86b"
-            />
-            <circle cx="390" cy="309" r="3" fill="#f1c879" />
-            <rect
-              x="264"
-              y="211"
-              width="145"
-              height="23"
-              rx="3"
-              fill="#163e35"
-              stroke="#c5aa72"
-              stroke-width="0.8"
-            />
-            <text
-              x="336"
-              y="226"
-              text-anchor="middle"
-              font-family="serif"
-              font-size="12"
-              fill="#edd8a3"
-              letter-spacing="3"
-            >
-              SANTA &amp; CO.
-            </text>
-            <path
-              d="M248 207L335 145L428 207"
-              fill="none"
-              stroke="#173c32"
-              stroke-width="2.5"
-              stroke-linejoin="round"
-            />
-            <g fill="#ffd17d">
-              <circle cx="263" cy="200" r="3" />
-              <circle cx="287" cy="183" r="3" />
-              <circle cx="311" cy="166" r="3" />
-              <circle cx="335" cy="149" r="3" />
-              <circle cx="359" cy="165" r="3" />
-              <circle cx="383" cy="181" r="3" />
-              <circle cx="407" cy="197" r="3" />
-            </g>
-            <path d="M150 307L205 269L257 307V363H150Z" fill="#617c69" />
-            <path
-              d="M137 309L204 259L270 309L263 320L204 279L146 320Z"
-              fill="#eee8d6"
-            />
-            <rect x="170" y="318" width="32" height="30" fill="#ffd17d" />
-            <rect x="218" y="319" width="22" height="44" fill="#254a3e" />
-            <rect x="416" y="319" width="37" height="35" fill="#bb5650" />
-            <path
-              d="M435 319V354M416 331H453"
-              stroke="#f1cf88"
-              stroke-width="5"
-            />
-            <rect x="453" y="336" width="29" height="25" fill="#c0a267" />
-            <path d="M468 336V361" stroke="#873a3c" stroke-width="4" />
-            <path
-              d="M312 355Q318 380 397 400H444Q361 365 382 355"
-              fill="#b5c4b4"
-            />
-            <path
-              d="M54 366H552"
-              stroke="#f5f2e6"
-              stroke-width="7"
-              stroke-linecap="round"
-            />
-          </svg>
-          <div class="village-label">
-            EST. A VERY LONG TIME AGO <span>THE NORTH POLE</span>
-          </div>
-        </div>
-      </section>
-      <section class="wallet-bar" aria-label="Your wallet">
-        <div>
-          <span class="coin">S</span>
-          <div>
-            <span class="label">YOUR SANTA BUCKS</span
-            ><strong id="balance">— <small>SB</small></strong>
-          </div>
-        </div>
-        <p>Real transactions.<br /><strong>Very pretend money.</strong></p>
-        <div>
-          <span class="label">NEXT DELIVERY · MIDNIGHT UTC</span
-          ><strong class="countdown" id="restock">Loading the sleigh…</strong>
-        </div>
-        <a href="#sack" class="sack-link"
-          >Your gift sack <span id="sack-count">0</span></a
-        >
-      </section>
-      <p id="error" role="alert" hidden></p>
-      <section id="market">
+<section class="bank">
+<div><p class="eyebrow">DAY 15 &nbsp; / &nbsp; PAYMENTS</p>
+<h1>Santa’s <em>Bank</em></h1>
+<p class="subtitle">Earn Santa Bucks in Chimney Drop. Spend them at Santa &amp; Co. Your receipts stay here.</p>
+<div class="actions"><a id="shop" href="/day/23/">Spend at Santa &amp; Co. →</a><a href="/day/19/">Earn Santa Bucks ↗</a></div></div>
+<div class="pass"><small>✦ &nbsp; NORTH POLE &nbsp; / &nbsp; SAVINGS</small>
+<p>Available balance</p><strong id="balance" aria-live="polite">— SB</strong>
+<p id="latestCredit" hidden></p><div class="metrics"><div>Lifetime earnings<b id="earned">—</b></div><div>Net spent<b id="spent">—</b></div></div></div>
+</section>
+<p id="error" role="alert" hidden></p>
+<nav aria-label="Bank sections" class="jump"><a href="#books">Transactions</a><a href="#sack">Purchases <span id="sack-count">0</span></a><a href="#mischief">Payment challenges</a><a href="/day/24/" id="track">Track packages ↗</a></nav>
+      <section id="books" class="books">
         <div class="section-top">
           <div>
-            <p class="eyebrow">THE STALLS</p>
-            <h2>Good things. Limited quantities.</h2>
+            <p class="eyebrow">ACCOUNT ACTIVITY</p>
+            <h2>Transactions</h2>
+          </div>
+          <span id="audit" class="audit">Checking the books…</span>
+        </div>
+        <div class="ledger-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Activity</th>
+                <th>Your wallet</th>
+                <th>Other account</th>
+                <th>Balance check</th>
+              </tr>
+            </thead>
+            <tbody id="ledger"></tbody>
+          </table>
+        </div>
+        <p class="fineprint">Chimney Drop earnings combine all credited rounds. Each point earns 0.01 SB. Your 100 SB welcome gift is separate. Times are local to this browser.</p>
+</section>      <section id="sack" class="sack-section">
+        <div class="section-top">
+          <div>
+            <p class="eyebrow">RETURNS DESK</p>
+            <h2>Paid purchases</h2>
           </div>
           <p>
-            Shared stock for every visitor.<br />When it’s gone, the elves need
-            a night.
+            These gifts are already paid for.<br />Return a gift for a full refund.
           </p>
         </div>
-        <div id="products" class="products" aria-live="polite">
-          <p class="loading">The elves are opening the stalls…</p>
+        <div id="orders" class="orders">
+          <p class="empty">Loading purchases…</p>
         </div>
       </section>
       <section class="mischief" id="mischief">
         <div class="mischief-heading">
           <div>
-            <p class="eyebrow">THE NAUGHTY LIST IS ACCEPTING APPLICATIONS</p>
+            <p class="eyebrow">PAYMENT CHALLENGES</p>
             <h2>Try to rob Santa.</h2>
             <p>
               Double-spend. Race a refund. Lose a receipt.<br />These buttons
@@ -270,11 +119,10 @@
           <label for="target">Your target</label
           ><select id="target" aria-label="Gift to target"></select
           ><span
-            >Purchases spend your Santa Bucks. Successful gifts are
-            refundable.</span
+            >These tests spend your Santa Bucks immediately. Return gifts under Paid purchases.</span
           >
         </div>
-        <div class="challenges">
+        <p>Shared inventory resets in <span id="restock"></span>.</p><div class="challenges">
           <button data-attack="repeat">
             <span>01 / THE DOUBLE TAP</span><strong>Caffeinated elf</strong
             ><small>8 requests. One checkout key.</small></button
@@ -311,52 +159,9 @@
           <div id="request-results"></div>
         </details>
       </section>
-      <section id="sack" class="sack-section">
-        <div class="section-top">
-          <div>
-            <p class="eyebrow">SIGNED, SEALED, DELIGHTFULLY YOURS</p>
-            <h2>Your gift sack</h2>
-          </div>
-          <p>
-            Return a gift to get your bucks back.<br />One receipt. One refund.
-            No exceptions.
-          </p>
-        </div>
-        <div id="orders" class="orders">
-          <p class="empty">Your sack is waiting for something lovely.</p>
-        </div>
-      </section>
-      <section id="books" class="books">
-        <div class="section-top">
-          <div>
-            <p class="eyebrow">MRS. CLAUS’S DESK</p>
-            <h2>Every Santa Buck accounted for.</h2>
-          </div>
-          <span id="audit" class="audit">Checking the books…</span>
-        </div>
-        <div class="ledger-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Receipt</th>
-                <th>Movement</th>
-                <th>Your wallet</th>
-                <th>Other account</th>
-                <th>Balance check</th>
-              </tr>
-            </thead>
-            <tbody id="ledger"></tbody>
-          </table>
-        </div>
-        <p class="fineprint">
-          Amounts are stored as whole cents. Each movement has equal and
-          opposite entries. Refunds add a reversal; they never erase the
-          purchase.
-        </p>
-      </section>
       <section class="explanation-grid">
         <article>
-          <p class="eyebrow">HOW THE MARKET WORKS</p>
+          <p class="eyebrow">HOW PAYMENTS WORK</p>
           <h3>A lock before a look.</h3>
           <p>
             Harper locks your wallet and the gift’s inventory before checking
@@ -368,10 +173,7 @@
           <p class="eyebrow">WHAT THE COOKIE DOES</p>
           <h3>Your wallet stays with you.</h3>
           <p>
-            A private browser cookie identifies your server-side wallet. Your
-            100 Santa Bucks do not refill tomorrow. Clearing cookies loses
-            access and creates a new visitor; anonymous play cannot prevent
-            that.
+            A private browser cookie identifies your server-side wallet. Keep your cookies to retain access to earnings and receipts on this browser.
           </p>
         </article>
         <article>
@@ -387,7 +189,7 @@
       </section>
       <section id="code-walkthrough" data-code-walkthrough="15"></section>
       <footer>
-        <span>CHRISTMAS MARKET · DAY 15 · BUILT ON HARPER</span
+        <span>SANTA’S BANK · DAY 15 · BUILT ON HARPER</span
         ><a href="/">Back to the Advent calendar</a>
         <p>
           One browser wallet · 40 lifetime purchases · 120 checkout attempts

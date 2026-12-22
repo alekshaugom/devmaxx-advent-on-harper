@@ -146,7 +146,7 @@ export function audit(wallet) {
   return {
     balanced,
     walletMatches: walletTotal === wallet.balance,
-    giftsMatch: STARTING_BALANCE - spent === wallet.balance,
+    giftsMatch: STARTING_BALANCE + (wallet.earned || 0) - spent === wallet.balance,
     walletTotal,
     entries: wallet.ledger.length,
   };

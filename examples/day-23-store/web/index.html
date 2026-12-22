@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Holiday checkout · Santa & Co. · Day 23</title>
+    <link rel="stylesheet" href="/day/23/frame.css" />
+    <link rel="stylesheet" href="/day/23/style.css?v=post5" />
+
+    <link rel="stylesheet" href="/day/23/code.css" />
+    <script type="module" src="/day/23/app.js?v=post5"></script>
+    <script defer src="/day/23/code.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="top" aria-label="Main navigation">
+        <div class="brand">
+          Advent on <a href="https://www.harper.fast/">Harper</a>
+        </div>
+        <div class="page-links">
+          <a href="/">Advent hub</a
+          ><a href="#code-walkthrough">Explore the code</a
+          ><a href="https://www.devmaxx.dev/advent/day/23"
+            >DevMax Challenge ↗</a
+          >
+        </div>
+      </nav>
+    </header>
+    <header class="mast">
+      <small>✦ &nbsp; THE NORTH POLE &nbsp; · &nbsp; SINCE 1823 &nbsp; ✦</small>
+      <h1>Santa <i>&amp;</i> Co.</h1>
+      <p>The Christmas department store</p>
+    </header>
+    <nav class="shopnav" aria-label="Santa &amp; Co.">
+      <a href="/day/15/">Santa’s Bank</a><a href="/day/19/">Earn Santa Bucks</a
+      ><a id="track" hidden href="/day/24/">Track orders</a
+      ><a href="#bag" id="balance">Opening wallet…</a>
+    </nav>
+    <main>
+      <section>
+        <div class="toolbar">
+          <h2>The gift floor</h2>
+          <input
+            id="search"
+            type="search"
+            placeholder="Find a gift"
+            aria-label="Search gifts"
+          />
+        </div>
+        <div class="filters" aria-label="Gift filters">
+          <button aria-pressed="true" data-filter="all">All gifts</button
+          ><button aria-pressed="false" data-filter="budget">
+            Within budget</button
+          ><button aria-pressed="false" data-filter="stock">In stock</button>
+        </div>
+        <div id="products">Opening the shutters…</div>
+        <p class="note">
+          One wallet across Santa’s Bank, Chimney Drop and Santa & Co. Keep your
+          cookies to keep your gifts. Santa Bucks are fictional.
+        </p>
+        <details>
+          <summary>Checkout performance</summary>
+          <p id="stats">Complete an order to measure server time.</p>
+          <p>
+            Measured on this tab. Server time includes the transaction commit.
+            Round trip also includes network time and response parsing.
+          </p>
+        </details>
+      </section>
+      <aside id="bag">
+        <small>DAY 23 &nbsp; / &nbsp; HOLIDAY CHECKOUT</small>
+        <h2>Your shopping bag</h2>
+        <div class="pass">
+          <div><small>SANTA BUCKS</small><strong id="funds">—</strong></div>
+          <a href="/day/19/" id="play">Earn more ↗</a>
+          <div id="after"></div>
+        </div>
+        <p hidden id="latestCredit"></p>
+        <div id="items"></div>
+        <label
+          >Deliver by sleigh to
+          <select id="route">
+            <option>Denver</option>
+            <option>Boston</option>
+            <option>Seattle</option>
+            <option>Austin</option>
+          </select></label
+        >
+        <label
+          ><input id="wrap" type="checkbox" checked /> Gift wrap · free</label
+        >
+        <div class="line total">Total <b id="total">0.00 SB</b></div>
+        <a id="gap" hidden href="/day/19/"></a
+        ><button id="buy" disabled>Place order</button>
+        <p role="status" id="status"></p>
+        <div id="receipt"></div>
+        <a class="earn" href="/day/19/"
+          >Play Chimney Drop ↗<br /><span>100 points earn 1 Santa Buck</span></a
+        ><a href="/day/15/#sack">View purchases and refunds</a>
+      </aside>
+    </main>
+    <a href="#bag" hidden id="mobileBag"></a
+    ><span id="announce" role="status"></span>
+    <!--market-art-->
+    <div class="technical">
+      <section id="code-walkthrough" data-code-walkthrough="23"></section>
+    </div>
+  </body>
+</html>

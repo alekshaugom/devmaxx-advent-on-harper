@@ -1,0 +1,4 @@
+type SleighManifest @table(database: "advent_day24") {
+  id: ID @primaryKey
+  payload: String
+}

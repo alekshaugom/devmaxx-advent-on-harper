@@ -1,0 +1,1 @@
+Santa & Co. uses the private Day 15 wallet, stock and ledger for atomic checkout. Shipments are stored with purchases. Delivery events simulate a two-minute route based on server time. No real money or address is collected.

@@ -137,3 +137,4 @@ if (base === 'http://localhost:10426' && days.some(day => day.day === 17 && day.
 if (base === 'http://localhost:10426' && days.some(day => day.day === 19 && day.href)) await import('./day19-integration.mjs');
 
 if (base === 'http://localhost:10426' && days.some(day => day.day === 21 && day.href)) await import('./day21-integration.mjs');
+if (base === 'http://localhost:10426' && days[18].href) await import('./holiday-integration.mjs');

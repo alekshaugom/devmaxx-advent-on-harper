@@ -1,3 +1,41 @@
+function showCredit(w) {
+  const entry = w.ledger?.find((j) => j.kind === "game");
+  const el = document.getElementById("latestCredit");
+  if (!el) return;
+  let points = entry?.lastCredit;
+  try {
+    const last = JSON.parse(localStorage.getItem("santa.lastCredit") || "null");
+    if (
+      last &&
+      entry &&
+      last.at === entry.at &&
+      last.total === entry.amount &&
+      Number.isSafeInteger(last.amount) &&
+      last.amount > 0 &&
+      last.amount <= entry.amount
+    )
+      points = last.amount;
+  } catch {}
+  el.hidden = !entry;
+  if (!entry) return;
+  const when = new Date(entry.at).toLocaleString("en-US", {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+  el.textContent = points
+    ? "Last credit · " +
+      points.toLocaleString("en-US") +
+      " pts → +" +
+      (points / 100).toFixed(2) +
+      " SB · " +
+      when
+    : "Chimney Drop total · +" +
+      (entry.amount / 100).toFixed(2) +
+      " SB · Updated " +
+      when;
+}
 const $ = (id) => document.getElementById(id);
 const esc = (value) =>
   String(value).replace(
@@ -8,13 +46,15 @@ const esc = (value) =>
       ],
   );
 const money = (cents) =>
-  (cents / 100).toLocaleString("en-US", { maximumFractionDigits: 2 });
+  (cents / 100).toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
 const art = (icon) =>
   `<svg aria-hidden="true" viewBox="0 0 160 130"><use href="#art-${esc(icon)}"></use></svg>`;
 let state,
   busy = false,
   timer,
-  productSignature = "",
   orderSignature = "",
   ledgerRevision = -1,
   clockOffset = 0;
@@ -51,7 +91,7 @@ async function api(path, input, signal) {
   if (!response.ok)
     throw Object.assign(
       new Error(
-        data.title || data.message || "The market is busy. Try again shortly.",
+        data.title || data.message || "The bank is busy. Try again shortly.",
       ),
       { status: response.status },
     );
@@ -83,16 +123,6 @@ function controls() {
   document
     .querySelectorAll("[data-attack],#recover")
     .forEach((b) => (b.disabled = busy || !state));
-  document.querySelectorAll("[data-buy]").forEach((b) => {
-    const p = state?.products.find((p) => p.id === b.dataset.buy);
-    b.disabled =
-      busy ||
-      pending.length > 0 ||
-      !p ||
-      !p.available ||
-      state.balance < p.price ||
-      !state.commandsLeft;
-  });
   document
     .querySelectorAll("[data-refund]")
     .forEach((b) => (b.disabled = busy));
@@ -100,23 +130,20 @@ function controls() {
 function render(data) {
   if (state && data.revision < state.revision) return;
   state = data;
+  showCredit(data);
   clockOffset = data.serverTime - Date.now();
   $("error").hidden = true;
   $("balance").innerHTML = `${money(data.balance)} <small>SB</small>`;
   const active = data.orders.filter((o) => !o.refundedAt);
+  $("earned").textContent =
+    money(
+      data.ledger
+        .filter((j) => j.kind === "game")
+        .reduce((total, j) => total + j.amount, 0),
+    ) + " SB";
+  $("spent").textContent =
+    money(active.reduce((sum, o) => sum + o.price, 0)) + " SB";
   $("sack-count").textContent = active.length;
-  const productsKey = JSON.stringify(
-    data.products.map((p) => [p.id, p.available, p.day]),
-  );
-  if (productsKey !== productSignature) {
-    productSignature = productsKey;
-    $("products").innerHTML = data.products
-      .map(
-        (p) =>
-          `<article class="product"><div class="product-art ${esc(p.color)}"><span class="stock-tag">${p.available ? `${p.available} ON THE SHELF` : "SOLD OUT TODAY"}</span>${art(p.icon)}</div><div class="product-body"><span class="stall">${esc(p.stall)}</span><h3>${esc(p.name)}</h3><p>${esc(p.description)}</p><div class="buy-row"><span class="price">${money(p.price)} <small>SB</small></span><button data-buy="${esc(p.id)}" aria-label="Buy ${esc(p.name)}">${p.available ? "Buy gift" : "Sold out"}</button></div></div></article>`,
-      )
-      .join("");
-  }
   if (!$("target").options.length)
     $("target").innerHTML = data.products
       .map(
@@ -132,10 +159,10 @@ function render(data) {
           .reverse()
           .map((o) => {
             const p = data.products.find((p) => p.id === o.product);
-            return `<article class="order">${art(p.icon)}<div><strong>${esc(p.name)}</strong><small>${money(o.price)} SB · ${esc(o.id.slice(0, 8))}</small></div><button data-refund="${esc(o.id)}" aria-label="Refund ${esc(p.name)}">Return gift</button></article>`;
+            return `<article class="order">${art(p.icon)}<div><strong>${esc(p.name)}</strong><small>${money(o.price)} SB · ${esc(o.id.slice(0, 8))}</small></div><button data-refund="${esc(o.id)}" aria-label="Refund ${esc(p.name)}">Refund ${money(o.price)} SB</button></article>`;
           })
           .join("")
-      : '<p class="empty">Your sack is waiting for something lovely.</p>';
+      : '<p class="empty">No gifts to return. Paid gifts from Santa &amp; Co. and payment challenges appear here.</p>';
   }
   if (data.revision !== ledgerRevision) {
     ledgerRevision = data.revision;
@@ -144,7 +171,12 @@ function render(data) {
       .map((j) => {
         const wallet = j.entries.find((e) => e.account === "wallet");
         const other = j.entries.find((e) => e.account !== "wallet");
-        return `<tr><td>${esc(j.id.slice(0, 8))}</td><td>${{ welcome: "Santa’s welcome gift", purchased: "Gift purchased", refunded: "Gift returned" }[j.kind]}</td><td>${wallet.delta > 0 ? "+" : "−"}${money(Math.abs(wallet.delta))} SB</td><td>${other.delta > 0 ? "+" : "−"}${money(Math.abs(other.delta))} SB · ${esc(other.account)}</td><td>${j.entries.reduce((sum, e) => sum + e.delta, 0) === 0 ? "Balanced" : "MISMATCH"}</td></tr>`;
+        const order = data.orders.find((o) => o.id === j.order);
+        const gift = order && data.products.find((p) => p.id === order.product);
+        const detail = gift
+          ? `<small>${esc(gift.name)} · #${esc(order.id.slice(0, 8))}</small>`
+          : "";
+        return `<tr><td>${new Date(j.at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}<small>${new Date(j.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</small></td><td>${{ game: "Chimney Drop · all rounds", welcome: "Santa’s welcome gift", purchased: "Gift purchased", refunded: "Gift returned" }[j.kind]}${detail}</td><td>${wallet.delta > 0 ? "+" : "−"}${money(Math.abs(wallet.delta))} SB</td><td>${other.delta > 0 ? "+" : "−"}${money(Math.abs(other.delta))} SB · ${esc(other.account)}</td><td>${j.entries.reduce((sum, e) => sum + e.delta, 0) === 0 ? "Balanced" : "MISMATCH"}</td></tr>`;
       })
       .join("");
   }
@@ -204,14 +236,6 @@ function report(title, detail, results = []) {
     )
     .join("");
 }
-$("products").addEventListener("click", (event) => {
-  const button = event.target.closest("[data-buy]");
-  if (!button) return;
-  exclusive(async () => {
-    const result = await command(buy(button.dataset.buy));
-    toast(result.message);
-  });
-});
 $("orders").addEventListener("click", (event) => {
   const button = event.target.closest("[data-refund]");
   if (!button) return;
@@ -236,7 +260,7 @@ document.querySelectorAll("[data-attack]").forEach((button) =>
         before = state.balance;
       if (["refund", "race"].includes(type) && !latest) {
         report(
-          "First, put a gift in your sack.",
+          "You need a paid purchase first.",
           "Mrs. Claus only refunds gifts you actually own. Buy one, then try again.",
         );
         return;
@@ -336,13 +360,14 @@ async function start() {
     render(await api("join", {}));
   } catch (error) {
     showError(error);
-    $("products").innerHTML =
-      '<p class="loading">The market could not open. Reload to try again.</p>';
+    $("orders").innerHTML =
+      '<p class="loading">Reload to reconnect to Santa’s Bank.</p>';
   }
 }
 savePending();
 controls();
-void start();
+if (navigator.locks) navigator.locks.request("santa-wallet", start);
+else void start();
 setInterval(countdown, 1000);
 setInterval(() => {
   if (!busy && state && document.visibilityState === "visible")
