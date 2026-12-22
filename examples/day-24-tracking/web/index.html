@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Package tracking · Santa & Co. · Day 24</title>
+    <link rel="stylesheet" href="/day/24/frame.css" />
+    <link rel="stylesheet" href="/day/23/style.css?v=post5" />
+    <link rel="stylesheet" href="/day/24/style.css?v=post5" />
+    <link rel="stylesheet" href="/day/24/code.css" />
+    <script type="module" src="/day/24/app.js?v=post5"></script>
+    <script defer src="/day/24/code.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="top" aria-label="Main navigation">
+        <div class="brand">
+          Advent on <a href="https://www.harper.fast/">Harper</a>
+        </div>
+        <div class="page-links">
+          <a href="/">Advent hub</a
+          ><a href="#code-walkthrough">Explore the code</a
+          ><a href="https://www.devmaxx.dev/advent/day/24"
+            >DevMax Challenge ↗</a
+          >
+        </div>
+      </nav>
+    </header>
+    <header class="mast">
+      <small>DAY 24 &nbsp; / &nbsp; SANTA &amp; CO.</small>
+      <h1>Sleigh Post</h1>
+      <p>North Pole parcel service</p>
+    </header>
+    <nav class="shopnav" aria-label="Santa &amp; Co.">
+      <a href="/day/15/">Santa’s Bank</a><a href="/day/19/">Earn Santa Bucks</a
+      ><a href="/day/23/">Department store →</a>
+    </nav>
+    <main class="post">
+      <div class="introline">
+        <h2>Your deliveries</h2>
+        <label
+          >Find a package<input
+            type="search"
+            id="search"
+            placeholder="Tracking number, city or gift"
+        /></label>
+      </div>
+      <p class="note">
+        Opening Sleigh Post dispatches your new orders. Each simulated trip
+        takes two minutes. All times are local.
+      </p>
+      <div class="views" role="group" aria-label="Delivery filters">
+        <button data-view="all" aria-pressed="true">All <span></span></button>
+        <button data-view="active" aria-pressed="false">
+          In transit <span></span>
+        </button>
+        <button data-view="past" aria-pressed="false">
+          Past deliveries <span></span>
+        </button>
+        <button data-view="refund" aria-pressed="false">
+          Refunded <span></span>
+        </button>
+      </div>
+      <p id="notice" role="status">Looking up packages…</p>
+      <div class="dispatch">
+        <section aria-label="Delivery history"><div id="list"></div></section>
+        <section
+          id="detail"
+          tabindex="-1"
+          aria-label="Tracking timeline"
+          hidden
+        ></section>
+      </div>
+      <div class="privacy">
+        <h3>Who can see my packages?</h3>
+        <p>
+          Harper saves orders in your Santa Bucks wallet. A cookie connects this
+          browser profile to that wallet. Anyone using this profile can see its
+          deliveries. A tracking number alone won’t open them in another
+          browser.
+        </p>
+        <p>
+          Use the same browser and site you used at checkout. Clearing cookies
+          or closing a private session can disconnect you from your history.
+        </p>
+      </div>
+    </main>
+    <div class="technical">
+      <section id="code-walkthrough" data-code-walkthrough="24"></section>
+    </div>
+  </body>
+</html>

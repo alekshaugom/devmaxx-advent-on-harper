@@ -169,10 +169,11 @@
   },
   {
     "day": 15,
-    "title": "Christmas Market",
+    "title": "Payments",
+    "releaseOnDeploy": true,
     "status": "published",
     "example": "day-15-christmas-market",
-    "summary": "100 Santa Bucks, shared Christmas gifts, and real transaction challenges. Mrs. Claus keeps the receipt.",
+    "summary": "Visit Santa’s Bank to review earnings, refund purchases and try six payment challenges.",
     "capabilities": [
       "Record locks",
       "Balanced ledger",
@@ -213,6 +214,7 @@
     "example": "day-19-chimney-drop",
     "summary": "Drop gifts into chimneys and watch players climb the live leaderboard.",
     "capabilities": ["WebSockets", "Server-side scoring", "Live rankings"],
+    "releaseOnDeploy": true,
     "status": "published"
   },
   {
@@ -242,12 +244,20 @@
   {
     "day": 23,
     "title": "Holiday checkout",
-    "status": "planned"
+    "example": "day-23-store",
+    "summary": "Spend your Chimney Drop earnings at Santa & Co. Get a timed receipt for the whole cart.",
+    "capabilities": ["Atomic carts", "Checkout latency", "Shared wallet"],
+    "releaseOnDeploy": true,
+    "status": "scheduled"
   },
   {
     "day": 24,
     "title": "Package tracking",
-    "status": "planned"
+    "example": "day-24-tracking",
+    "summary": "Follow your Santa & Co. order from the wrapping table to your doorstep.",
+    "capabilities": ["Order history", "Tracking events", "Reconnects"],
+    "releaseOnDeploy": true,
+    "status": "scheduled"
   },
   {
     "day": 25,

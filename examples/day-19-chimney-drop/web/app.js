@@ -217,6 +217,9 @@ let level = 0,
   stoppedAt = 0;
 const villages = [...document.querySelectorAll(".villages button")];
 function hud() {
+  if (round && document.querySelector("#projected"))
+    $("#projected").textContent =
+      "This round · " + (state.score / 100).toFixed(2) + " SB";
   $("#score").textContent = state.score.toLocaleString("en-US");
   $("#count").textContent = state.hits;
   $("#combo").textContent = "×" + Math.min(5, state.streak || 1);
@@ -262,6 +265,7 @@ async function sync(run) {
         } catch {}
       }
       if (!ack) {
+        if (run.finished) void wallet();
         message.textContent = run.finished
           ? "Couldn’t confirm the final score."
           : "Live scoring interrupted. Retrying…";
@@ -274,7 +278,10 @@ async function sync(run) {
       }
       queue.splice(0, ack.seq - seq);
       run.seq = ack.seq;
-      if (finished) return;
+      if (ack.award || finished) {
+        await wallet(ack.award ?? ack.score ?? 0);
+        return;
+      }
       if (!run.finished) message.textContent = "";
     } while (run.queue.length || run.finished);
   } finally {
@@ -282,6 +289,88 @@ async function sync(run) {
     if (run.finished) go.disabled = false;
   }
 }
+const earnings = document.createElement("p");
+earnings.style.cssText =
+  "font:600 14px/1.5 system-ui;color:#fff3d1;background:#182c48;padding:12px 14px;border:1px solid #577691;border-radius:10px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:8px 0";
+earnings.setAttribute("aria-live", "polite");
+const target = Number(new URLSearchParams(location.search).get("goal"));
+let baseline,
+  confirmedTotal = 0;
+$("#message").after(earnings);
+async function wallet(award) {
+  try {
+    const r = await fetch("/day/15/api/join", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!r.ok) throw Error();
+    const w = await r.json();
+    baseline ??= w.balance;
+    const goal =
+      Number.isSafeInteger(target) && target > 0
+        ? Math.max(0, target - (w.balance - baseline))
+        : 0;
+    const left = document.createElement("span");
+    left.textContent =
+      award !== undefined
+        ? "+" + (award / 100).toFixed(2) + " SB earned"
+        : "100 points = 1 Santa Buck";
+    left.style.color = "#ffda83";
+    const balance = document.createElement("strong");
+    balance.textContent = "Wallet · " + (w.balance / 100).toFixed(2) + " SB";
+    const link = document.createElement("a");
+    link.href = target ? "/day/23/#bag" : "/day/23/";
+    link.textContent = target ? "Back to bag →" : "Spend at Santa & Co. →";
+    const bank = document.createElement("a");
+    bank.href = "/day/15/";
+    bank.textContent = "View bank";
+    bank.style.color = "#fff3d1";
+    const credit = w.ledger.find((j) => j.kind === "game");
+    const added = (credit?.amount || 0) - confirmedTotal;
+    confirmedTotal = credit?.amount || 0;
+    if (award > 0 && added < award) {
+      left.textContent =
+        "Score saved · wallet credit unconfirmed. Check your bank.";
+    }
+    if (award > 0 && credit && added >= award) {
+      left.textContent =
+        award.toLocaleString("en-US") +
+        " points · +" +
+        (award / 100).toFixed(2) +
+        " SB deposited";
+      try {
+        localStorage.setItem(
+          "santa.lastCredit",
+          JSON.stringify({
+            amount: award,
+            at: credit.at,
+            total: credit.amount,
+          }),
+        );
+      } catch {}
+    }
+    link.style.cssText = "color:#92ffdf;margin-left:auto";
+    const projected = document.createElement("span");
+    projected.id = "projected";
+    earnings.replaceChildren(left, balance, bank, link, projected);
+    if (target > 0) {
+      const note = document.createElement("span");
+      note.textContent = goal
+        ? goal.toLocaleString("en-US") + " more points to cover your bag"
+        : "Your bag is covered!";
+      note.style.flexBasis = "100%";
+      earnings.append(note);
+    }
+  } catch {
+    earnings.textContent =
+      "Wallet unavailable. Open Santa’s Bank to check your balance.";
+  }
+}
+const ready = navigator.locks
+  ? navigator.locks.request("santa-wallet", () => wallet())
+  : wallet();
 async function start() {
   if (go.disabled || round) return;
   go.disabled = true;
@@ -289,6 +378,7 @@ async function start() {
   name.value = name.value.trim();
   villages.forEach((b) => (b.disabled = true));
   try {
+    await ready;
     const data = await post({ action: "start", name: name.value, level });
     mine = data.id;
     seed = data.seed;
@@ -296,6 +386,8 @@ async function start() {
       localStorage.chimneyName = name.value;
       localStorage.chimneyId = mine;
     } catch {}
+    earnings.querySelectorAll("a").forEach((a) => (a.hidden = true));
+    earnings.firstChild.textContent = "Finish the round to bank these points.";
     round = {
       start: data.start,
       clock: performance.now(),
@@ -337,7 +429,10 @@ function end(save = true) {
   $("#pace").hidden = true;
   round.finished = true;
   go.disabled = true;
-  if (save) sync(round);
+  if (save) {
+    earnings.firstChild.textContent = "Confirming wallet credit…";
+    sync(round);
+  } else void wallet();
   round = null;
   event = null;
   villages.forEach((b) => (b.disabled = false));

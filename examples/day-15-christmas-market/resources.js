@@ -1,13 +1,14 @@
 import { Resource, databases, transaction } from "harper";
 import { createHash, randomBytes } from "node:crypto";
 import { enroll, change, snapshot } from "./lib/store.js";
+import { redeem } from "./lib/commerce.js";
 import { fail } from "./lib/domain.js";
 const {
   ChristmasWallet: Wallet,
   ChristmasStock: Stock,
   ChristmasRegistry: Registry,
 } = databases.advent_day15;
-const store = { transaction, Wallet, Stock, Registry };
+export const store = { transaction, Wallet, Stock, Registry };
 const header = (ctx, name) => ctx.headers?.get?.(name) ?? ctx.headers?.[name];
 function token(ctx) {
   return /(?:^|;\s*)christmas_wallet=([a-f0-9]{48})(?:;|$)/.exec(
@@ -15,7 +16,7 @@ function token(ctx) {
   )?.[1];
 }
 const ownerOf = (value) => createHash("sha256").update(value).digest("hex");
-function owner(ctx) {
+export function owner(ctx) {
   const key = token(ctx);
   if (!key) fail("Open the market to create your wallet.", 401);
   return ownerOf(key);
@@ -24,7 +25,7 @@ const json = (data, headers = {}) => ({
   data,
   headers: { "Cache-Control": "no-store", ...headers },
 });
-function origin(ctx) {
+export function origin(ctx) {
   const source = header(ctx, "origin"),
     host = header(ctx, "host");
   if (!source || !host)
@@ -48,11 +49,12 @@ export class ChristmasJoin extends Resource {
     origin(ctx);
     const key = token(ctx) || randomBytes(24).toString("hex");
     await enroll(store, ownerOf(key));
+    await redeem(store, ownerOf(key), databases.advent_day19.ChimneyBoard);
     const secure = !/^(localhost|127\.0\.0\.1)(:|$)/.test(
       header(ctx, "host") || "",
     );
     return json(await snapshot(store, ownerOf(key)), {
-      "Set-Cookie": `christmas_wallet=${key}; Path=/day/15/; HttpOnly; SameSite=Strict; Max-Age=31536000${secure ? "; Secure" : ""}`,
+      "Set-Cookie": `christmas_wallet=${key}; Path=/day/; HttpOnly; SameSite=Strict; Max-Age=31536000${secure ? "; Secure" : ""}`,
     });
   }
 }
@@ -62,7 +64,9 @@ export class ChristmasState extends Resource {
     return true;
   }
   async get() {
-    return json(await snapshot(store, owner(this.getContext())));
+    const id = owner(this.getContext());
+    await redeem(store, id, databases.advent_day19.ChimneyBoard);
+    return json(await snapshot(store, id));
   }
 }
 export class ChristmasAction extends Resource {

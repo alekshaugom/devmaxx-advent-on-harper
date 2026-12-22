@@ -1,6 +1,11 @@
 // Denver observes MST (UTC-7) throughout December 2026.
 export const releaseTime = (day) => Date.UTC(2026, 11, day, 7);
 
+// A connected release is accessible as soon as the new component serves traffic.
+// The manifest still has to include the day. Drafts stay private.
+const opensAt = (entry) =>
+  entry.releaseOnDeploy === true ? 0 : releaseTime(entry.day);
+
 export function includedDay(day, preview = false) {
   return (
     day.status === "published" ||
@@ -11,9 +16,9 @@ export function includedDay(day, preview = false) {
 }
 
 export function calendarDays(days, includeDrafts = false, now = Date.now()) {
-  return days.map(({ example, unlisted, ...day }) => {
+  return days.map(({ example, unlisted, releaseOnDeploy, ...day }) => {
     const ready = ["scheduled", "published"].includes(day.status);
-    const live = ready && now >= releaseTime(day.day);
+    const live = ready && now >= opensAt({ day: day.day, releaseOnDeploy });
     const preview = includeDrafts && !live && !unlisted && Boolean(example);
     return {
       ...day,
@@ -29,7 +34,7 @@ export function releaseSchedule(days, preview = false, clock = Date.now) {
   const routes = new Map(
     days
       .filter((day) => includedDay(day, preview))
-      .map((day) => [day.day, releaseTime(day.day)]),
+      .map((day) => [day.day, opensAt(day)]),
   );
   return {
     snapshot() {

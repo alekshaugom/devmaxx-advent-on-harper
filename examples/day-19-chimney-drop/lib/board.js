@@ -20,9 +20,19 @@ const publicRun = ({ id, name, start, level, state }) => ({
   level,
   score: state.score,
 });
-export function change(board, input, id, now, seed) {
+export function change(
+  board,
+  input,
+  id,
+  now,
+  seed,
+  wallet = null,
+  payouts = [],
+) {
   const { active, bests } = board;
   function finish(run) {
+    if (run.wallet && run.state.score > 0)
+      payouts.push({ wallet: run.wallet, cents: run.state.score });
     active.splice(active.indexOf(run), 1);
     const old = bests.find((r) => r.id === run.id && r.level === run.level);
     if (run.state.score && (!old || old.score < run.state.score)) {
@@ -52,6 +62,7 @@ export function change(board, input, id, now, seed) {
       id,
       name,
       level,
+      wallet,
       state: initial(),
       clock: flightClock(),
       cursor: 0,

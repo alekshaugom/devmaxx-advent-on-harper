@@ -2,9 +2,20 @@ import { readFile, writeFile, copyFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { format } from 'prettier';
 const root=resolve(import.meta.dirname,'..');
-const examples={1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard',8:'day-08-dispatch',9:'day-09-front-row',10:'day-10-river-atlas',11:'day-11-snowflake-factory',12:'day-12-premiere',13:'day-13-night-shift',14:'day-14-web-garden',15:'day-15-christmas-market',16:'day-16-workshop',17:'day-17-commonroom',18:'day-18-folio',19:'day-19-chimney-drop',20:'day-20-pulse',21:'day-21-north-pole',22:'day-22-drive'};
+const examples={1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard',8:'day-08-dispatch',9:'day-09-front-row',10:'day-10-river-atlas',11:'day-11-snowflake-factory',12:'day-12-premiere',13:'day-13-night-shift',14:'day-14-web-garden',15:'day-15-christmas-market',16:'day-16-workshop',17:'day-17-commonroom',18:'day-18-folio',19:'day-19-chimney-drop',20:'day-20-pulse',21:'day-21-north-pole',22:'day-22-drive',23:'day-23-store',24:'day-24-tracking'};
 // Excerpts are extracted from the deployed source, never maintained as parallel implementations.
 const specs={
+23:[
+ ['checkout','resources.js','Accept an order',null,null,'Use the browser wallet to check out. Record how long payment took once the transaction succeeds.','A timing error cannot undo a completed order.'],
+ ['retry','../day-15-christmas-market/lib/commerce.js','Prevent duplicate charges','export async function checkout','const locked','Compare the contents of the bag with the receipt already saved for this key.','Retrying the same checkout returns its original receipt. A different bag needs a new key.'],
+ ['commit','../day-15-christmas-market/lib/commerce.js','Pay for the whole bag','const locked','export function history','Lock inventory in a consistent order, check each item, then save the parcel and wallet together.','If any item fails, the transaction rolls back so you never pay for a partial bag.']
+],
+24:[
+ ['owner','resources.js','Find my packages','export class HolidayParcels','let times','Use the wallet cookie to find the orders this browser can view.','A shared tracking link only selects a parcel in your own list.'],
+ ['dispatch','resources.js','Remember dispatch','let times',null,'Save the first dispatch time for each tracking number in a private manifest.','Opening the page again or switching tabs keeps the same departure time.'],
+ ['history','../day-15-christmas-market/lib/commerce.js','Rebuild the timeline','export function history',null,'Compare server time with the five simulated milestones and look up returns.','Even if you close the page for two minutes, the delivery history catches up when you return.'],
+ ['schema','schema.graphql','Store the manifest',null,null,'Each wallet has a record of dispatch times in Harper.','Orders stay in the wallet while this table tracks the delivery simulation.']
+],
 22:[
  ['transfer','web/sync.js','Send missing chunks','export async function upload',null,'Ask Harper which 32 KiB pieces already exist before uploading bytes.','Retry the same file to reuse blocks that arrived before a disconnect.'],
  ['store','lib/drive.js','Store one copy','async function put','const usage','Check the content hash and count only new bytes against the shared quota.','A copied file can reuse its entire manifest.'],
@@ -197,4 +208,19 @@ export async function writeWalkthrough(day,dest){
  await writeFile(resolve(dest,'code.json'),JSON.stringify(data));
  if(day===12)await writeFile(resolve(dest,'code-booth.json'),JSON.stringify(await walkthroughData(day,'booth')));
  for(const file of ['code.js','code.css'])await copyFile(resolve(root,'hub/walkthrough',file),resolve(dest,file));
+}
+
+export async function linkWalkthrough(day,dir){
+ const pages=day===12?['index.html','premiere/index.html','booth/index.html']:['index.html'];
+ for(const path of pages){
+  const page=resolve(dir,path);
+  let html=await readFile(page,'utf8');
+  if(!html.includes('href="#code-walkthrough"')){
+    html=html.replace(/(Advent hub<\/a>)/,'$1<a href="#code-walkthrough">Explore the code</a>');
+    await writeFile(page,html);
+  }
+  if(!html.includes('data-code-walkthrough="'+day+'"') || !html.includes('href="#code-walkthrough"') || !html.includes('/code.js') || !html.includes('/code.css'))throw Error('Missing code walkthrough on Day '+day+' '+path);
+  const data=JSON.parse(await readFile(resolve(dir,html.includes('data-code-variant="booth"')?'code-booth.json':'code.json'),'utf8'));
+  if(!data.sections.length || data.sections.some(s=>!s.code||!s.summary||!s.why))throw Error('Incomplete code walkthrough on Day '+day);
+ }
 }

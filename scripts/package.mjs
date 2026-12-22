@@ -2,7 +2,7 @@ import { packageEncoder } from './day12-encoder-package.mjs';
 import { mkdir, copyFile, cp, rm, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { writeWalkthrough } from './code-walkthroughs.mjs';
+import { writeWalkthrough, linkWalkthrough } from './code-walkthroughs.mjs';
 import { prepareRiverRelease } from './day10-public-package.mjs';
 import { calendarDays, includedDay } from '../hub/calendar.js';
 const root = resolve(import.meta.dirname, '..');
@@ -11,6 +11,12 @@ export async function assembleHub({ archive = false } = {}) {
   const dest = resolve(root, 'dist/advent-hub');
   const days = JSON.parse(await readFile(resolve(root, 'hub/days.json'), 'utf8'));
   if (days.length !== 31 || days.some((day, i) => day.day !== i + 1 || !['published','planned','scheduled'].includes(day.status))) throw new Error('Calendar must contain 31 ordered days with valid publication states.');
+  // All four share a wallet, and links between them must work immediately.
+  for (const number of [15, 19, 23, 24]) {
+    const entry = days[number - 1];
+    if (!includedDay(entry) || !entry.example || entry.releaseOnDeploy !== true)
+      throw Error('Incomplete Santa & Co. release: missing Day ' + number);
+  }
   await rm(dest, { recursive: true, force: true });
   await mkdir(dest, { recursive: true });
   for (const file of ['package.json', 'package-lock.json', 'config.yaml', 'calendar.js', 'resources.js', 'security.js', 'session-routing.js', 'busy.js', 'runtime-audit.js', 'day03-input.js', 'day04-input.js']) await copyFile(resolve(root, 'hub', file), resolve(dest, file));
@@ -33,10 +39,24 @@ export async function assembleHub({ archive = false } = {}) {
     if (day.day === 4) {
       await copyFile(resolve(source,'lib/input.js'),resolve(dest,'day04-input.js'));
     }
-    await cp(resolve(source,'lib'), resolve(target,'lib'), { recursive: true });
+    if (![23,24].includes(day.day)) await cp(resolve(source,'lib'), resolve(target,'lib'), { recursive: true });
     await cp(resolve(source,'web'), resolve(dest,'web/day',String(day.day)), { recursive: true });
     if(day.day===4)await copyFile(resolve(source,'lib/input.js'),resolve(dest,'web/day/4/input.js'));
-    if([5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22].includes(day.day))await copyFile(resolve(root,'shared/daily-frame.css'),resolve(dest,'web/day',String(day.day),'frame.css'));
+    if([5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24].includes(day.day))await copyFile(resolve(root,'shared/daily-frame.css'),resolve(dest,'web/day',String(day.day),'frame.css'));
+    if (day.day === 18) {
+      const route = resolve(target, 'lib/routing.js');
+      await writeFile(route, (await readFile(route, 'utf8')).replace('../../day-20-pulse/lib/model.js','../../20/lib/model.js'));
+    }
+    if(day.day===23){
+      const page=resolve(dest,'web/day/23/index.html');
+      const market=await readFile(resolve(dest,'web/day/15/index.html'),'utf8');
+      const defs=market.slice(market.indexOf('<symbol id="art-house"'),market.lastIndexOf('</defs>'));
+      await writeFile(page,(await readFile(page,'utf8')).replace('<!--market-art-->','<svg class="symbol-library" aria-hidden="true"><defs>'+defs+'</defs></svg>'));
+    }
+    if(day.day===23 || day.day===24){
+      const route=resolve(target,'resources.js');
+      await writeFile(route,(await readFile(route,'utf8')).replaceAll('../day-15-christmas-market/', '../15/'));
+    }
     if(day.day===21){
       await writeFile(resolve(dest,'web/day/21/scene.js'), 'export * from "../16/isometric.js?v=dials1";\n');
       const shared = resolve(target,'lib/shared.js');
@@ -64,6 +84,7 @@ export async function assembleHub({ archive = false } = {}) {
       }
     }
     await writeWalkthrough(day.day,resolve(dest,'web/day',String(day.day)));
+    await linkWalkthrough(day.day,resolve(dest,'web/day',String(day.day)));
   }
   if (included.some(day=>day.day===21)) {
     const { workshopPages }=await import('./workshop-pages.mjs');
@@ -85,10 +106,12 @@ export async function assembleHub({ archive = false } = {}) {
   }
   // Instrument the assembled site only when Pulse itself ships.
   const pulse = included.some(day => day.day === 20);
+  const folioEvents = pulse && included.some(day=>day.day===18) &&
+    /export\s+(?:async\s+)?function\s+observeFolio|export\s+const\s+observeFolio/.test(await readFile(resolve(dest,'days/20/lib/collector.js'),'utf8'));
   await writeFile(resolve(dest,'observer.js'), pulse
-    ? "import { observe, observeFolio } from './days/20/lib/collector.js';\nexport { observe };\n"
-      + (included.some(day => day.day === 18)
-        ? "import { FolioLive } from './days/18/resources.js';\nFolioLive.onAction = observeFolio;\n" : "")
+    ? "import { observe } from './days/20/lib/collector.js';\nexport { observe };\n"
+      + (folioEvents
+        ? "import { observeFolio } from './days/20/lib/collector.js';\nimport { FolioLive } from './days/18/resources.js';\nFolioLive.onAction = observeFolio;\n" : "")
     : "export const observe = undefined;\n");
   if (pulse) {
     const { readdir } = await import('node:fs/promises');

@@ -1,0 +1,5 @@
+type HolidayTiming @table(database: "advent_day23") {
+  id: ID @primaryKey
+  duration: Float
+  gifts: Int
+}
