@@ -421,3 +421,34 @@ canvas {
     padding-bottom: 18px;
   }
 }
+.aim,
+.impact {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  border: 2px solid #ffeb91;
+  box-shadow:
+    0 0 0 1px #301648,
+    0 0 8px #fff3a6;
+  border-radius: 6px;
+}
+.impact {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  animation: ripple 0.42s ease-out forwards;
+}
+@keyframes ripple {
+  from {
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  to {
+    transform: translate(-50%, -50%) scale(2);
+    opacity: 0;
+  }
+}
+#cue {
+  max-width: 90%;
+  white-space: normal;
+  text-align: center;
+}

@@ -141,3 +141,75 @@ test("room resource commits simultaneous effects with a serialized table double"
   assert.equal((await api.post({ viewer, text: "!unknown" })).status, 422);
   assert.equal((await api.post({ viewer })).data.messages.length, 2);
 });
+
+import { launch } from "../examples/day-27-live/web/interact.js";
+test("flicks keep momentum through a stationary final event and a slow release still tosses", () => {
+  const start = { x: 70, y: 172, time: 10 },
+    p = { x: 110, y: 105, time: 65 };
+  const flick = launch(start, [start, p], { ...p, time: 76 });
+  assert.equal(flick.vx, 350);
+  assert.equal(flick.vy, -350);
+  assert.ok(launch(start, [start, p], { ...p, time: 500 }).vy < 0);
+  assert.ok(launch(start, [start], start).vy < 0);
+});
+
+test("all five moving elves, twelve windows and four doors stay clickable across a minute", async (t) => {
+  const hook = registerHooks({
+    resolve(spec, ctx, next) {
+      if (
+        spec === "./motion.js" &&
+        ctx.parentURL?.endsWith("/day-27-live/web/scene.js")
+      )
+        return {
+          shortCircuit: true,
+          url: new URL("../examples/day-27-live/lib/motion.js", import.meta.url)
+            .href,
+        };
+      return next(spec, ctx);
+    },
+  });
+  t.after(() => hook.deregister());
+  const { village } = await import("../examples/day-27-live/web/scene.js");
+  const context = {
+    fillRect() {},
+    createLinearGradient() {
+      return { addColorStop() {} };
+    },
+    save() {},
+    restore() {},
+    translate() {},
+    rotate() {},
+    scale() {},
+  };
+  const { draw, hit } = village({ getContext: () => context });
+  const room = initial();
+  for (let i = 0; i < 120; i++) {
+    const ms = 1798057800000 + 500 * i;
+    draw(ms, room);
+    for (const pad of [0, 5]) {
+      for (let j = 0; j < 5; j++) {
+        const p = elfPose(j, ms);
+        assert.equal(hit(p.x, p.y - 8, pad).key, "elf " + j);
+      }
+      for (const [j, [x, y, w]] of [
+        [40, 165, 44],
+        [105, 155, 35],
+        [250, 160, 48],
+        [320, 169, 41],
+      ].entries()) {
+        assert.equal(hit(x + 9, y - 12, pad).key, "window " + (2 * j + 1));
+        assert.equal(hit(x + w - 10, y - 12, pad).key, "window " + (2 * j + 2));
+        assert.equal(hit(x + w / 2, y - 7, pad).key, "door " + (j + 1));
+        assert.equal(
+          hit(x + w / 2, y - Math.floor(w * 0.56) - 3, pad).key,
+          "window " + (9 + j),
+        );
+      }
+    }
+  }
+  for (let j = 9; j <= 12; j++) {
+    const text = "window " + j;
+    assert.equal(update(room, { viewer, text }, 100).effects[text], 100);
+    assert.equal(update(room, { viewer, text }, 200).effects[text], undefined);
+  }
+});

@@ -60,7 +60,7 @@ const now = () => Date.now() + offset;
 const hint = preview
   ? "Local preview · Open this file in two tabs."
   : "Public room · Keep personal details private.";
-interact(canvas, $("tip"), hit, send, (drag) => {
+const track = interact(canvas, $("tip"), hit, send, (drag) => {
   held = drag;
   draw(now(), optimistic || state);
 });
@@ -232,6 +232,10 @@ function send(text) {
     $("notice").textContent = connected
       ? "Let the last few actions finish."
       : "Waiting for a connection…";
+    $("cue").textContent = $("notice").textContent;
+    $("cue").hidden = false;
+    clearTimeout(cueTimeout);
+    cueTimeout = setTimeout(() => ($("cue").hidden = true), 1600);
     return false;
   }
   let key;
@@ -277,6 +281,7 @@ form.onsubmit = async (e) => {
 function animate(time) {
   if (!paused && !$("live").hidden && time - frame >= 50) {
     draw(now(), optimistic || state);
+    track();
     frame = time;
   }
   requestAnimationFrame(animate);

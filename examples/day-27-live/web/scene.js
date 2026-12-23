@@ -13,10 +13,26 @@ export function village(canvas) {
   function target(key, label, x, y, w, h) {
     targets.push({ key, label, x, y, w, h });
   }
-  function hit(x, y) {
-    return targets.findLast(
-      (o) => x >= o.x && x <= o.x + o.w && y >= o.y && y <= o.y + o.h,
-    );
+  // Rank small targets by distance. Broad background regions are fallbacks.
+  function hit(x, y, padding = 0) {
+    let fallback,
+      closest,
+      best = Infinity;
+    for (const o of targets) {
+      const dx = Math.abs(x - o.x - o.w / 2),
+        dy = Math.abs(y - o.y - o.h / 2);
+      if (o.w > 22 || o.h > 25) {
+        if (dx <= o.w / 2 && dy <= o.h / 2) fallback = o;
+        continue;
+      }
+      if (dx > o.w / 2 + padding || dy > o.h / 2 + padding) continue;
+      const score = dx * dx + dy * dy;
+      if (score <= best) {
+        closest = o;
+        best = score;
+      }
+    }
+    return closest || fallback;
   }
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   function box(x, y, w, h, color) {
@@ -85,6 +101,17 @@ export function village(canvas) {
     box(x + w * 0.4, y - w, 2, w, gold);
     box(x - 1, y - w, w + 2, 2, gold);
   }
+  function shards(x, y, at) {
+    const age = Math.max(0, (clock - at) / 1000);
+    if (age > 0.8) return;
+    if (age < 0.14) star(x, y, 7, "#fffddd");
+    for (let j = 0; j < 15; j++) {
+      const dx = x + cos(j * 7) * age * 44,
+        dy = y - age * (18 + j * 4) + age * age * 100;
+      box(dx, dy, 2, 2, j % 2 ? ice : "#72e7ff");
+      box(dx + 1, dy - 1, 1, 1, ice);
+    }
+  }
   function house(x, y, w, col, t, id) {
     const h = floor(w * 0.56);
     const door = "door " + id,
@@ -123,8 +150,37 @@ export function village(canvas) {
           brown,
         );
     }
-    disc(x + w / 2, y - h - 3, 4, ink);
-    disc(x + w / 2, y - h - 3, 2, gold);
+    const attic = "window " + (8 + id),
+      ax = x + w / 2,
+      ay = y - h - 3;
+    const brokenAttic = effects[attic] != null;
+    target(
+      attic,
+      brokenAttic ? "Fix attic window" : "Break attic window",
+      ax - 6,
+      ay - 6,
+      12,
+      12,
+    );
+    disc(ax, ay, 5, ink);
+    disc(ax, ay, 4, brokenAttic || dark ? pine : gold);
+    if (brokenAttic) {
+      disc(ax, ay, 3, ink);
+      box(ax - 2, ay - 3, 1, 2, ice);
+      box(ax + 1, ay + 1, 1, 2, ice);
+      shards(ax, ay, effects[attic]);
+    } else {
+      box(ax, ay - 4, 1, 9, brown);
+      box(ax - 4, ay, 9, 1, brown);
+    }
+    target(
+      door,
+      open ? "Close door" : "Open door",
+      x + w / 2 - 5,
+      y - 15,
+      10,
+      16,
+    );
     box(x + w / 2 - 4, y - 14, 8, 14, ink);
     box(x + w / 2 - 3, y - 13, 6, 12, "#b54144");
     box(x + w / 2 + 1, y - 7, 1, 2, gold);
@@ -154,21 +210,12 @@ export function village(canvas) {
       box(x + offset - 1, y - 6, 10, 2, ice);
       if (dark) box(x + offset, y - 16, 8, 10, "#202443");
       if (broken) {
-        const age = (clock - effects[key]) / 1000;
         box(x + offset - 1, y - 17, 10, 11, ink);
         for (let j = 0; j < 5; j++) {
           box(x + offset + j * 2, y - 17, 1, [4, 2, 1, 3, 2][j], shade);
           box(x + offset + j * 2, y - 7 - (j % 3), 1, 1 + (j % 3), ice);
         }
-        if (age < 0.75)
-          for (let j = 0; j < 11; j++)
-            box(
-              x + offset + 4 + cos(j * 7) * age * 35,
-              y - 12 - age * (15 + j * 3) + age * age * 90,
-              2,
-              2,
-              ice,
-            );
+        shards(x + offset + 4, y - 12, effects[key]);
       }
     }
     for (let j = 0; j < w; j += 4)
@@ -389,17 +436,7 @@ export function village(canvas) {
       }
     }
     if (dark) box(0, 0, W, H, "#080824aa");
-    for (let i = 0; i < 5; i++) {
-      const pose = held?.id === i ? held : elfPose(i, ms, effects);
-      const { x, y, angle } = pose;
-      target("elf " + i, "Drag to throw elf " + (i + 1), x - 7, y - 18, 14, 20);
-      c.save();
-      c.translate(Math.floor(x), Math.floor(y) - 8);
-      c.rotate(angle);
-      elf(0, 8, t + i, i % 2 ? red : "#168766");
-      c.restore();
-    }
-    for (const x of [27, 148, 305, 372]) {
+    for (const x of [27, 158, 305, 372]) {
       box(x, 161, 2, 26, ink);
       target(
         dark ? "repair" : "blackout",
@@ -413,6 +450,31 @@ export function village(canvas) {
       box(x - 2, 156, 6, 8, ink);
       box(x - 1, 157, 4, 6, dark ? shade : gold);
       box(x - 3, 155, 8, 2, ink);
+    }
+    for (let i = 0; i < 5; i++) {
+      const pose = held?.id === i ? held : elfPose(i, ms, effects);
+      const { x, y, angle } = pose;
+      target(
+        "elf " + i,
+        "Toss elf " + (i + 1) + " · Tap or drag",
+        x - 9,
+        y - 19,
+        18,
+        22,
+      );
+      if (held?.id === i) {
+        const launch = { ["throw " + (i + 1)]: { ...held, at: ms } };
+        for (let step = 1; step <= 10; step++) {
+          const p = elfPose(i, ms + step * 58, launch);
+          disc(Math.round(p.x), Math.round(p.y) - 8, 1, ink);
+          box(p.x, p.y - 8, 2, 2, gold);
+        }
+      }
+      c.save();
+      c.translate(Math.floor(x), Math.floor(y) - 8);
+      c.rotate(angle);
+      elf(0, 8, t + i, i % 2 ? red : "#168766");
+      c.restore();
     }
     for (const x of [1, 18, 392, 409]) fir(x, 227, 70 + rand() * 32);
     const speed = active("boost") ? 3 : 1;

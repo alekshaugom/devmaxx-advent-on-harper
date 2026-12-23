@@ -16,7 +16,7 @@ export const commands = [
 export function commandFor(text) {
   const key = text.trim().toLowerCase().replace(/^!/, "");
   if (key === "blizzard hard" || key === "snow") return "blizzard";
-  if (/^(door [1-4]|window [1-8])$/.test(key)) return key;
+  if (/^(door [1-4]|window (?:[1-9]|1[0-2]))$/.test(key)) return key;
   if (key.startsWith("throw ")) {
     const [id, x = 200, y = 115, vx = 90, vy = -150, ...rest] = key
       .slice(6)
@@ -80,7 +80,7 @@ export function apply(room, key, now) {
 export function elfPose(i, ms, effects = {}) {
   const t = ms / 1000;
   const homeX = 60 + i * 70 + 18 * Math.sin(t * 0.7 + i),
-    homeY = 178 + 8 * Math.sin(i * 4 + t * 0.3);
+    homeY = 183 + 2 * Math.sin(i * 4 + t * 0.3);
   const flight = effects["throw " + (i + 1)];
   const age = (ms - flight?.at) / 1000;
   if (age >= 0 && age < 5) {
