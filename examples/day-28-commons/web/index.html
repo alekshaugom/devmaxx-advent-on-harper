@@ -21,6 +21,8 @@
     <meta name="twitter:description" content="What should we build? Design a snowy village together, spend Santa Bucks and watch elves explore your streets." />
     <meta name="twitter:image" content="https://2026.devmaxx-advent.harperfabric.com/day/28/social-preview-v1.jpg" />
     <meta name="twitter:image:alt" content="Santa and an elf place a tiny cottage in a snowy model village." />
+    <link rel="stylesheet" href="/day/28/code.css" />
+    <script defer src="/day/28/code.js"></script>
     <link rel="stylesheet" href="./style.css" />
     <script type="module" src="./app.js"></script>
   </head>
@@ -72,9 +74,14 @@
       </nav>
       <div id="notice" role="status"></div>
     </footer>
+    <dialog id="walkthrough" aria-label="Village source walkthrough">
+      <form method="dialog"><button>Close ✕</button></form>
+      <div id="code-walkthrough" class="cw" data-code-walkthrough="28"></div>
+    </dialog>
     <dialog id="panel">
       <button id="close" aria-label="Close">×</button>
       <div id="content"></div>
+      <a id="source" hidden href="#code-walkthrough">Explore the code</a>
     </dialog>
     <div id="toast" hidden role="alert"></div>
   </body>

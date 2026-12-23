@@ -64,6 +64,7 @@ async function api(action, extra = {}) {
   return v;
 }
 function show(title, body) {
+  $("source").hidden = true;
   stopGeneration();
   content.innerHTML =
     "<h2>" + title + "</h2>" + body + '<div id="feedback" role="alert"></div>';
@@ -646,34 +647,15 @@ function connectMcp() {
 bind("about", () => {
   show(
     "One shared island",
-    '<p>Tap snow to build, or choose Build and place an object. Drag to pan. Tap existing buildings to move or remove them. Every plan gets a price before you approve it.</p><h3>Room for everyone</h3><p>400 tiles. Up to 80 tile edits per wallet in 24 hours, including AI plans. Moving counts both footprints. Other players can change your work after 12 hours. The big tree stays. Across the village, at most 80 tiles of other people’s property can be relocated or removed in 24 hours. Earn Santa Bucks by playing Chimney Drop from your wallet.</p><h3>How does AI work?</h3><p>Harper supports <a href="https://docs.harper.fast/reference/v5/models/overview">native AI models</a> and <a href="https://docs.harper.fast/reference/v5/mcp/overview">MCP</a>. Copy the map to your chat, connect via MCP or use your own API key for a direct request from this browser. Surprise me creates a layout in this browser without calling a model. A dedicated Harper resource serves only village tools. Harper checks every plan and saves the wallet and village together.</p><p><a href="https://www.devmaxx.dev/advent/day/28">Day 28 challenge ↗</a></p>' +
-      button("source", "Explore the code"),
+    '<p>Tap snow to build, or choose Build and place an object. Drag to pan. Tap existing buildings to move or remove them. Every plan gets a price before you approve it.</p><h3>Room for everyone</h3><p>400 tiles. Up to 80 tile edits per wallet in 24 hours, including AI plans. Moving counts both footprints. Other players can change your work after 12 hours. The big tree stays. Across the village, at most 80 tiles of other people’s property can be relocated or removed in 24 hours. Earn Santa Bucks by playing Chimney Drop from your wallet.</p><h3>How does AI work?</h3><p>Harper supports <a href="https://docs.harper.fast/reference/v5/models/overview">native AI models</a> and <a href="https://docs.harper.fast/reference/v5/mcp/overview">MCP</a>. Copy the map to your chat, connect via MCP or use your own API key for a direct request from this browser. Surprise me creates a layout in this browser without calling a model. A dedicated Harper resource serves only village tools. Harper checks every plan and saves the wallet and village together.</p><p><a href="https://www.devmaxx.dev/advent/day/28">Day 28 challenge ↗</a></p>',
   );
-
-  bind("source", async () => {
-    const { sections } = await (await fetch("./code.json")).json();
-    show(
-      "Inside the village",
-      sections
-        .map(
-          (s) =>
-            "<details><summary>" +
-            s.title +
-            "</summary><p>" +
-            s.summary +
-            " " +
-            s.why +
-            "</p><small>" +
-            s.file +
-            "</small><pre></pre></details>",
-        )
-        .join(""),
-    );
-    content
-      .querySelectorAll("pre")
-      .forEach((el, i) => (el.textContent = sections[i].code));
-  });
+  $("source").hidden = false;
 });
+$("source").onclick = (event) => {
+  event.preventDefault();
+  panel.close();
+  $("walkthrough").showModal();
+};
 for (const id of ["bank", "history", "build", "connect", "surprise"])
   $(id).disabled = true;
 sync();

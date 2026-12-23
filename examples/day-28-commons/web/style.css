@@ -656,3 +656,10 @@ textarea {
 .earn:is(:hover, :focus-visible) .play {
   background: #ffe9af;
 }
+
+#walkthrough {
+  width: min(1100px, 96vw);
+}
+#walkthrough .cw {
+  margin: 12px 0;
+}
