@@ -20,6 +20,7 @@ const specs={
  ['refresh','lib/settle.js','Check for changes',"if (q.action === 'view')",'const row = await Exchange.lock','A visible tab checks every ten seconds. Compare both the book sequence and the wallet revision.','When both match, the server skips loading the book and returns a short reply. Pulse counts these checks separately from orders.'],
  ['cash','lib/settle.js','Read the bank entry','export function postCash','const parse =','New bids reserve Santa Bucks. A fill paid from that reserve has no second debit.','A sale credits the wallet. Canceling an open bid returns the unused reserve to the same wallet.'],
  ['write','lib/settle.js','Settle with Santa’s Bank','const row = await Exchange.lock',null,'Lock the book and bank wallets in the same transaction.','A resting buy holds cash outside the spendable balance. A sale credits the seller directly.'],
+ ['route','lib/routing.js','Route to one writer','export async function routeMarket',null,'West sends the validated order and wallet cookie to Central. Only Central updates the shared book.','The order book and daily cache lock locally on the writer. Wallet locks still coordinate with the other banking apps across regions.'],
  ['prices','lib/prices.js','Cache daily closes','export async function prices',null,'One request obtains six closing prices.','Keep the previous complete date if the feed is unavailable.']
 ],
 28:[

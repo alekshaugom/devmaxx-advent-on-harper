@@ -54,7 +54,9 @@ async function save(row, value) {
   row.update({ payload: JSON.stringify(value) });
   await row.save();
 }
-const lock = { timeout: 5000 };
+// The market has one writer. Wallets remain shared across all bank apps.
+const lock = { scope: "node", timeout: 5000 };
+const walletLock = { timeout: 5000 };
 export async function settle(
   { transaction, Wallet, Exchange, audit },
   id,
@@ -93,7 +95,7 @@ export async function settle(
     const market = parse(row) || initial(now, rows);
     if (market.date > rows.at(-1)[0])
       throw new RangeError("Updating prices. Retry shortly.");
-    const walletRow = await Wallet.lock(id, lock);
+    const walletRow = await Wallet.lock(id, walletLock);
     const wallet = parse(walletRow);
     if (!wallet) throw new RangeError("Open Santa’s Bank first.");
     if (!market.users[id]) command(market, id, { action: "view" }, now);
@@ -148,7 +150,7 @@ export async function settle(
       const fills = user.sessionFills;
       delete user.sessionFills;
       if (!delta && !fills.length) continue;
-      const target = owner === id ? walletRow : await Wallet.lock(owner, lock);
+      const target = owner === id ? walletRow : await Wallet.lock(owner, walletLock);
       const w = owner === id ? wallet : parse(target);
       postCash(w, delta, now, audit, fills, owner === id ? ticker : "");
       await save(target, w);

@@ -321,3 +321,40 @@ test("Day 29 opens directly, then joins the calendar at Denver midnight", async 
   for (const tag of ["og:image", "twitter:image"])
     assert.ok(html.includes(`"${tag}" content="https://2026.devmaxx-advent.harperfabric.com/day/29/social-preview-v1.jpg"`));
 });
+
+test("Only Central owns the Fabric book and West relays only the wallet cookie", async () => {
+  const { routeMarket } = await import("../examples/day-29-exchange/lib/routing.js");
+  const { primary, secondary } = await import("../shared/session-owner.js");
+  const cookie = "christmas_wallet=" + "a".repeat(48);
+  const headers = new Headers({cookie:"unrelated=abc; "+cookie+"; extra=private"});
+  const q = {action:"view"};
+  assert.equal(await routeMarket(primary,headers,q),null);
+  assert.equal(await routeMarket("advent-local",headers,q),null);
+  let calls = 0;
+  const relay = async (url,options) => {
+    calls++;
+    assert.equal(url,"https://"+primary+"/day/29/api/market");
+    assert.equal(options.headers.cookie,cookie);
+    assert.equal(options.headers.origin,"https://"+primary);
+    assert.equal(options.redirect,"error");
+    assert.deepEqual(JSON.parse(options.body),q);
+    return Response.json({unchanged:true});
+  };
+  const result = await routeMarket(secondary,headers,q,relay);
+  assert.equal(result.headers["x-pulse-peer"],primary);
+  assert.equal(result.data.unchanged,true);
+  await assert.rejects(routeMarket("unknown",headers,q,relay));
+  headers.set("x-advent-relay","1");
+  await assert.rejects(routeMarket(secondary,headers,q,relay));
+  assert.equal(calls,1);
+});
+
+test("An unavailable daily refresh lock keeps the cached price series", async () => {
+  const store = table();
+  store.lock = (_,options) => {
+    assert.equal(options.scope,"node");
+    throw Error("busy");
+  };
+  const data = await prices(store,(_,f)=>f(),Date.now(),()=>assert.fail("no claim"));
+  assert.deepEqual(data,seed);
+});

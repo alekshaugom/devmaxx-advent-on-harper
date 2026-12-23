@@ -266,7 +266,7 @@ export function installSecurity(server, observe, schedule) {
         || (await forwardNight(request,server.hostname,relay))
         || (await forwardBooth(request,server.hostname,relay))
         || await next(request);
-      if (path === '/day/28/api/town' || path === '/day/28/mcp' || path === '/day/27/api/room' || path === '/day/18/api/sync' || path === '/day/22/api/sync') {
+      if (path === '/day/29/api/market' || path === '/day/28/api/town' || path === '/day/28/mcp' || path === '/day/27/api/room' || path === '/day/18/api/sync' || path === '/day/22/api/sync') {
         const headers = response?.headers;
         peer = headers?.get?.('x-pulse-peer') ?? headers?.['x-pulse-peer'];
       }

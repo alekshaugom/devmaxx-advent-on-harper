@@ -59,16 +59,16 @@ export async function prices(table, transaction, now, load = fetch) {
     row.update({ payload: JSON.stringify(data) });
     await row.save();
   };
-  const claimed = await transaction({}, async () => {
-    const row = await table.lock(key, { timeout: 3000 });
-    cached = unpack(row);
-    if (cached.period >= period) return false;
-    cached.period = period;
-    await save(row, cached);
-    return true;
-  });
-  if (!claimed) return cached.rows;
   try {
+    const claimed = await transaction({}, async () => {
+      const row = await table.lock(key, { scope: "node", timeout: 3000 });
+      cached = unpack(row);
+      if (cached.period >= period) return false;
+      cached.period = period;
+      await save(row, cached);
+      return true;
+    });
+    if (!claimed) return cached.rows;
     const response = await load(feed, {
       signal: AbortSignal.timeout(4500),
       redirect: "error",
@@ -77,7 +77,7 @@ export async function prices(table, transaction, now, load = fetch) {
     const close = parseCloses(await response.json(), now);
     if (close[0] > cached.rows.at(-1)[0])
       await transaction({}, async () => {
-        const row = await table.lock(key, { timeout: 3000 });
+        const row = await table.lock(key, { scope: "node", timeout: 3000 });
         const current = unpack(row);
         current.rows = append(current.rows, close);
         await save(row, current);
