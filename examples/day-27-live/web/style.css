@@ -1,0 +1,423 @@
+body {
+  min-height: 100vh;
+}
+.top {
+  min-height: 72px;
+  padding-block: 18px;
+}
+.mast,
+.line,
+.hud,
+#react,
+form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mast,
+.line {
+  justify-content: space-between;
+}
+.mast {
+  padding: 34px 0 24px;
+}
+small,
+#alias,
+#bearing,
+.hud {
+  font: 12px var(--mono);
+  color: var(--mint);
+}
+small {
+  letter-spacing: 2px;
+  font-size: 11px;
+}
+h1 {
+  font:
+    500 clamp(44px, 5vw, 68px)/1.1 Ubuntu,
+    system-ui,
+    sans-serif;
+  letter-spacing: -2.5px;
+  margin: 8px 0;
+}
+em {
+  font-style: normal;
+  color: var(--mint);
+}
+p {
+  color: #c4b8d2;
+  line-height: 1.6;
+  margin: 5px 0;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+  background: #352944;
+  border: 1px solid #5d496e;
+  border-radius: 9px;
+  padding: 11px 15px;
+  min-width: 0;
+}
+button,
+select {
+  cursor: pointer;
+}
+button:hover,
+button[aria-pressed="true"],
+button.primary {
+  background: var(--mint);
+  border-color: var(--mint);
+  color: #142738;
+}
+button.primary {
+  font-weight: 600;
+}
+#live {
+  display: grid;
+  grid-template-columns: minmax(0, 2.45fr) minmax(300px, 1fr);
+  gap: 18px;
+}
+.stage,
+#live aside {
+  border: 1px solid #4c3a5f;
+  background: #20192e;
+  overflow: hidden;
+  border-radius: 16px;
+}
+.screen {
+  position: relative;
+  overflow: hidden;
+  background: #111337;
+}
+canvas {
+  display: block;
+  width: 100%;
+  image-rendering: pixelated;
+}
+.hud,
+#pause {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  color: white;
+}
+.hud > *,
+#pause {
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #100e25c9;
+}
+#status {
+  background: #cb2554;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+#pause {
+  left: auto;
+  right: 14px;
+  border: 0;
+  color: white;
+}
+.console,
+.composer,
+#live aside > .line {
+  padding: 18px;
+}
+h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+#actions {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+#actions button {
+  padding: 9px 3px;
+  font: 13px var(--mono);
+}
+#actions b {
+  display: block;
+  font-size: 18px;
+  margin-bottom: 3px;
+}
+#result,
+#notice,
+#alias {
+  font-size: 12px;
+}
+#result {
+  margin: 12px 0 0;
+}
+#live aside {
+  display: flex;
+  flex-direction: column;
+}
+#live aside > .line {
+  border-bottom: 1px solid var(--line);
+}
+#feed {
+  height: 0;
+  flex: 1;
+  overflow: auto;
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+.guide {
+  background: #342946;
+  border-left: 3px solid var(--mint);
+  padding: 14px;
+  border-radius: 5px;
+  font-size: 13px;
+}
+.guide b,
+code {
+  color: var(--mint);
+}
+#history div {
+  padding: 7px 0;
+  line-height: 1.5;
+}
+#history b {
+  margin-right: 8px;
+  color: #ffaecd;
+}
+#history .system {
+  color: var(--mint);
+  font-size: 13px;
+}
+.composer {
+  border-top: 1px solid var(--line);
+}
+#react {
+  justify-content: space-between;
+  margin-bottom: 12px;
+  gap: 4px;
+}
+#react button {
+  font-size: 18px;
+  padding: 5px 8px;
+  background: none;
+  border-color: transparent;
+}
+#react button:hover {
+  border-color: var(--mint);
+}
+form input {
+  flex: 1;
+  background: #130f21;
+}
+#notice {
+  margin-top: 9px;
+  color: #c8b9d5;
+  min-height: 2.6em;
+}
+#floats {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#floats span {
+  position: absolute;
+  bottom: 0;
+  font-size: 32px;
+  animation: float 2s ease-out forwards;
+}
+@keyframes float {
+  to {
+    transform: translateY(-200px) rotate(20deg);
+    opacity: 0;
+  }
+}
+@media (max-width: 900px) {
+  #live {
+    grid-template-columns: 1fr;
+  }
+  #live aside {
+    height: 430px;
+  }
+  .mast {
+    flex-wrap: wrap;
+  }
+  .top {
+    min-height: 0;
+  }
+  .day-main,
+  .top {
+    padding-inline: 16px;
+  }
+}
+@media (max-width: 560px) {
+  #actions {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  #actions b {
+    display: inline;
+    font-size: 14px;
+    margin-right: 6px;
+  }
+  .mast {
+    padding: 20px 0 8px;
+  }
+  .console {
+    padding: 14px;
+  }
+  .hud,
+  #pause {
+    top: 8px;
+    font-size: 10px;
+  }
+  .hud {
+    left: 8px;
+  }
+  #pause {
+    right: 8px;
+  }
+}
+@media (min-width: 901px) and (max-height: 940px) {
+  .mast {
+    padding: 16px 0 8px;
+  }
+  .mast h1 {
+    font-size: 44px;
+    margin: 3px 0;
+  }
+  .top {
+    min-height: 54px;
+    padding-block: 12px;
+  }
+  .day-main,
+  .top {
+    max-width: clamp(990px, 139vh, 1280px);
+  }
+  .console {
+    padding: 13px 16px;
+  }
+  #actions button {
+    padding: 6px 2px;
+  }
+}
+
+#actions {
+  margin-top: 12px;
+}
+#actions button.active {
+  background: var(--mint);
+  color: #102636;
+  border-color: var(--mint);
+}
+#actions button:active {
+  transform: translateY(2px);
+}
+#cue {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 12px;
+  color: white;
+  background: #181023eb;
+  font-weight: 500;
+  padding: 9px 16px;
+  border: 1px solid #fff6;
+  border-radius: 30px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#result {
+  color: var(--mint);
+}
+
+#source {
+  margin: 36px 0 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+#source > h2 {
+  font-size: 26px;
+}
+#source .cw {
+  margin-top: 18px;
+  padding-top: 16px;
+}
+#live aside {
+  min-height: 0;
+  contain: size;
+  max-height: calc(100dvh - 32px);
+  position: sticky;
+  top: 16px;
+}
+#feed {
+  min-height: 0;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+#actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 43px;
+  font:
+    500 13px Ubuntu,
+    system-ui,
+    sans-serif;
+}
+#actions b {
+  margin: 0;
+  font-size: 16px;
+}
+canvas {
+  touch-action: none;
+  cursor: pointer;
+  user-select: none;
+}
+.hud,
+#tip {
+  pointer-events: none;
+}
+#tip {
+  position: absolute;
+  background: #170e29ed;
+  color: white;
+  padding: 5px 9px;
+  font-size: 12px;
+  border-radius: 6px;
+  transform: translate(-50%, -100%);
+  white-space: nowrap;
+}
+#result {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 900px) {
+  #live aside {
+    position: static;
+    height: min(440px, 78dvh);
+  }
+}
+@media (max-width: 1060px) {
+  #actions button {
+    font-size: 12px;
+    gap: 3px;
+  }
+  #actions b {
+    font-size: 13px;
+  }
+}
+@media (max-width: 600px) {
+  #actions {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  #cue {
+    top: 25%;
+    font-size: 12px;
+    padding: 6px 12px;
+  }
+  .mast {
+    padding-bottom: 18px;
+  }
+}

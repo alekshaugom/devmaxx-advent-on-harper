@@ -2,9 +2,16 @@ import { readFile, writeFile, copyFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { format } from 'prettier';
 const root=resolve(import.meta.dirname,'..');
-const examples={25:'day-25-blackbox',1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard',8:'day-08-dispatch',9:'day-09-front-row',10:'day-10-river-atlas',11:'day-11-snowflake-factory',12:'day-12-premiere',13:'day-13-night-shift',14:'day-14-web-garden',15:'day-15-christmas-market',16:'day-16-workshop',17:'day-17-commonroom',18:'day-18-folio',19:'day-19-chimney-drop',20:'day-20-pulse',21:'day-21-north-pole',22:'day-22-drive',23:'day-23-store',24:'day-24-tracking'};
+const examples={27:'day-27-live',25:'day-25-blackbox',1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard',8:'day-08-dispatch',9:'day-09-front-row',10:'day-10-river-atlas',11:'day-11-snowflake-factory',12:'day-12-premiere',13:'day-13-night-shift',14:'day-14-web-garden',15:'day-15-christmas-market',16:'day-16-workshop',17:'day-17-commonroom',18:'day-18-folio',19:'day-19-chimney-drop',20:'day-20-pulse',21:'day-21-north-pole',22:'day-22-drive',23:'day-23-store',24:'day-24-tracking'};
 // Excerpts are extracted from the deployed source, never maintained as parallel implementations.
 const specs={
+27:[
+ ['action','lib/room.js','Turn chat into action','export function update',null,'Each accepted command changes the shared scene immediately.','Text and controls use the same ordered message log.'],
+ ['motion','lib/motion.js','Stack effects without moving the sleigh off course',null,null,'Each effect keeps its own start time. Turning preserves the current position.','A viewer joining mid-storm sees the remaining seconds of the same blizzard.'],
+ ['write','resources.js','Serialize the room','export class VillageRoom','export class VillageEvents','One node owns the ordered chat log and the shared effects.','One hot record makes this a small-room demo.'],
+ ['push','resources.js','Notify connected viewers','export class VillageEvents',null,'Harper subscriptions signal that the room changed.','Each browser coalesces signals and fetches the latest snapshot. Periodic reads repair missed signals.'],
+ ['gesture','web/interact.js','Throw an elf',null,null,'Translate a mouse or finger gesture into village coordinates.','One release position and velocity let every browser replay the same throw without streaming every pointer movement.']
+],
 25:[
  ['payment','web/cases.js','Detect failed purchases','export function routePayment','export function lanesAfterChange','Compare device health with successful purchases.','A backup only helps if traffic reaches it.'],
  ['capacity','web/cases.js','Protect capacity','export function lanesAfterChange','export function acceptSale','Check the size of a maintenance request before taking lanes offline.','A single change can affect every waiting shopper.'],

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>North Pole Live · Day 27 · Advent on Harper</title>
+    <meta name="description" content="Who tossed the elf? Join the live chat, steer Santa and cause a little chaos in a shared pixel-art village." />
+    <link rel="canonical" href="https://2026.devmaxx-advent.harperfabric.com/day/27/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Advent on Harper" />
+    <meta property="og:title" content="North Pole Live · Day 27 · Advent on Harper" />
+    <meta property="og:description" content="Who tossed the elf? Join the live chat, steer Santa and cause a little chaos in a shared pixel-art village." />
+    <meta property="og:url" content="https://2026.devmaxx-advent.harperfabric.com/day/27/" />
+    <meta property="og:image" content="https://2026.devmaxx-advent.harperfabric.com/day/27/social-preview-v1.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1733" />
+    <meta property="og:image:height" content="907" />
+    <meta property="og:image:alt" content="A delighted elf flies above a snowy village and toy train as Santa laughs." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="North Pole Live · Day 27 · Advent on Harper" />
+    <meta name="twitter:description" content="Who tossed the elf? Join the live chat, steer Santa and cause a little chaos in a shared pixel-art village." />
+    <meta name="twitter:image" content="https://2026.devmaxx-advent.harperfabric.com/day/27/social-preview-v1.jpg" />
+    <meta name="twitter:image:alt" content="A delighted elf flies above a snowy village and toy train as Santa laughs." />
+    <link rel="stylesheet" href="/day/27/frame.css" />
+    <link rel="stylesheet" href="/day/27/code.css" />
+    <link rel="stylesheet" href="/day/27/style.css" />
+    <script type="module" src="/day/27/app.js"></script>
+    <script defer src="/day/27/code.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="top">
+        <div class="brand">
+          Advent on <a href="https://www.harper.fast/">Harper</a>
+        </div>
+        <div class="page-links">
+          <a href="/">Advent hub</a><a href="#code-walkthrough">Explore the code</a
+          ><a href="https://www.devmaxx.dev/advent/day/27"
+            >DevMax Challenge ↗</a
+          >
+        </div>
+      </nav>
+    </header>
+    <main class="day-main">
+      <div class="mast">
+        <div>
+          <small>DAY 27　 /　 LIVE STREAM CHAT</small>
+          <h1>North Pole <em>Live</em></h1>
+          <p>
+            Drag and toss an elf, knock the train off its tracks or shake the
+            tree. Everyone sees it live.
+          </p>
+        </div>
+        <button id="share">↗　Copy room link</button>
+      </div>
+      <section id="live">
+        <div class="stage">
+          <div class="screen">
+            <canvas
+              width="400"
+              height="225"
+              aria-label="Santa and his reindeer fly above a snowy village and a moving train."
+            ></canvas>
+            <div class="hud">
+              <b id="status">Joining</b><span id="watching"></span>
+            </div>
+            <button id="pause" aria-label="Pause animation">Ⅱ</button>
+            <div id="tip" hidden></div>
+            <div id="floats"></div>
+            <div id="cue" hidden></div>
+          </div>
+          <div class="console">
+            <div class="line">
+              <h2>Village controls</h2>
+              <span id="bearing"></span>
+            </div>
+            <div id="actions"></div>
+            <p id="result" aria-live="polite">
+              Tap a control to change the scene instantly.
+            </p>
+          </div>
+        </div>
+        <aside>
+          <div class="line">
+            <h2>Live chat</h2>
+            <span id="alias"></span>
+          </div>
+          <div id="feed" role="log" aria-label="Live chat">
+            <div class="guide">
+              <b>★　Village guide</b>
+              <p>
+                Tap a door or window, grab an elf, or click the sky for
+                fireworks. Use <code>Repair</code> to put the village back
+                together.
+              </p>
+            </div>
+            <div id="history"></div>
+          </div>
+          <div class="composer">
+            <div id="react"></div>
+            <form>
+              <input
+                aria-label="Message"
+                placeholder="Say something…"
+                maxlength="140"
+                required
+                autocomplete="off"
+              /><button class="primary">Send</button>
+            </form>
+            <div id="notice" role="status">
+              Public room · Keep personal details private.
+            </div>
+          </div>
+        </aside>
+      </section>
+      <section id="source">
+        <h2>Under the hood</h2>
+        <p>
+          Harper stores messages and actions in one ordered room. Each browser
+          draws the village from the same clock and shared effects. Rejoining
+          fetches up to 60 recent messages from the last ten minutes.
+        </p>
+        <div class="cw" data-code-walkthrough="27" id="code-walkthrough"></div>
+      </section>
+    </main>
+  </body>
+</html>

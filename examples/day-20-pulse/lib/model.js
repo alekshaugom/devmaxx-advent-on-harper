@@ -112,6 +112,8 @@ export function classify(path, method, action, sourceDay) {
   }
   if (method !== "POST" || !tail.startsWith("api/") || action === "heartbeat")
     return;
+  if (day === 27 && tail === "api/room")
+    return action === "send" ? [27, "Send village message or action"] : undefined;
   // Ignore Folio polling and intermediate score updates.
   if (
     ((day === 18 || day === 22) && tail === "api/sync") ||

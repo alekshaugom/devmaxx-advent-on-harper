@@ -42,7 +42,7 @@ export async function assembleHub({ archive = false } = {}) {
     if (![23,24].includes(day.day)) await cp(resolve(source,'lib'), resolve(target,'lib'), { recursive: true });
     await cp(resolve(source,'web'), resolve(dest,'web/day',String(day.day)), { recursive: true });
     if(day.day===4)await copyFile(resolve(source,'lib/input.js'),resolve(dest,'web/day/4/input.js'));
-    if([5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25].includes(day.day))await copyFile(resolve(root,'shared/daily-frame.css'),resolve(dest,'web/day',String(day.day),'frame.css'));
+    if([5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,27].includes(day.day))await copyFile(resolve(root,'shared/daily-frame.css'),resolve(dest,'web/day',String(day.day),'frame.css'));
     if (day.day === 18) {
       const route = resolve(target, 'lib/routing.js');
       await writeFile(route, (await readFile(route, 'utf8')).replace('../../day-20-pulse/lib/model.js','../../20/lib/model.js'));
@@ -62,6 +62,7 @@ export async function assembleHub({ archive = false } = {}) {
       const shared = resolve(target,'lib/shared.js');
       await writeFile(shared,(await readFile(shared,'utf8')).replace('../../day-16-workshop/web/', '../../../web/day/16/').replace('../../day-16-workshop/lib/', '../../16/lib/'));
     }
+    if(day.day===27)await copyFile(resolve(source,'lib/motion.js'),resolve(dest,'web/day/27/motion.js'));
     if(day.day===22)for(const file of ['bytes.js','reasons.js','names.js'])await copyFile(resolve(source,'lib',file),resolve(dest,'web/day/22',file));
     if(day.day===19)await copyFile(resolve(source,'lib/game.js'),resolve(dest,'web/day/19/game.js'));
     if(day.day===18)await (await import('./folio-build.mjs')).buildFolio(source,dest);
@@ -116,6 +117,10 @@ export async function assembleHub({ archive = false } = {}) {
   if (pulse) {
     const { readdir } = await import('node:fs/promises');
     const pages = resolve(dest, 'web/day');
+    // Pulse can filter traffic for scheduled direct links before their tiles unlock.
+    const direct = included.filter(d=>d.status==='scheduled' && d.directAccess===true).map(d=>d.day);
+    const dashboard = resolve(pages,'20/index.html');
+    await writeFile(dashboard,(await readFile(dashboard,'utf8')).replace('<html ', '<html data-direct-days="'+direct.join(',')+'" '));
     for (const file of await readdir(pages, {recursive:true})) {
       if (!file.endsWith('index.html') || file.startsWith('20/')) continue;
       const page = resolve(pages, file);

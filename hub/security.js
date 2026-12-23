@@ -64,6 +64,8 @@ for(const file of ['', '/', '/index.html', '/app.js', '/style.css', '/frame.css'
 for(const file of ['', '/', '/index.html', '/app.js', '/model.js', '/scene.js', '/floor-controls.js', '/style.css', '/frame.css', '/code.js', '/code.css', '/code.json'])staticPaths.add('/day/16'+file);
 for(const file of ['', '/', '/index.html', '/app.js', '/game.js', '/assets/social-preview-v1.png', '/frame.css', '/code.js', '/code.css', '/code.json', '/scene.js', '/style.css', '/press-start-2p-latin-400-normal.woff2', '/space-grotesk-latin-400-normal.woff2', '/space-grotesk-latin-700-normal.woff2'])staticPaths.add('/day/19'+file);
 export function requestClass(request) {
+  if(request.pathname.startsWith('/day/27/api/'))return 'village';
+  if(request.pathname.startsWith('/day/27/'))return 'static';
   if (['GET','HEAD'].includes(request.method) && request.pathname.startsWith('/day/25/'))
     return request.pathname.startsWith('/day/25/api/') ? 'read' : 'static';
   if(request.pathname==='/day/23/api/checkout')return 'marketWrite';
@@ -115,6 +117,7 @@ export function requestClass(request) {
 export function installSecurity(server, observe, schedule) {
   // Separate counters and concurrency pools: browsing cannot consume write capacity.
   const policies = {
+    village:{admit:createLimiter({clientLimit:240,totalLimit:1800}),active:0,concurrent:32,label:'village requests'},
     driveSync:{admit:createLimiter({clientLimit:180,totalLimit:1200}),active:0,concurrent:24,label:'drive requests'},
     chimneyWrite:{admit:createLimiter({clientLimit:600,totalLimit:4800}),active:0,concurrent:32,label:'Chimney Drop actions'},
     folioSync:{admit:createLimiter({clientLimit:3600,totalLimit:24000}),active:0,concurrent:64,label:'document syncs'},
@@ -193,7 +196,7 @@ export function installSecurity(server, observe, schedule) {
           const bytes=await boundedBody(original,maxBody,booth?20000:5000);
           let parsed;try {parsed=JSON.parse(bytes.toString('utf8'));}catch{return reply(400,'Provide valid JSON.');}
           let clean;
-          if(path==='/day/24/api/parcels' || path==='/day/23/api/checkout' || path==='/day/22/api/sync' || path==='/day/19/api/play' || path==='/day/18/api/sync' || path==='/day/17/api/partitions' || path.startsWith('/day/21/api/') || path.startsWith('/day/20/api/') || path.startsWith('/day/16/api/') || path.startsWith('/day/15/api/') || path.startsWith('/day/14/api/') || path.startsWith('/day/13/api/') || path.startsWith('/day/12/api/booth/') || path==='/day/12/api/measurements' || path==='/day/11/api/generate' || path==='/day/10/api/search' || /^\/day\/[56789]\/api\/[a-z]+$/.test(path)) {
+          if(path==='/day/27/api/room' || path==='/day/24/api/parcels' || path==='/day/23/api/checkout' || path==='/day/22/api/sync' || path==='/day/19/api/play' || path==='/day/18/api/sync' || path==='/day/17/api/partitions' || path.startsWith('/day/21/api/') || path.startsWith('/day/20/api/') || path.startsWith('/day/16/api/') || path.startsWith('/day/15/api/') || path.startsWith('/day/14/api/') || path.startsWith('/day/13/api/') || path.startsWith('/day/12/api/booth/') || path==='/day/12/api/measurements' || path==='/day/11/api/generate' || path==='/day/10/api/search' || /^\/day\/[56789]\/api\/[a-z]+$/.test(path)) {
             if(!parsed || typeof parsed!=='object' || Array.isArray(parsed))return reply(400,'Send a JSON object.');
             clean=parsed; // Each weekend resource validates and allowlists its own fields.
           } else if(/^\/day\/4\/api\/(create|sample|delete|list)$/.test(path)) {
@@ -221,7 +224,8 @@ export function installSecurity(server, observe, schedule) {
             clean={campaign:parsed.campaign,destination:parsed.destination};
           }
           if (observe) {
-            const kind = path === '/day/18/api/sync' ? clean?.action?.type : clean?.action;
+            const kind = path === '/day/27/api/room' ? (typeof clean.text === 'string' ? 'send' : undefined)
+              : path === '/day/18/api/sync' ? clean?.action?.type : clean?.action;
             if (typeof kind === 'string') action = kind;
           }
           const sanitized=Buffer.from(JSON.stringify(clean));
@@ -248,7 +252,7 @@ export function installSecurity(server, observe, schedule) {
         || (await forwardNight(request,server.hostname,relay))
         || (await forwardBooth(request,server.hostname,relay))
         || await next(request);
-      if (path === '/day/18/api/sync' || path === '/day/22/api/sync') {
+      if (path === '/day/27/api/room' || path === '/day/18/api/sync' || path === '/day/22/api/sync') {
         const headers = response?.headers;
         peer = headers?.get?.('x-pulse-peer') ?? headers?.['x-pulse-peer'];
       }

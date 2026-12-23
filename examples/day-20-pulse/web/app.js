@@ -393,8 +393,9 @@ $("filter").onchange = () => {
 fetch("/days.json")
   .then((r) => r.json())
   .then((days) => {
+    const direct = (document.documentElement.dataset.directDays || "").split(",").map(Number);
     for (const day of days.filter(
-      (d) => d.status === "published" && d.day !== 20,
+      (d) => (d.status === "published" || direct.includes(d.day)) && d.day !== 20,
     )) {
       titles[day.day] = day.title;
       $("filter").add(new Option("D" + day.day + " · " + day.title, day.day));

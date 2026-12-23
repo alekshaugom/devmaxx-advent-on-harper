@@ -340,3 +340,11 @@ test("Pulse tracks checkout and incident reads without reporting polling or simu
   assert.equal(classify('/day/25/scale.js', 'GET'), undefined);
   assert.equal(classify('/day/25/api/recordings', 'HEAD'), undefined);
 });
+
+test("Pulse tracks Day 27 opens and sends without counting subscriptions or polling", () => {
+  assert.deepEqual(classify("/day/27/", "GET"), [27, "Open page"]);
+  assert.deepEqual(classify("/day/27/api/room", "POST", "send"), [27, "Send village message or action"]);
+  assert.equal(classify("/day/27/api/room", "POST"), undefined);
+  assert.equal(classify("/day/27/api/events/live", "GET"), undefined);
+  assert.equal(classify("/day/27/social-preview-v1.jpg", "GET"), undefined);
+});

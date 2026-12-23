@@ -276,7 +276,11 @@
   {
     "day": 27,
     "title": "Live stream chat",
-    "status": "planned"
+    "example": "day-27-live",
+    "summary": "Toss elves, derail the train and steer Santa in a shared village with live chat.",
+    "capabilities": ["Fan-out", "Live chat", "Shared state"],
+    "directAccess": true,
+    "status": "scheduled"
   },
   {
     "day": 28,
