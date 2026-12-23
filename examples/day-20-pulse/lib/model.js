@@ -117,10 +117,24 @@ const actions = new Map(
     "19/finish": "Finish game",
   }),
 );
+// Client-only interactions use the same tab ping, with fixed public labels.
+// Never interpolate user-supplied text, IDs or settings into the feed.
+const interactions = new Map([
+  ["12/play", [12, "Play premiere"]],
+  ["24/parcel", [24, "Track parcel"]],
+  ["24/replay", [24, "Replay delivery"]],
+  ["25/play", [25, "Run incident replay"]],
+  ["30/start", [30, "Start cocoa simulation"]],
+  ["30/change", [30, "Change cocoa stand"]],
+  ["30/reset", [30, "Reset cocoa simulation"]],
+  ["30/finish", [30, "Review cocoa run"]],
+  ["31/replay", [31, "Replay midnight"]],
+  ["31/local", [31, "Launch replay firework"]],
+]);
 export function classify(path, method, action, sourceDay) {
   if (method === "GET" && /^\/(?:day\/1\/r\/)?[A-Za-z0-9]{7}$/.test(path))
     return [1, "Follow short link"];
-  const match = /^\/day\/([1-9]|1\d|2[1-9]|3[01])(?:\/(.*))?$/.exec(path);
+  const match = /^\/day\/([1-9]|1\d|2\d|3[01])(?:\/(.*))?$/.exec(path);
   if (!match) return;
   const day = Number(match[1]),
     tail = match[2] || "";
@@ -129,6 +143,12 @@ export function classify(path, method, action, sourceDay) {
     ((day === 16 && /^(?:live|sandbox)\/(?:index\.html)?$/.test(tail)) || /^(?:(?:booth|premiere)\/)?(?:index\.html)?$/.test(tail))
   )
     return [day, "Open page"];
+  if (day === 20 && method === "POST") {
+    if (tail === "api/probe") return [20, "Send a pulse"];
+    if (tail === "api/presence") return interactions.get(action);
+  }
+  if (day === 31 && method === "POST" && tail === "api/room" && action === "launch")
+    return [31, "Launch firework"];
   if (method === "GET" && day === 25 && tail === "api/recordings")
     return [25, "Load incident recordings"];
   if (day === 21 && method === "POST" && tail === "api/command") {

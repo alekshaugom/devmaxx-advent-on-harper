@@ -239,6 +239,8 @@ export function installSecurity(server, observe, schedule) {
           }
           if (observe) {
             const kind = path === '/day/28/mcp' ? (clean.method === 'tools/call' ? clean.params?.name : clean.method)
+              : path === '/day/20/api/presence' ? (Number.isInteger(clean.day) && typeof clean.action === 'string' ? clean.day + '/' + clean.action : undefined)
+              : path === '/day/31/api/room' ? (typeof clean.launch === 'string' ? 'launch' : undefined)
               : path === '/day/27/api/room' ? (typeof clean.text === 'string' ? 'send' : undefined)
               : path === '/day/18/api/sync' ? clean?.action?.type : clean?.action;
             if (typeof kind === 'string') action = kind;
@@ -267,7 +269,7 @@ export function installSecurity(server, observe, schedule) {
         || (await forwardNight(request,server.hostname,relay))
         || (await forwardBooth(request,server.hostname,relay))
         || await next(request);
-      if (path === '/day/29/api/market' || path === '/day/28/api/town' || path === '/day/28/mcp' || path === '/day/27/api/room' || path === '/day/18/api/sync' || path === '/day/22/api/sync') {
+      if (path === '/day/31/api/room' || path === '/day/29/api/market' || path === '/day/28/api/town' || path === '/day/28/mcp' || path === '/day/27/api/room' || path === '/day/18/api/sync' || path === '/day/22/api/sync') {
         const headers = response?.headers;
         peer = headers?.get?.('x-pulse-peer') ?? headers?.['x-pulse-peer'];
       }

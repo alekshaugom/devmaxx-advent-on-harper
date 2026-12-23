@@ -168,3 +168,4 @@ if (base === 'http://localhost:10426' && days.some(day => day.day === 19 && day.
 
 if (base === 'http://localhost:10426' && days.some(day => day.day === 21 && day.href)) await import('./day21-integration.mjs');
 if (base === 'http://localhost:10426' && days[18].href) await import('./holiday-integration.mjs');
+if (base === 'http://localhost:10426' && days[19].href && manifest[30].directAccess) await import('./day20-integration.mjs');

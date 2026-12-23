@@ -14,7 +14,7 @@ async function request(host, path, body, cookie) {
 }
 for (const host of hosts) {
   const html=await(await request(host,'')).text();
-  assert.match(html,/Christmas Market/);assert.match(html,/property="og:image"/);assert.match(html,/day\/15\/assets\/social-preview-v2.jpg/);
+  assert.match(html,/Santa’s Bank/);assert.match(html,/property="og:image"/);assert.match(html,/day\/15\/assets\/social-preview-v2.jpg/);
   const image=await request(host,'assets/social-preview-v2.jpg');assert.match(image.headers.get('content-type'),/image\/jpeg/);
   assert.equal(createHash('sha256').update(Buffer.from(await image.arrayBuffer())).digest('hex'),expected);
   const days=await(await fetch(`https://${host}/days.json`)).json();assert.equal(days.find(d=>d.day===15)?.status,'published');
@@ -45,4 +45,4 @@ finally {
   assert.ok(refunds.filter(r=>r.outcome==='refunded').length<=1);
 }
 await verifyState(10000,3);
-console.log('PASS: Christmas Market and exact Open Graph image on the main hostname and both nodes; eight cross-node purchase attempts made one purchase; eight refund attempts returned funds once; both ledgers balance. Test gift returned.');
+console.log('PASS: Santa’s Bank and exact Open Graph image on the main hostname and both nodes; eight cross-node purchase attempts made one purchase; eight refund attempts returned funds once; both ledgers balance. Test gift returned.');

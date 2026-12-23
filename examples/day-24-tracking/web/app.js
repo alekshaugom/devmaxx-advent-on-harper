@@ -114,6 +114,7 @@ list.onclick = (e) => {
   const b = e.target.closest("[data-parcel]");
   if (!b) return;
   selected = b.dataset.parcel;
+  globalThis.adventPulse?.("parcel");
   history.replaceState(null, "", "#" + selected);
   choose(view);
   if (matchMedia("(max-width:780px)").matches) detail.focus();
@@ -129,6 +130,7 @@ detail.onclick = (e) => {
     return;
   }
   const token = (replay = { number: p.number, step: 0 });
+  globalThis.adventPulse?.("replay");
   function tick() {
     if (replay !== token) return;
     if (token.step === 4) replay = null;

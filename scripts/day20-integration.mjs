@@ -109,3 +109,38 @@ assert.match(
   ),
   /Max-Age=0/,
 );
+
+// Check the actual feed after the shared request handler extracts the public
+// action. A normal heartbeat and a clock refresh must both stay silent.
+const viewer = randomBytes(16).toString("hex");
+const tracked = await post(api + "follow", { enabled: true });
+const token = tracked.headers.get("set-cookie").split(";")[0];
+const expected = new Set(["Send a pulse", "Play premiere", "Track parcel",
+  "Run incident replay", "Start cocoa simulation", "Replay midnight", "Launch firework"]);
+const stream = await fetch(base + api + "feed", {
+  headers: { accept: "text/event-stream", cookie: token },
+  signal: AbortSignal.timeout(18000),
+});
+assert.equal(stream.status, 200);
+for (const [day, action] of [[12,"play"], [24,"parcel"], [25,"play"], [30,"start"],
+  [30,undefined], [31,"replay"]]) {
+  assert.equal((await post(api+"presence", { tab: viewer, day, action }, token)).status, 200);
+}
+assert.equal((await post(api+"probe", {}, token)).status, 200);
+for (const launch of [undefined, randomBytes(16).toString("hex")])
+  assert.equal((await post("/day/31/api/room", {viewer,launch},token)).status,200);
+let buffer = "";
+for await (const chunk of stream.body.pipeThrough(new TextDecoderStream())) {
+  const lines = (buffer + chunk).split("\n");
+  buffer = lines.pop();
+  for (const line of lines) if (line.startsWith("data:")) {
+    assert.ok(!line.includes(viewer));
+    for (const event of JSON.parse(line.slice(5)).events.filter(e=>e.mine)) {
+      assert.equal(event.status, 200);
+      assert.ok(expected.delete(event.name), event.name);
+    }
+  }
+  if (!expected.size) break;
+}
+assert.equal(expected.size, 0);
+console.log("Pulse received the probe, browser controls and live launch.");

@@ -295,6 +295,7 @@ function choose(index) {
     return;
   }
   next[index] = !next[index];
+  globalThis.adventPulse?.("change");
   if (!running) {
     [pick[0], pick[1], pick[2], storm, batch, express] = next;
     setup();
@@ -621,6 +622,7 @@ function commit() {
   update(n, q);
 }
 function finish() {
+  globalThis.adventPulse?.("finish");
   const flaskUsed = 12 - reserve;
   if (flaskUsed)
     words(
@@ -738,6 +740,7 @@ function frame(now) {
   animationId = requestAnimationFrame(frame);
 }
 $("go").onclick = () => {
+  globalThis.adventPulse?.("start");
   setup();
   lock(true);
   revealStand();
@@ -749,6 +752,7 @@ $("go").onclick = () => {
   animationId = requestAnimationFrame(frame);
 };
 $("reset").onclick = () => {
+  globalThis.adventPulse?.("reset");
   cancelAnimationFrame(animationId);
   lock(false);
   paused = false;

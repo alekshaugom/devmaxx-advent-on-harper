@@ -174,6 +174,7 @@ async function play() {
 }
 $("start").onclick = play;
 video.addEventListener("play", () => {
+  globalThis.adventPulse?.("play");
   if (!startedAt) startedAt = performance.now();
   $("cover").hidden = true;
   if (!initialized && catalog) initialize();

@@ -857,6 +857,7 @@ function play() {
   }
   if (t === 90) seek(0);
   running = true;
+  globalThis.adventPulse?.("play");
   last = performance.now();
   $("play").textContent = "Ⅱ Pause";
   cancelAnimationFrame(raf);

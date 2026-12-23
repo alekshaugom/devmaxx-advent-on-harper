@@ -33,7 +33,7 @@ export class MidnightRoom extends Resource {
           signal: AbortSignal.timeout(6000),
           redirect: "error",
         });
-        return { status: r.status, data: await r.json(), headers };
+        return { status: r.status, data: await r.json(), headers: { ...headers, "x-pulse-peer": primary } };
       }
       if (!["advent-local", primary].includes(server.hostname)) throw Error();
       const table = databases.advent_day31.MidnightState;

@@ -66,9 +66,7 @@ test("Pulse only reports allowlisted actions, with no identifiers or payloads", 
   for (let day = 1; day <= 19; day++)
     assert.deepEqual(classify("/day/" + day + "/", "GET"), [day, "Open page"]);
   for (const path of [
-    "/day/20/",
     "/day/20/api/feed",
-    "/day/20/api/probe",
     "/day/15/api/state",
     "/day/7/api/state/secret",
     "/day/4/p/password",
@@ -330,7 +328,7 @@ test("Drive records user actions without polling or staging noise", () => {
     assert.equal(classify("/day/22/api/sync","POST",action),undefined);
 });
 
-test("Pulse tracks checkout and incident reads without reporting polling or simulations", () => {
+test("Pulse tracks checkout and incident reads without reporting polling", () => {
   for (const n of [23, 24, 25])
     assert.deepEqual(classify('/day/' + n + '/', 'GET'), [n, 'Open page']);
   assert.deepEqual(classify('/day/23/api/checkout', 'POST'), [23, 'Submit checkout']);
@@ -369,3 +367,28 @@ test("Exchange commands reach Pulse and automatic checks stay out of the feed",(
  assert.equal(data.regions.west.count,0)
  assert.deepEqual(data.events,[])
 })
+
+test("All 31 days have a page event and a distinct public action in Pulse", () => {
+  // Day 17 uses Commonroom. Browser-only controls report through tab presence.
+  const cases = [
+    ["links"], ["request"], ["request"], ["create"], ["start"], ["post"],
+    ["action","send"], ["action","send"], ["action","hold"], ["search"],
+    ["generate"], ["presence","12/play",20], ["start"], ["start"], ["action","buy"],
+    ["control"], ["like",undefined,6,"17"], ["sync","edit"], ["play","start"],
+    ["probe"], ["command","rush"], ["sync","save"], ["checkout"],
+    ["presence","24/parcel",20], ["presence","25/play",20], ["lodge","hold"],
+    ["room","send"], ["town","commit"], ["market","place"],
+    ["presence","30/start",20], ["room","launch"],
+  ];
+  assert.equal(cases.length, 31);
+  cases.forEach(([path, action, route, hint], index) => {
+    const day = index + 1;
+    assert.deepEqual(classify('/day/'+day+'/', 'GET'), [day, 'Open page']);
+    const event = classify('/day/'+(route ?? day)+'/api/'+path, 'POST', action, hint);
+    assert.equal(event?.[0], day, 'Day '+day);
+    assert.ok(event[1] && event[1] !== 'Open page');
+  });
+  for (const action of [undefined, "30/unknown", "31/start", "30/start/user-input"])
+    assert.equal(classify("/day/20/api/presence", "POST", action), undefined);
+  assert.equal(classify("/day/31/api/room", "POST"), undefined);
+});

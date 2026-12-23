@@ -53,12 +53,14 @@ export function observe(request, action, status, elapsed, peerHost) {
     !region ||
     request.headers.get("x-advent-relay") === "1" ||
     request.headers.get("x-commons-relay") === "1" ||
+    request.headers.get("x-midnight-relay") === "1" ||
     request.headers.get("x-village-relay") === "1" ||
     request.headers.get("x-drive-relay") === "1" ||
     request.headers.get("x-folio-relay") === "1"
   )
     return;
   if(request.pathname==="/day/29/api/market"&&request.method==="POST"&&action==="view")return countCheck(status,elapsed)
+  if (request.pathname === "/day/20/api/presence" && status !== 200) return;
   const label = classify(
     request.pathname,
     request.method,

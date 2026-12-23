@@ -194,7 +194,10 @@ function mode(t) {
   status();
 }
 $("live").onclick = () => mode(null);
-$("replay").onclick = () => mode(performance.now());
+$("replay").onclick = () => {
+  globalThis.adventPulse?.("replay");
+  mode(performance.now());
+};
 let highWater = -1;
 function tick(t) {
   const now = begin === null ? t + offset : replay(Math.max(0, t - begin));
@@ -382,6 +385,7 @@ let personal = 0;
 $("launch").onclick = async () => {
   earth.show(displayed, Math.max(0, previous));
   if (begin !== null || preview) {
+    globalThis.adventPulse?.("local");
     earth.fire(++personal, 0, personal - 1);
     if (preview) $("total").textContent = personal;
     chime();
