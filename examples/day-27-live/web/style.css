@@ -452,3 +452,18 @@ canvas {
   white-space: normal;
   text-align: center;
 }
+#prize:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 5px 12px;
+  padding: 10px 16px;
+  background: #392349;
+  color: #ffe18e;
+  font-weight: 600;
+  font-size: 14px;
+}
+#bank {
+  color: var(--mint);
+  text-underline-offset: 3px;
+}

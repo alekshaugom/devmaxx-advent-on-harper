@@ -1,7 +1,12 @@
 function showCredit(w) {
-  const entry = w.ledger?.find((j) => j.kind === "game");
   const el = document.getElementById("latestCredit");
   if (!el) return;
+  const entry = w.ledger?.findLast((j) => j.kind === "game" || j.kind === "village");
+  if (entry?.kind === "village") {
+    el.hidden = false;
+    el.textContent = "North Pole Live · " + entry.name + " · +" + money(entry.amount) + " SB";
+    return;
+  }
   let points = entry?.lastCredit;
   try {
     const last = JSON.parse(localStorage.getItem("santa.lastCredit") || "null");
@@ -139,7 +144,7 @@ function render(data) {
   $("earned").textContent =
     money(
       data.ledger
-        .filter((j) => j.kind === "game")
+        .filter((j) => j.kind === "game" || j.kind === "village")
         .reduce((total, j) => total + j.amount, 0),
     ) + " SB";
   $("spent").textContent =

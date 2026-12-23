@@ -55,7 +55,7 @@ export async function assembleHub({ archive = false } = {}) {
       const defs=market.slice(market.indexOf('<symbol id="art-house"'),market.lastIndexOf('</defs>'));
       await writeFile(page,(await readFile(page,'utf8')).replace('<!--market-art-->','<svg class="symbol-library" aria-hidden="true"><defs>'+defs+'</defs></svg>'));
     }
-    if([23,24,26,29].includes(day.day)){
+    if([23,24,26,27,29].includes(day.day)){
       const route=resolve(target,'resources.js');
       await writeFile(route,(await readFile(route,'utf8')).replaceAll('../day-15-christmas-market/', '../15/'));
     }

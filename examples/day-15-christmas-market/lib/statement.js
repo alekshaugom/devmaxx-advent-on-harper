@@ -3,6 +3,7 @@ import { CATALOG } from "./domain.js";
 
 const labels = {
   welcome: "Santa’s welcome gift",
+  village: "North Pole Live",
   game: "Chimney Drop earnings",
   lodge: "North Pole Lodge",
   lodgeRefund: "Lodge refund",
@@ -38,7 +39,7 @@ export function movements(before, w) {
     const amount = delta(j) - delta(old);
     if (!amount) continue;
     const product = j.order && w.orders.find((o) => o.id === j.order)?.product;
-    const name = product && CATALOG.find((p) => p.id === product)?.name;
+    const name = j.kind === "village" ? j.name : product && CATALOG.find((p) => p.id === product)?.name;
     changes.push({
       at: j.at,
       label: (labels[j.kind] || "Payment") + (name ? " · " + name : ""),
