@@ -1,3 +1,4 @@
+import { villageShop } from "./day27-shop.mjs";
 import { packageEncoder } from './day12-encoder-package.mjs';
 import { mkdir, copyFile, cp, rm, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -48,6 +49,10 @@ export async function assembleHub({ archive = false } = {}) {
     if (day.day === 18) {
       const route = resolve(target, 'lib/routing.js');
       await writeFile(route, (await readFile(route, 'utf8')).replace('../../day-20-pulse/lib/model.js','../../20/lib/model.js'));
+    }
+    if(day.day===27){
+      const page=resolve(dest,'web/day/27/index.html');
+      await writeFile(page,villageShop(await readFile(page,'utf8'),await readFile(resolve(dest,'web/day/15/index.html'),'utf8')));
     }
     if(day.day===23){
       const page=resolve(dest,'web/day/23/index.html');

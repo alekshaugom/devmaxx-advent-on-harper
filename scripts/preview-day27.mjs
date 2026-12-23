@@ -1,3 +1,4 @@
+import { villageShop } from "./day27-shop.mjs";
 import { build } from "esbuild";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -59,7 +60,10 @@ const css = (
 )
   .join("\n")
   .replace(/@import[^\n]+/g, "");
-const html = (await read(web + "/index.html"))
+const html = villageShop(
+  await read(web + "/index.html"),
+  await read("examples/day-15-christmas-market/web/index.html"),
+)
   .replace(
     /<link rel="stylesheet"[\s\S]*?<\/head>/,
     () => "<style>" + css + "</style></head>",

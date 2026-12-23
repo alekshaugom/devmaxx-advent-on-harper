@@ -112,7 +112,7 @@ function render() {
     list
       .map(
         (p) =>
-          `<article><svg aria-hidden="true"><use href="#art-${p.icon}"/></svg><small>${p.available} LEFT</small><h3>${p.name}</h3><p>${p.description}</p><div class="line"><b>${money(p.price)}</b><button aria-label="Add ${p.name}" data-add="${p.id}" ${busy || pending || cart.length >= 12 || cart.filter((x) => x === p.id).length >= p.available ? "disabled" : ""}>${!p.available ? "Sold out" : cart.includes(p.id) ? cart.filter((id) => id === p.id).length + " in bag +" : "Add +"}</button></div></article>`,
+          `<article id="gift-${p.id}"><svg aria-hidden="true"><use href="#art-${p.icon}"/></svg><small>${p.available} LEFT</small><h3>${p.name}</h3><p>${p.description}</p><div class="line"><b>${money(p.price)}</b><button aria-label="Add ${p.name}" data-add="${p.id}" ${busy || pending || cart.length >= 12 || cart.filter((x) => x === p.id).length >= p.available ? "disabled" : ""}>${!p.available ? "Sold out" : cart.includes(p.id) ? cart.filter((id) => id === p.id).length + " in bag +" : "Add +"}</button></div></article>`,
       )
       .join("") || "No gifts found.";
   if (focused)
@@ -277,6 +277,8 @@ async function openShop() {
       $("wrap").checked = pending.wrap;
     }
     render();
+    const featured = state.products.find(p=>location.hash==="#gift-"+p.id);
+    if (featured) $("gift-"+featured.id)?.scrollIntoView({block:"center"});
     setInterval(refresh, 10000);
   } catch {
     $("products").textContent = "The store couldn’t open. Reload to try again.";

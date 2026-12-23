@@ -281,3 +281,27 @@ test("unlimited repeat earnings keep a bounded journal alongside Chimney Drop", 
   assert.ok(audit(wallet).giftsMatch);
   assert.equal((await action("shake")).total, 26200);
 });
+
+import { readFile } from "node:fs/promises";
+import { villageShop } from "../scripts/day27-shop.mjs";
+import { CATALOG } from "../examples/day-15-christmas-market/lib/domain.js";
+
+test("village shows the earning rate before play and links every illustrated gift to its shop card", async () => {
+  const page = (name) =>
+    readFile(
+      new URL("../examples/" + name + "/web/index.html", import.meta.url),
+      "utf8",
+    );
+  const html = villageShop(
+    await page("day-27-live"),
+    await page("day-15-christmas-market"),
+  );
+  assert.match(html, /\+2 Santa Bucks per action/);
+  assert.ok(html.includes('<div id="prize">'));
+  for (const { id, icon, price, name } of CATALOG) {
+    assert.ok(html.includes('href="/day/23/#gift-' + id + '"'));
+    assert.ok(html.includes('data-price="' + price + '"'));
+    assert.ok(html.includes('id="art-' + icon + '"'));
+    assert.ok(html.includes("<strong>" + name + "</strong>"));
+  }
+});

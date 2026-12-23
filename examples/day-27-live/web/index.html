@@ -23,8 +23,8 @@
     <meta name="twitter:image:alt" content="A delighted elf flies above a snowy village and toy train as Santa laughs." />
     <link rel="stylesheet" href="/day/27/frame.css" />
     <link rel="stylesheet" href="/day/27/code.css" />
-    <link rel="stylesheet" href="/day/27/style.css" />
-    <script type="module" src="/day/27/app.js"></script>
+    <link rel="stylesheet" href="/day/27/style.css?v=coins" />
+    <script type="module" src="/day/27/app.js?v=coins"></script>
     <script defer src="/day/27/code.js"></script>
   </head>
   <body>
@@ -48,7 +48,7 @@
           <h1>North Pole <em>Live</em></h1>
           <p>
             Drag and toss an elf, knock the train off its tracks or shake the
-            tree. Everyone sees it live.
+            tree. <strong>Earn 2 Santa Bucks every time.</strong>
           </p>
         </div>
         <button id="share">↗　Copy room link</button>
@@ -68,12 +68,33 @@
             <div id="tip" hidden></div>
             <div id="floats"></div>
             <div id="cue" hidden></div>
+            <div id="payday" aria-hidden="true" hidden></div>
           </div>
-          <div id="prize" hidden>
-            <span id="credit" role="status"></span>
-            <a href="/day/15/#books" id="bank"></a>
-            <nav id="places" aria-label="Spend Santa Bucks"><a href="/day/23/">🎁 Shop for gifts ↗</a></nav>
+          <!--gift-art-->
+          <div id="prize">
+            <div class="earn">
+              <span class="coin" aria-hidden="true">★</span>
+              <div>
+                <strong id="credit" role="status">+2 Santa Bucks per action</strong>
+                <a href="/day/15/#books" id="bank">Santa’s Bank · Transactions ↗</a>
+              </div>
+            </div>
+            <button id="spend" aria-haspopup="dialog">
+              <svg aria-hidden="true"><use href="#art-deer"/></svg>
+              <span><b>Spend Santa Bucks →</b><span id="tease">Pocket reindeer · 25 SB</span></span>
+            </button>
           </div>
+          <dialog id="boutique" aria-labelledby="boutique-title">
+            <div class="line">
+              <h2 id="boutique-title">Spend your Santa Bucks</h2>
+              <button id="closeShop" aria-label="Close shop" autofocus>✕</button>
+            </div>
+            <p id="funds">Each village action earns 2 SB. Six actions pay for a gingerbread townhouse.</p>
+            <nav id="places" aria-label="Spending destinations"></nav>
+            <h3>Santa &amp; Co. gift shop</h3>
+            <div id="gifts"><!--gifts--></div>
+            <a href="/day/15/#books" class="books">View transactions in Santa’s Bank ↗</a>
+          </dialog>
           <div class="console">
             <div class="line">
               <h2>Village controls</h2>

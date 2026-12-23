@@ -476,3 +476,8 @@ main a {
 .mast h1 {
   color: #fff2cd;
 }
+
+#products article:target {
+  outline: 3px solid #ffbc42;
+  outline-offset: 2px;
+}

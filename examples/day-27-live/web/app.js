@@ -199,54 +199,170 @@ function refresh() {
 }
 let joined = false;
 const destinations = [
-  [23, "🎁 Shop for gifts"],
-  [26, "🛎 Book a lodge stay"],
-  [28, "🏘 Build in the Commons"],
-  [29, "📈 Trade stocks"],
+  [26, "North Pole Lodge", "Book a night from 15 SB"],
+  [28, "North Pole Commons", "Plant a pine for 2 SB or build a cabin for 20"],
+  [
+    29,
+    "North Pole Exchange",
+    "Trade six holiday stocks, including Santa & Co.",
+  ],
 ];
-let nextCheck = 0;
+let nextCheck = 0,
+  balance,
+  paydayTimer;
+const money = (cents) =>
+  (cents / 100).toLocaleString("en-US", { maximumFractionDigits: 2 }) + " SB";
 async function showPlaces() {
-  if (Date.now() < nextCheck) return;
+  if (preview || Date.now() < nextCheck) return;
   nextCheck = Date.now() + 60000;
   try {
     const days = await (
       await fetch("/days.json", { cache: "no-store" })
     ).json();
     const links = [];
-    for (const [day, label] of destinations) {
+    for (const [day, title, pitch] of destinations) {
       const href = "/day/" + day + "/";
       if (!days.some((d) => d.day === day && d.href === href)) continue;
       const a = document.createElement("a");
       a.href = href;
-      a.textContent = label + " ↗";
+      const image = document.createElement("img");
+      image.src = href + "social-preview-v1.jpg";
+      image.alt = "";
+      const label = document.createElement("strong");
+      label.textContent = title + " ↗";
+      const copy = document.createElement("span");
+      copy.textContent = pitch;
+      a.append(image, label, copy);
       links.push(a);
     }
-    if (links.length) $("places").replaceChildren(...links);
+    $("places").replaceChildren(...links);
   } catch {
     nextCheck = 0;
   }
 }
-function showPrize({ name, points, total, balance, retry }) {
-  $("prize").hidden = false;
-  if (retry) {
-    joined = false;
-    $("credit").textContent =
-      "Couldn’t confirm this credit. Check your transactions.";
-    $("bank").textContent = "Santa’s Bank ↗";
+function priceTags(products) {
+  for (const card of document.querySelectorAll("[data-gift]")) {
+    const product = products?.find((p) => p.id === card.dataset.gift);
+    if (product) card.dataset.sold = String(!product.available);
+    const needed = Math.ceil((Number(card.dataset.price) - balance) / 200);
+    card.querySelector("b").textContent =
+      card.dataset.sold === "true"
+        ? "Sold out today"
+        : balance === undefined
+          ? "Browse gifts →"
+          : needed > 0
+            ? needed + " more " + (needed === 1 ? "action" : "actions")
+            : "Within budget ✓";
+  }
+  if (balance !== undefined)
+    $("funds").textContent =
+      "Your balance is " + money(balance) + ". Each village action adds 2 SB.";
+}
+$("spend").onclick = () => {
+  priceTags();
+  $("boutique").showModal();
+  showPlaces();
+  if (!joined) opening = openBank();
+  else refreshFunds();
+};
+async function refreshFunds() {
+  const before = balance;
+  try {
+    const r = await fetch("/day/15/api/state", { cache: "no-store" });
+    if (!r.ok) return;
+    const wallet = await r.json();
+    if (before !== balance) return;
+    balance = wallet.balance;
+    $("bank").textContent = money(balance) + " in bank · Transactions ↗";
+    priceTags(wallet.products);
+  } catch {}
+}
+function feature(key) {
+  const matches = {
+    derail: "train",
+    left: "train",
+    right: "train",
+    blizzard: "snowglobe",
+    fireworks: "snowglobe",
+    throw: "mittens",
+    window: "gingerbread",
+    door: "gingerbread",
+    repair: "gingerbread",
+    boost: "sleigh",
+    chaos: "sleigh",
+  };
+  const gift = matches[key.split(" ")[0]] || "reindeer";
+  const available = [...document.querySelectorAll(".offer")].filter(
+    (a) => a.dataset.sold !== "true",
+  );
+  const card = available.find((a) => a.dataset.gift === gift) || available[0];
+  if (!card) {
+    $("tease").textContent = "Explore the North Pole";
     return;
   }
+  $("spend")
+    .querySelector("svg")
+    .replaceWith(card.querySelector("svg").cloneNode(true));
+  $("tease").textContent =
+    card.querySelector("strong").textContent +
+    " · " +
+    money(Number(card.dataset.price));
+  for (const offer of document.querySelectorAll(".offer"))
+    offer.classList.toggle("featured", offer === card);
+}
+$("closeShop").onclick = () => $("boutique").close();
+$("boutique").onclick = (e) => {
+  if (e.target !== $("boutique")) return;
+  const r = e.target.getBoundingClientRect();
+  if (
+    e.clientX < r.left ||
+    e.clientX > r.right ||
+    e.clientY < r.top ||
+    e.clientY > r.bottom
+  )
+    e.target.close();
+};
+if (preview) {
+  $("prize").hidden = true;
+  document.querySelector(".mast strong").textContent =
+    "Local preview · No wallet credits.";
+}
+function showPrize({ name, points, total, balance: amount, retry }) {
+  if (retry) {
+    joined = false;
+    $("credit").textContent = "Credit unconfirmed · Check bank";
+    return;
+  }
+  balance = amount;
+  $("bank").textContent = money(balance) + " in bank · Transactions ↗";
+  $("credit").textContent = points
+    ? "+" + points / 100 + " Santa Bucks · " + name
+    : money(total) + " earned here";
+  if ($("boutique").open) priceTags();
+  if (!points) return;
   showPlaces();
-  $("credit").textContent =
-    "✦ " +
-    name +
-    (points
-      ? " · +" + points + " pts · +" + points / 100 + " Santa Bucks"
-      : "");
-  $("bank").textContent =
-    total.toLocaleString("en-US") +
-    " pts · " +
-    (balance / 100).toFixed(2) +
-    " SB · Transactions ↗";
+  const el = $("payday");
+  el.textContent =
+    "★  +" + points / 100 + " Santa Bucks  ·  +" + points + " pts";
+  el.hidden = false;
+  clearTimeout(paydayTimer);
+  paydayTimer = setTimeout(() => (el.hidden = true), 1800);
+  if (!reduce) {
+    el.animate(
+      [
+        { opacity: 0, translate: "0 14px", scale: 0.8 },
+        { opacity: 1, translate: "0 -4px", scale: 1.08 },
+        { translate: "0 0", scale: 1 },
+      ],
+      { duration: 375 },
+    );
+    document
+      .querySelector(".coin")
+      .animate(
+        [{ transform: "rotateY(0)" }, { transform: "rotateY(360deg)" }],
+        450,
+      );
+  }
 }
 async function join() {
   const response = await fetch("/day/15/api/join", {
@@ -258,6 +374,9 @@ async function join() {
   if (!response.ok) throw Error();
   const wallet = await response.json();
   joined = true;
+  balance = wallet.balance;
+  $("bank").textContent = money(balance) + " in bank · Transactions ↗";
+  priceTags(wallet.products);
   const found = wallet.ledger.filter((j) => j.kind === "village");
   if (found.length) {
     showPrize({
@@ -299,6 +418,7 @@ async function sync(text, key) {
     if (collect && !joined) showPrize({ retry: true });
     if (data.reward) {
       showPrize(data.reward);
+      if (!data.reward.retry) feature(key);
       if (!data.reward.retry)
         try {
           localStorage.setItem("village-discovered", "1");
