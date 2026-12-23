@@ -678,4 +678,18 @@ footer a {
 
 #valuation{margin-top:12px;font:11px/1.45 var(--mono);color:var(--muted)}
 #details.holdings td small{display:block;margin-top:3px;font-size:10px;white-space:normal}
-@media(max-width:650px){#details.holdings tr{grid-template-columns:1fr .8fr 1fr 1.6fr 1fr}#details.holdings th{white-space:normal}#details.holdings td small{font-size:9px}}
+.estimate,#holding-ticket .estimate{color:var(--muted);font-size:12px;line-height:1.45;grid-column:1/-1;order:2}
+.estimate.partial,#holding-ticket .estimate.partial{color:#ffcf80}
+#details.holdings td span small{color:inherit}
+@media(max-width:650px){
+  #details.holdings thead{display:none}
+  #details.holdings tr{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 8px;border-top:1px solid var(--line);padding-top:8px}
+  #details.holdings td{border:0;text-align:left;font-size:12px;overflow-wrap:anywhere}
+  #details.holdings td:before{display:block;color:var(--muted);font-size:10px;margin-bottom:5px}
+  #details.holdings td:nth-child(1):before{content:"Stock"}
+  #details.holdings td:nth-child(2):before{content:"Owned"}
+  #details.holdings td:nth-child(3):before{content:"Available"}
+  #details.holdings td:nth-child(4):before{content:"Price (SB)"}
+  #details.holdings td:nth-child(5):before{content:"Value (SB)"}
+  #details.holdings td:nth-child(6):before{content:"Gain / loss (SB)"}
+}

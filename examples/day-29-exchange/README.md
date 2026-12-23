@@ -1,8 +1,10 @@
 # North Pole Stock Exchange · Day 29
 
-Open the exchange in the same browser as Santa’s Bank and Chimney Drop. Each visitor uses the Day 15 HttpOnly wallet cookie. There are no separate game grants, free shares or daily resets. Clearing cookies loses access. Shares have no financial value. This independent companion uses the [Devmaxx theme](https://www.devmaxx.dev/advent/day/29) available December 23, before the detailed prompt opened.
+Open the exchange from Santa’s Bank or Chimney Drop in the same browser. Each visitor uses the Day 15 HttpOnly wallet cookie. There are no separate game grants, free shares or daily resets. Clearing cookies loses access. Shares have no financial value. This independent companion uses the [Devmaxx theme](https://www.devmaxx.dev/advent/day/29) available December 23, before the detailed prompt opened.
 
 ## Trade and settle
+
+Enter a quantity to suggest the limit needed across visible offers. Selecting a book level or editing a limit locks your price. A preview estimates matched and waiting shares, and the receipt confirms the actual fills.
 
 Select the cheapest ask and buy two shares at that price. When the first offer has one share and there is no other seller at the same price, one fills and one waits. Inspect the receipt, check the reserved balance, then cancel the remainder. Sell to the highest bidder to credit the bank.
 
@@ -35,9 +37,11 @@ Measured JSON payloads, excluding database indexes, replication, HTTP overhead a
 
 Run `npm test`, then use the [repository instructions](../../AGENTS.md) to start Harper and run `npm run test:integration`. The integration check submits a duplicate buy concurrently and checks the bank before and after cancellation.
 
-The direct link works before the calendar unlocks at midnight Denver time on December 29. Bank operator access on Fabric requires a server-side `ADVENT_BANK_OPERATOR_KEY` of at least 32 characters. Personal statements need only the wallet cookie.
+The direct link works before the calendar unlocks at midnight Denver time on December 29. The public Bank operator tab shows up to 100 anonymous movements from the last 24 hours. Personal statements need only the wallet cookie.
 
 ## Portfolio and receipts
+
+Santa’s Bank shows all personal movements, separate banking and stock filters, and a Stocks owned tab. While visible, the holdings tab checks the same portfolio revision every ten seconds. The response contains only the current wallet’s holdings. The gain or loss compares their market value with their weighted average purchase cost. Partial sales preserve the average. A closed position resets it. Older positions show a dash if the retained trade history cannot establish the original cost.
 
 My portfolio shows owned shares, pending orders, the latest eight fills and the leaderboard. Each owned stock has Buy more and Sell actions. The inline ticket starts with one share at the current best opposite price. Sell is limited to shares that are not already reserved. The receipt opens My transactions at the bank. A bid debits available money when placed. Fills from existing holds show zero additional debit. The All traders list includes other players. An open bid reduces available cash before it becomes a holding.
 

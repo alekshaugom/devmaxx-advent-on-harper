@@ -221,6 +221,21 @@ export function command(m, id, q, now) {
   user.key = key;
   return (user.receipt = receipt);
 }
+// Only the current wallet's positions are returned to the bank.
+export function bankPositions(data) {
+  if (data.unchanged || data.holdings) return data;
+  const holdings = data.stocks
+    .filter((s) => data.shares[s.symbol])
+    .map(({ symbol, name, mark }) => ({
+      symbol,
+      name,
+      mark,
+      owned: data.shares[symbol],
+      available: data.free.shares[symbol],
+      average: data.average[symbol] ?? null,
+    }));
+  return { holdings, rev: data.rev };
+}
 export function snapshot(m, id, receipt, rows = seed) {
   const u = m.users[id];
   const lines = listings.map(([, , base], i) => series(rows, i, base));
@@ -245,6 +260,7 @@ export function snapshot(m, id, receipt, rows = seed) {
     version: u.version,
     cash: u.cash,
     shares: u.shares,
+    average: u.average ?? {},
     free: available(m, id),
     history: u.history,
     receipt,
@@ -261,6 +277,7 @@ export function snapshot(m, id, receipt, rows = seed) {
             qty,
             id,
             bot: owner.startsWith("elf"),
+            mine: owner === id,
           }));
       return {
         symbol,

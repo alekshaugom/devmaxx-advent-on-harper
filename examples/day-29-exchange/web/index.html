@@ -107,6 +107,7 @@
               <small id="holding-total-label"></small
               ><strong id="holding-total"></strong>
             </div>
+            <small id="holding-estimate" class="estimate" aria-live="polite"></small>
             <button id="holding-confirm" type="submit"></button>
             <button type="button" id="holding-close">Cancel</button>
           </form>
@@ -155,6 +156,7 @@
                 step=".01"
             /></label>
             <div class="row"><span id="costLabel"></span><b id="cost"></b></div>
+            <div id="estimate" class="estimate" aria-live="polite"></div>
             <div id="funds"></div>
             <div id="position"></div>
             <button id="submit"></button>
@@ -210,6 +212,8 @@
         Santa &amp; Co. You start with no shares. Positions persist with your
         bank cookie.
       </p>
+      <h3>Choose a quantity</h3>
+      <p>Changing the share count suggests a limit that covers the visible orders. Edit the price or select a level in the book to keep that limit fixed. Prices can change before submission.</p>
       <h3>Try a partial fill</h3>
       <p>
         Pick the cheapest ask. Buy one more share than that seller offers,
@@ -223,7 +227,7 @@
       </p>
       <h3>Follow your money</h3>
       <p>
-        Pending buys reserve cash and pending sells reserve shares. Cancel the
+        Gain / loss measures the change in value of shares you still own, relative to their average purchase cost. A dash means the original cost is unavailable. Pending buys reserve cash and pending sells reserve shares. Cancel the
         unfilled part to release them. The leaderboard values shares at the
         latest game trade since the latest daily reference update, falling back
         to the scaled close until someone trades. Only share values count toward

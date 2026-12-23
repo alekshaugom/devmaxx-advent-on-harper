@@ -1,3 +1,4 @@
+import { averageCosts } from "./basis.js";
 import { initial, advance, command, snapshot, refill } from "./market.js";
 
 export function postCash(wallet, delta, now, audit, fills = [], symbol = "") {
@@ -80,13 +81,15 @@ export async function settle(
         }
       }
       const market = parse(await Exchange.get(key));
+      if (q.portfolioOnly && !market?.users[id]) return { holdings: [] };
       if (market?.users[id] && market.date === rows.at(-1)[0]) {
         const wallet = parse(await Wallet.get(id));
         if (!wallet) throw new RangeError("Open Santa’s Bank first.");
         const rev = market.seq + "-" + wallet.revision;
         if (q.rev === rev) return { unchanged: true };
-        market.users[id].history =
-          parse(await Exchange.get("activity-" + id))?.history || [];
+        const prior = parse(await Exchange.get("activity-" + id));
+        market.users[id].history = prior?.history || [];
+        market.users[id].average = averageCosts(market.users[id].shares, prior);
         market.users[id].cash += wallet.balance;
         return { ...snapshot(market, id, null, rows), rev };
       }
@@ -103,7 +106,10 @@ export async function settle(
     // the caller's spendable balance while their bank row is locked.
     const trader = market.users[id];
     const activity = await Exchange.lock("activity-" + id, lock);
-    Object.assign(trader, parse(activity));
+    const previous = parse(activity);
+    Object.assign(trader, previous);
+    trader.history = trader.history.slice();
+    delete trader.average;
     trader.cash += wallet.balance;
     for (const [owner, user] of Object.entries(market.users))
       if (!owner.startsWith("elf")) user.sessionFills = [];
@@ -120,12 +126,14 @@ export async function settle(
       if (o.side === "buy")
         held.set(o.owner, (held.get(o.owner) || 0) + o.price * o.qty);
     const personalHistory = trader.history;
+    const average = averageCosts(trader.shares, previous, trader.sessionFills);
     for (const [owner, user] of Object.entries(market.users)) {
       if (owner.startsWith("elf")) continue;
       // Keep receipts and trades off the frequently rewritten book. Only the
       // submitter needs its old receipt. Other participants only append fills.
       if (owner === id) {
         const details = {
+          average,
           history: user.history,
           key: user.key,
           receipt: user.receipt,
@@ -140,6 +148,7 @@ export async function settle(
       } else if (user.history.length) {
         const target = await Exchange.lock("activity-" + owner, lock);
         const prior = parse(target) || { history: [] };
+        prior.average = averageCosts(user.shares, prior, user.sessionFills);
         prior.history = user.history.concat(prior.history).slice(0, 8);
         await save(target, prior);
       }
@@ -150,7 +159,8 @@ export async function settle(
       const fills = user.sessionFills;
       delete user.sessionFills;
       if (!delta && !fills.length) continue;
-      const target = owner === id ? walletRow : await Wallet.lock(owner, walletLock);
+      const target =
+        owner === id ? walletRow : await Wallet.lock(owner, walletLock);
       const w = owner === id ? wallet : parse(target);
       postCash(w, delta, now, audit, fills, owner === id ? ticker : "");
       await save(target, w);
@@ -166,6 +176,7 @@ export async function settle(
       });
     }
     trader.history = personalHistory;
+    trader.average = average;
     trader.cash += wallet.balance;
     return {
       ...snapshot(market, id, receipt, rows),

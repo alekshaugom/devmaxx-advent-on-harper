@@ -61,7 +61,8 @@ test("One bank statement reconciles purchases, holds, settlement and credits", a
     w.balance,
   );
   const rows = await operatorRows({ search: () => events.reverse() });
-  assert.deepEqual(rows, w.statement);
+  assert.deepEqual(rows.map(r => r.delta), w.statement.map(r => r.delta));
+  assert.equal(rows[0].label, "Stock sale");
   assert.ok(!JSON.stringify(rows).includes("private"));
   assert.ok(
     rows.every(
@@ -72,4 +73,24 @@ test("One bank statement reconciles purchases, holds, settlement and credits", a
 test("Unexplained balance changes abort the statement write", () => {
   const w = newWallet(1);
   assert.throws(() => movements(w, { ...w, balance: 2 }), /reconcile/);
+});
+
+test("public movements are capped, newest first, and exclude private fields and free text", async () => {
+  const now = Date.now();
+  const payload = JSON.stringify(Array.from({ length: 110 }, (_, i) => ({
+    at: now - 110 + i, delta: i, label: "private name", wallet: "private wallet",
+    account: i === 109 ? "village" : "private account", order: "private order"
+  })));
+  const rows = await operatorRows({ search(options) {
+    assert.equal(options.limit, 100);
+    assert.equal(options.conditions[0].value, now - 86400000);
+    assert.equal(options.sort.descending, true);
+    return [{ payload }];
+  } }, now);
+  assert.equal(rows.length, 100);
+  assert.equal(rows[0].label, "North Pole Live");
+  assert.equal(rows[0].delta, 109);
+  assert.equal(rows.at(-1).delta, 10);
+  assert.equal(rows[1].account, "bank");
+  assert.ok(!JSON.stringify(rows).includes("private"));
 });

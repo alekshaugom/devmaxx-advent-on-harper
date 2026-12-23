@@ -53,13 +53,48 @@ function graph(values, large, trend) {
  ${large ? `<defs><linearGradient id="area" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".31"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><polygon points="0,${h} ${line} ${w},${h}" fill="url(#area)"/><circle cx="${w}" cy="${y(values.at(-1))}" r="4" fill="currentColor"/>` : ""}
  <polyline points="${line}" fill="none" stroke="currentColor" stroke-width="${large ? 2.5 : 1.6}" stroke-linejoin="round"/></svg>`;
 }
-function ticket(reset = false) {
+// Suggest the final price level needed for the requested size. A manual
+// limit stays fixed, including when the book changes during a refresh.
+function quote(s, side, prefix, suggest) {
+  const buy = side === "buy";
+  const input = $(prefix + "price");
+  const qty = Number($(prefix + "qty").value);
+  const levels = s[buy ? "sell" : "buy"];
+  const own = levels.findIndex((o) => o.mine);
+  const available = levels.slice(0, own < 0 ? levels.length : own);
+  if (suggest && !input.dataset.manual) {
+    let left = qty;
+    const last =
+      available.find((o) => (left -= o.qty) <= 0) ?? available.at(-1);
+    input.value = ((last?.price ?? s.price) / 100).toFixed(2);
+  }
+  const limit = Math.round(Number(input.value) * 100);
+  const matches = available.filter((o) =>
+    buy ? o.price <= limit : o.price >= limit,
+  );
+  const fills = Math.min(
+    qty,
+    matches.reduce((n, o) => n + o.qty, 0),
+  );
+  const hint = $(prefix + "estimate");
+  hint.textContent =
+    !Number.isInteger(qty) || qty < 1 || !limit
+      ? ""
+      : own >= 0 &&
+          (buy ? levels[own].price <= limit : levels[own].price >= limit)
+        ? "Cancel your opposite order before crossing it."
+        : fills +
+          " of " +
+          qty +
+          " at this limit in the visible book" +
+          (fills < qty ? " · " + (qty - fills) + " may wait" : "");
+  hint.classList.toggle("partial", fills < qty);
+}
+function ticket(reset = false, suggest = false) {
   const s = stock(),
     buy = side === "buy";
-  if (reset)
-    $("price").value = (
-      (s[buy ? "sell" : "buy"][0]?.price ?? s.price) / 100
-    ).toFixed(2);
+  if (reset) delete $("price").dataset.manual;
+  quote(s, side, "", reset || suggest);
   $("trade").textContent = "Trade " + s.symbol;
   $("sides")
     .querySelectorAll("button")
@@ -84,10 +119,16 @@ function ticket(reset = false) {
       : shareCount(state.free.shares[s.symbol]));
 }
 let holding = null;
-function holdingSummary() {
+function holdingSummary(suggest = false) {
   if (!holding) return;
   const { symbol, side } = holding,
     buy = side === "buy";
+  quote(
+    state.stocks.find((s) => s.symbol === symbol),
+    side,
+    "holding-",
+    suggest,
+  );
   const free = state.free.shares[symbol],
     qty = $("holding-qty");
   qty.max = buy ? 100 : Math.min(100, free);
@@ -112,21 +153,22 @@ function closeHolding() {
   $("ticket").append($("notice"));
 }
 function openHolding(symbol, side) {
-  const s = state.stocks.find((a) => a.symbol === symbol);
-  const opposite = side === "buy" ? s.sell : s.buy;
+  delete $("holding-price").dataset.manual;
   holding = { symbol, side };
   $("holding-qty").value = 1;
-  $("holding-price").value = ((opposite[0]?.price ?? s.price) / 100).toFixed(2);
   $("holding-ticket").hidden = false;
   $("holding-ticket").dataset.side = side;
   $("notice").textContent = "";
   $("holding-result").append($("notice"));
-  holdingSummary();
+  holdingSummary(true);
   $("holding-ticket").scrollIntoView({ block: "nearest" });
   $("holding-qty").focus({ preventScroll: true });
   $("holding-qty").select();
 }
-$("holding-ticket").oninput = holdingSummary;
+$("holding-ticket").oninput = ({ target }) => {
+  if (target.id === "holding-price") target.dataset.manual = "yes";
+  holdingSummary(target.id === "holding-qty");
+};
 $("holding-ticket").onsubmit = (e) => {
   e.preventDefault();
   if (holding)
@@ -172,6 +214,14 @@ function priceLabel(s) {
     "</small>"
   );
 }
+function gain(s) {
+  const avg = state.average?.[s.symbol];
+  if (!avg) return '<span title="Purchase history incomplete">—</span>';
+  const change = Math.round((mark(s) - avg) * state.shares[s.symbol]);
+  const sign = change > 0 ? "+" : "";
+  const pct = change ? (mark(s) / avg - 1) * 100 : 0;
+  return `<span class="${change ? color(change) : ""}" title="Average paid: ${money(avg)} SB">${sign}${money(change)}<small>${sign}${pct.toFixed(2)}%</small></span>`;
+}
 function portfolio() {
   holdingSummary();
   $("summary").innerHTML =
@@ -203,16 +253,32 @@ function portfolio() {
   $("details").classList.toggle("holdings", tab === 0);
   $("details").innerHTML = [
     table(
-      ["Stock", "Owned", "Available", "Game price (SB)", "Value (SB)", "Trade"],
+      [
+        "Stock",
+        "Owned",
+        "Available",
+        "Game price (SB)",
+        "Value (SB)",
+        "Gain / loss (SB)",
+        "Trade",
+      ],
       state.stocks.flatMap(({ symbol: s, price: p }, i) =>
         state.shares[s]
           ? [
               [
                 `<button data-index="${i}">${s} ↗</button>`,
-                state.shares[s],
+                state.shares[s] +
+                  (state.open.some((o) => o.symbol === s && o.side === "buy")
+                    ? "<small>+" +
+                      state.open
+                        .filter((o) => o.symbol === s && o.side === "buy")
+                        .reduce((n, o) => n + o.qty, 0) +
+                      " pending</small>"
+                    : ""),
                 state.free.shares[s],
                 priceLabel(state.stocks[i]),
                 money(mark(state.stocks[i]) * state.shares[s]),
+                gain(state.stocks[i]),
                 `<div class="holding-actions">
                 <button data-holding="${s}" data-action="buy" aria-label="Buy more ${s}">Buy more</button>
                 <button data-holding="${s}" data-action="sell" aria-label="Sell ${s}" ${state.free.shares[s] ? "" : 'disabled title="All shares are reserved in Open orders"'}>Sell</button>
@@ -416,13 +482,15 @@ async function send(action = "view", extra = {}) {
     $("valuation").textContent =
       "Last checked " +
       new Date().toLocaleTimeString() +
-      " · Every 10s while visible · Latest game trade or daily close";
+      " · Every 10s while visible · Gain / loss compares the latest trade or close with your average cost.";
     if (next.unchanged) return;
     const reset = !state || state.day !== next.day;
     if (reset) $("notice").textContent = "";
     const prior = state;
     state = next;
     render(reset);
+    if (!prior && location.hash === "#portfolio")
+      $("portfolio").scrollIntoView();
     const r = state.receipt;
     if (r) {
       const order = prior.open.find((o) => o.id === r.id);
@@ -440,6 +508,7 @@ async function send(action = "view", extra = {}) {
         title = filled
           ? (extra.side === "buy" ? "Bought " : "Sold ") +
             filled +
+            (r.remaining ? " of " + extra.qty : "") +
             " " +
             extra.symbol +
             " for " +
@@ -472,7 +541,7 @@ async function send(action = "view", extra = {}) {
         holding = null;
         $("holding-ticket").hidden = true;
       }
-      tab = r.remaining ? 1 : 0;
+      tab = r.remaining && !filled ? 1 : 0;
       portfolio();
       showReceipt(title, detail, r.remaining);
       $("notice").scrollIntoView({ block: "nearest" });
@@ -512,7 +581,10 @@ async function send(action = "view", extra = {}) {
   }
 }
 $("help").onclick = () => document.querySelector("dialog").showModal();
-$("ticket").oninput = () => ticket();
+$("ticket").oninput = ({ target }) => {
+  if (target.id === "price") target.dataset.manual = "yes";
+  ticket(false, target.id === "qty");
+};
 $("ticket").onsubmit = (e) => {
   e.preventDefault();
   if (writing) return;
@@ -546,6 +618,7 @@ $("terminal").onclick = (e) => {
   }
   if (d.take) {
     side = d.take === "buy" ? "sell" : "buy";
+    $("price").dataset.manual = "yes";
     $("price").value = (d.price / 100).toFixed(2);
     ticket();
     $("qty").focus();

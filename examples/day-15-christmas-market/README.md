@@ -23,3 +23,7 @@ This is a bounded teaching application. Cluster operation depends on the deploye
 References: [record lock API](https://docs.harper.fast/reference/v5/resources/resource-api), [cluster record locks](https://docs.harper.fast/reference/v5/replication/overview#cluster-record-locks), and the installed Harper 5.4.3 `ResourceInterface.d.ts` / `recordLock.d.ts` contracts. Current online documentation contains newer-version behavior; do not assume it exists in this pinned runtime.
 
 Local verification on December 15, 2026: 176 unit tests passed, including concurrent grants/purchases/refunds and injected-save rollback. The Day 15 HTTP suite verified 12 identical requests creating one purchase, 12 competing purchases admitting only eight 12-buck gifts from a 100-buck wallet, twelve refund attempts returning funds once, two independent wallets racing for one sleigh, and aborted-response recovery. Chrome checks verified checkout replay, refund replay, reply-loss recovery, cookie persistence after reload, and a 390-pixel layout with no horizontal page overflow. These are local correctness results, not cluster throughput or failover measurements.
+
+## Personal and operator statements
+
+The most recent 64 personal wallet movements require the wallet cookie. Bank operator shows up to 100 anonymous movements from the past 24 hours and refreshes only while visible. The public read-only endpoint at `/day/15/api/operations` returns only timestamps, fixed activity labels, signed amounts and account categories.

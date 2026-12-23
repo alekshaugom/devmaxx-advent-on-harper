@@ -1,5 +1,10 @@
 import assert from "node:assert/strict";
 export async function verifyExchange(req) {
+  const publicFeed = await req("/day/15/api/operations");
+  assert.equal(publicFeed.status, 200);
+  const { rows } = await publicFeed.json();
+  assert.ok(rows.length <= 100);
+  assert.ok(rows.every(row => Object.keys(row).sort().join() === "account,at,delta,label"));
   const headers = {
     "content-type": "application/json",
     origin: "http://localhost:10426",
@@ -49,6 +54,15 @@ export async function verifyExchange(req) {
   assert.equal(c.open.length, 0);
   assert.equal((await wallet()).balance, start);
   const { statement } = await wallet();
-  assert.deepEqual(statement.slice(0, 2).map((item) => item.delta), [2, -2]);
+  assert.deepEqual(
+    statement.slice(0, 2).map((item) => item.delta),
+    [2, -2],
+  );
   assert.ok(statement.every((item) => !("account" in item)));
+  assert.ok(
+    statement[0].stock && statement[1].stock && !statement.at(-1).stock,
+  );
+  const holdings = await send({ action: "view", portfolioOnly: true });
+  assert.deepEqual(holdings.holdings, []);
+  assert.deepEqual(Object.keys(holdings).sort(), ["holdings", "rev"]);
 }

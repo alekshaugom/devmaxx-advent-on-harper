@@ -2,6 +2,7 @@ import { Resource, databases, transaction, server } from "harper";
 import { owner, origin, store } from "../day-15-christmas-market/resources.js";
 import { audit } from "../day-15-christmas-market/lib/domain.js";
 import { routeMarket } from "./lib/routing.js";
+import { bankPositions } from "./lib/market.js";
 import { prices } from "./lib/prices.js";
 import { settle } from "./lib/settle.js";
 export class NorthExchange extends Resource {
@@ -29,7 +30,12 @@ export class NorthExchange extends Resource {
         q,
         rows,
       );
-      return { status: 200, data, headers };
+      return {
+        status: 200,
+        data:
+          q.action === "view" && q.portfolioOnly ? bankPositions(data) : data,
+        headers,
+      };
     } catch (e) {
       if (!(e instanceof RangeError))
         console.warn("Day 29 exchange unavailable", e?.name, e?.statusCode);

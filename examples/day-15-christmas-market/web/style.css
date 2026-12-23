@@ -1104,11 +1104,18 @@ h1 em {
 
 
 .bank-switch{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
-.books .bank-switch button,#operator-login button{background:transparent;color:#315444;border:1px solid #bec4ad;padding:10px 16px;cursor:pointer;border-radius:7px;font:600 14px system-ui}
-.books .bank-switch button[aria-pressed="true"],#operator-login button{background:#174f3e;color:#fff}
+.books .bank-switch button{background:transparent;color:#315444;border:1px solid #bec4ad;padding:10px 16px;cursor:pointer;border-radius:7px;font:600 14px system-ui}
+.books .bank-switch button[aria-pressed="true"]{background:#174f3e;color:#fff}
 .books td.credit{color:#08613d}.books td.debit{color:#883923}
 #personal :is(td,th):last-child{text-align:right}
 #operator-status{font-size:13px;margin:10px 0}
-#operator-login input{background:white;color:#122f22;padding:9px;border:1px solid #bec4ad}
 .books [hidden]{display:none!important}
 @media(max-width:640px){.books .bank-switch button{padding:9px;font-size:12px}#personal table{min-width:0}#personal :is(td,th){padding:10px 4px;font-size:11px}#personal td small{font-size:10px}}
+.stock-heading,#positions article{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.stock-heading a{color:#12543e;text-decoration:underline;font-weight:700}
+#positions article{display:grid;grid-template-columns:1.2fr 1fr 1fr 1.25fr;border-top:1px solid #bec4ad;padding:16px 4px;font:14px/1.5 system-ui;font-variant-numeric:tabular-nums}
+#positions article div:nth-child(n+3){text-align:right}
+#positions small{display:block;color:#596658}
+#positions .positive{color:#08613d}
+#positions .negative{color:#a33224}
+@media(max-width:680px){#positions article{grid-template-columns:1fr 1fr}#positions article div:nth-child(3){text-align:left}#positions article div:nth-child(even){text-align:right}}

@@ -92,6 +92,29 @@ export function trackedWallet(Wallet, Movements) {
     },
   };
 }
+// Public, read-only feed. Project even older batches onto fixed categories.
+// Never forward a stored free-text label, wallet identifier or receipt.
+function publicMovement({ at, account, label, delta }) {
+  const categories = {
+    "santa-fund": labels.welcome,
+    village: labels.village,
+    arcade: labels.game,
+    commons: labels.commons,
+    market: delta > 0 ? labels.refunded : labels.purchased,
+    lodge: delta > 0 ? labels.lodgeRefund : labels.lodge,
+    exchange: labels.exchange,
+  };
+  const category = typeof account === "string" && Object.hasOwn(categories, account)
+    ? account : "bank";
+  let activity = categories[category] ?? "Payment";
+  if (category === "exchange" && typeof label === "string") {
+    if (label.startsWith("Bought ")) activity = "Stock purchase";
+    else if (label.startsWith("Sold ")) activity = "Stock sale";
+    else if (label.startsWith("Bid reserved")) activity = "Bid reserved";
+    else if (label.startsWith("Bid released")) activity = "Bid released";
+  }
+  return { at, account: category, label: activity, delta };
+}
 export async function operatorRows(table, now = Date.now()) {
   const rows = [];
   for await (const batch of table.search({
@@ -105,8 +128,11 @@ export async function operatorRows(table, now = Date.now()) {
     sort: { attribute: "at", descending: true },
     limit: 100,
   })) {
-    rows.push(...JSON.parse(batch.payload).reverse());
-    if (rows.length >= 100) break;
+    for (const item of JSON.parse(batch.payload).reverse()) {
+      if (!Number.isSafeInteger(item?.at) || !Number.isSafeInteger(item.delta)) continue;
+      rows.push(publicMovement(item));
+      if (rows.length === 100) return rows;
+    }
   }
-  return rows.slice(0, 100);
+  return rows;
 }

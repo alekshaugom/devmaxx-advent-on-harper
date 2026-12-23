@@ -174,9 +174,11 @@ function render(data) {
     ledgerRevision = data.revision;
     const rows=data.statement??[...data.ledger].reverse().map(j=>{
       const labels={exchange:"Exchange · prior net balance",commons:"North Pole Commons",lodge:"North Pole Lodge",lodgeRefund:"Lodge refund",game:"Chimney Drop earnings",welcome:"Santa’s welcome gift",purchased:"Gift purchased",refunded:"Gift returned"}
-      return {at:j.at,label:labels[j.kind]||"Payment",delta:j.entries.find(e=>e.account==="wallet").delta}
+      return {at:j.at,stock:j.kind==="exchange",label:labels[j.kind]||"Payment",delta:j.entries.find(e=>e.account==="wallet").delta}
     })
-    $("ledger").innerHTML=rows.slice(0,64).map(r=>movementRow(r,false)).join("")
+    statementRows = rows.slice(0,64);
+    showStatement();
+    if (view === "owned") void loadPositions();
   }
   const good =
     data.audit.balanced && data.audit.walletMatches && data.audit.giftsMatch;
@@ -377,57 +379,93 @@ function movementRow(r,operator){
   const signed=n=>n===0?"0.00 SB":(n>0?"+":"−")+money(Math.abs(n))+" SB"
   return `<tr><td>${at.toLocaleDateString("en-US",{month:"short",day:"numeric"})}<small>${at.toLocaleTimeString()}</small></td><td>${esc(r.label)}</td><td class="${r.delta>0?"credit":r.delta<0?"debit":""}">${signed(r.delta)}</td>${operator?"<td>"+signed(-r.delta)+" · "+esc(r.account)+"</td>":""}</tr>`
 }
-let operatorKey="", operatorRequest=0
+let operatorRequest=0
 async function loadOperations(){
   if($("operator").hidden||document.hidden)return
   const request=++operatorRequest
   try{
-    const response=await fetch('/day/15/api/operations',{headers:operatorKey?{"x-bank-operator":operatorKey}:{},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(7000)})
-    if(request!==operatorRequest)return
-    if(response.status===403){
-      $("operator-login").hidden=false
-      $("operator-status").textContent="Operator access required."
-      operatorKey=""
-      $("all-transactions").replaceChildren()
-      return
-    }
+    const response=await fetch('/day/15/api/operations',{
+      credentials:"omit", cache:"no-store", redirect:"error", signal:AbortSignal.timeout(7000)
+    })
     if(!response.ok)throw Error()
     const {rows}=await response.json()
     if(request!==operatorRequest)return
-    $("operator-login").hidden=true
     $("all-transactions").innerHTML=rows.map(r=>movementRow(r,true)).join("")
-    $("operator-status").textContent=(rows.length?rows.length+" recent movements":"No recent movements")+" · Updated "+new Date().toLocaleTimeString()
+    $("operator-status").textContent=(rows.length?rows.length+(rows.length===1?" recent movement":" recent movements"):"No recent movements")+" · Updated "+new Date().toLocaleTimeString()
   }catch{
     if(request===operatorRequest)$("operator-status").textContent="Bank activity is unavailable. Your wallet is still accessible."
   }
 }
-function switchView(operator){
-  $("personal").hidden=operator
-  $("operator").hidden=!operator
-  $("audit").hidden=operator
-  $("operator-tab").setAttribute("aria-pressed",String(operator))
-  $("personal-tab").setAttribute("aria-pressed",String(!operator))
-  if(operator)void loadOperations()
-  else{
-    operatorRequest++
-    operatorKey=""
-    $("operator-key").value=""
-    $("all-transactions").replaceChildren()
+let view = "personal", statementRows = [], positionRev, checking = false;
+function showStatement() {
+  const stock = view === "stock";
+  const banking = view === "banking";
+  const rows = stock || banking ? statementRows.filter(r => Boolean(r.stock) === stock) : statementRows;
+  $("ledger").innerHTML = rows.map(r => movementRow(r,false)).join("") ||
+    '<tr><td colspan="3">No transactions to show.</td></tr>';
+  $("statement-note").textContent = banking ? "Bank activity excluding stocks from your latest 64 wallet movements." :
+    (stock ? "Stock activity from your latest 64 wallet movements." : "Latest 64 wallet movements.") +
+    " Open bids reserve cash immediately. A purchase paid from that hold won’t deduct it again.";
+}
+function positionCard({symbol, name, owned, available, mark, average}) {
+  const gain = average ? Math.round((mark - average) * owned) : null;
+  const sign = gain > 0 ? "+" : gain < 0 ? "−" : "";
+  const change = gain === null ? "—" : sign + money(Math.abs(gain)) + " SB (" +
+    sign + (gain ? Math.abs(mark / average - 1) * 100 : 0).toFixed(2) + "%)";
+  return `<article><div><b>${esc(symbol)}</b><small>${esc(name)}</small></div>
+    <div><b>${owned} owned</b><small>${available} available</small></div>
+    <div><b>${money(mark * owned)} SB</b><small>${money(mark)} SB each</small></div>
+    <div class="${gain > 0 ? "positive" : gain < 0 ? "negative" : ""}"><b>${change}</b><small>Gain / loss</small></div></article>`;
+}
+async function loadPositions() {
+  if (view !== "owned" || document.hidden || !state || checking) return;
+  checking = true;
+  try {
+    const response = await fetch("/day/29/api/market", {
+      method:"POST", headers:{"content-type":"application/json"},
+      body:JSON.stringify({action:"view", portfolioOnly:true, rev:positionRev}),
+      signal:AbortSignal.timeout(9000), cache:"no-store",
+    });
+    if (!response.ok) throw Error();
+    const data = await response.json();
+    if (!data.unchanged) {
+      const total = data.holdings.reduce((n,h) => n + h.owned * h.mark, 0);
+      $("stock-value").textContent = "Share value · " + money(total) + " SB";
+      $("positions").innerHTML = data.holdings.map(positionCard).join("") ||
+        "<p>You don’t own any shares yet. Pending buys appear under Open orders in your portfolio.</p>";
+      positionRev = data.rev;
+    }
+    $("stock-status").textContent = "Checked " + new Date().toLocaleTimeString() +
+      " · Gain / loss uses your average purchase price. A dash means the cost is unknown.";
+  } catch {
+    $("stock-status").textContent = "Couldn’t refresh holdings. Prices may be out of date. Retrying…";
+  } finally { checking = false; }
+}
+const views = ["personal","banking","stock","owned","operator"];
+function switchView(next) {
+  view = next;
+  const operator = next === "operator";
+  $("personal").hidden = operator || next === "owned";
+  $("operator").hidden = !operator;
+  $("owned").hidden = next !== "owned";
+  $("audit").hidden = operator || next === "owned";
+  for (const name of views)
+    $(name + "-tab").setAttribute("aria-pressed", String(name === next));
+  if (operator) void loadOperations();
+  else {
+    operatorRequest++;
+    $("all-transactions").replaceChildren();
+    if (next === "owned") void loadPositions();
+    else showStatement();
   }
 }
-$("personal-tab").onclick=()=>switchView(false)
-$("operator-tab").onclick=()=>switchView(true)
-$("operator-login").onsubmit=e=>{
-  e.preventDefault()
-  operatorKey=$("operator-key").value
-  $("operator-key").value=""
-  void loadOperations()
+for (const name of views) $(name + "-tab").onclick = () => switchView(name);
+setInterval(loadPositions,10000);
+setInterval(loadOperations,10000)
+if (location.hash === "#stock-activity") {
+  switchView("stock");
+  $("books").scrollIntoView();
 }
-setInterval(()=>{if($("operator-login").hidden)void loadOperations()},10000)
-fetch("/days.json").then(r=>r.json()).then(days=>{
-  if(days.some(d=>d.day===29&&d.href))$("exchangeLink").hidden=false
-}).catch(()=>{})
-if(location.hash==="#stock-activity")location.replace("#books")
 document.addEventListener("visibilitychange",()=>{
-  if(!document.hidden&&state&&!busy){refresh().catch(showError);void loadOperations()}
+  if(!document.hidden&&state&&!busy){refresh().catch(showError);void loadOperations();void loadPositions()}
 })

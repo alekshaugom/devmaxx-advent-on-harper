@@ -25,9 +25,9 @@
     <meta name="twitter:image" content="https://2026.devmaxx-advent.harperfabric.com/day/15/assets/social-preview-v2.jpg" />
     <meta name="twitter:image:alt" content="Mrs. Claus guards the receipts at a snowy Christmas Market, with gifts, Santa Bucks, and a golden sleigh." />
     <link rel="stylesheet" href="/day/15/frame.css" />
-    <link rel="stylesheet" href="/day/15/style.css?v=bank29d" />
+    <link rel="stylesheet" href="/day/15/style.css?v=bank29f" />
     <link rel="stylesheet" href="/day/15/code.css" />
-    <script type="module" src="/day/15/app.js?v=bank29d"></script>
+    <script type="module" src="/day/15/app.js?v=bank29f"></script>
     <script type="module" src="/day/15/code.js"></script>
   </head>
   <body>
@@ -53,7 +53,7 @@
 <div><p class="eyebrow">DAY 15 &nbsp; / &nbsp; PAYMENTS</p>
 <h1>Santa’s <em>Bank</em></h1>
 <p class="subtitle">Earn Santa Bucks in Chimney Drop. Spend them on gifts or build in North Pole Commons from 1 SB.</p>
-<div class="actions"><a id="exchangeLink" hidden href="/day/29/">Trade stocks ↗</a><a id="shop" href="/day/23/">Spend at Santa &amp; Co. →</a><a href="/day/28/">Build in North Pole Commons →</a><a href="/day/19/">Earn Santa Bucks ↗</a></div></div>
+<div class="actions"><a id="exchangeLink" href="/day/29/#portfolio">My portfolio ↗</a><a id="shop" href="/day/23/">Spend at Santa &amp; Co. →</a><a href="/day/28/">Build in North Pole Commons →</a><a href="/day/19/">Earn Santa Bucks ↗</a></div></div>
 <div class="pass"><small>✦ &nbsp; NORTH POLE &nbsp; / &nbsp; SAVINGS</small>
 <p>Available balance</p><strong id="balance" aria-live="polite">— SB</strong>
 <p id="latestCredit" hidden></p><div class="metrics"><div>Lifetime earnings<b id="earned">—</b></div><div>Net spent<b id="spent">—</b></div></div></div>
@@ -70,15 +70,22 @@
         </div>
         <div class="bank-switch" aria-label="Transaction views">
 <button id="personal-tab" aria-pressed="true">My transactions</button>
+<button id="banking-tab" aria-pressed="false">Banking</button>
+<button id="stock-tab" aria-pressed="false">Stock transactions</button>
+<button id="owned-tab" aria-pressed="false">Stocks owned</button>
 <button id="operator-tab" aria-pressed="false">Bank operator</button>
 </div>
 <section id="personal">
 <div class="ledger-wrap"><table><thead><tr><th>Local time</th><th>Activity</th><th>Wallet change</th></tr></thead><tbody id="ledger"></tbody></table></div>
-<p class="fineprint">Latest 64 wallet movements. Open bids reserve cash immediately. A purchase paid from that hold won’t deduct it again.</p>
+<p class="fineprint" id="statement-note">Latest 64 wallet movements. Open bids reserve cash immediately. A purchase paid from that hold won’t deduct it again.</p>
+</section>
+<section id="owned" hidden>
+<div class="stock-heading"><strong id="stock-value">Your stocks</strong><a href="/day/29/#portfolio">Open my portfolio ↗</a></div>
+<p class="fineprint" id="stock-status" role="status">Checking holdings…</p>
+<div id="positions"></div>
 </section>
 <section id="operator" hidden>
-<p class="fineprint">Across all wallets · Latest 100 movements in 24 hours · Account identities are hidden.</p>
-<form id="operator-login" hidden><label>Operator key <input id="operator-key" type="password" autocomplete="off" required></label><button>Unlock</button></form>
+<p class="fineprint">Public, read-only activity across all wallets · Up to 100 movements in the last 24 hours · Wallet identities are hidden.</p>
 <div id="operator-status" role="status"></div>
 <div class="ledger-wrap"><table><thead><tr><th>Local time</th><th>Activity</th><th>Wallet</th><th>Other account</th></tr></thead><tbody id="all-transactions"></tbody></table></div>
 </section>

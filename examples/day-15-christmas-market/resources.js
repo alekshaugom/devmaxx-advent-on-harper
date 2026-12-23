@@ -1,5 +1,5 @@
 import { trackedWallet, operatorRows } from "./lib/statement.js";
-import { Resource, databases, transaction, server } from "harper";
+import { Resource, databases, transaction } from "harper";
 import { createHash, randomBytes } from "node:crypto";
 import { enroll, change, snapshot } from "./lib/store.js";
 import { redeem } from "./lib/commerce.js";
@@ -21,19 +21,6 @@ export class BankOperations extends Resource {
     return true;
   }
   async get() {
-    const ctx = this.getContext();
-    const local =
-      server.hostname === "advent-local" &&
-      /^(localhost|127\.0\.0\.1):10426$/.test(header(ctx, "host"));
-    if (!local) {
-      const configured = process.env.ADVENT_BANK_OPERATOR_KEY;
-      if (
-        !configured ||
-        configured.length < 32 ||
-        header(ctx, "x-bank-operator") !== configured
-      )
-        fail("Operator access required.", 403);
-    }
     return json({
       rows: await operatorRows(databases.advent_day15.ChristmasMovement),
     });

@@ -86,7 +86,9 @@ export async function snapshot(
       balance: wallet.balance,
       revision: wallet.revision,
       orders: wallet.orders,
-      statement:wallet.statement?.map(({at,label,delta})=>({at,label,delta})),
+      statement: wallet.statement?.map(({ at, label, delta, account }) => ({
+        at, label, delta, ...(account === "exchange" ? { stock: true } : {}),
+      })),
       ledger: wallet.ledger,
       audit: audit(wallet),
       products,

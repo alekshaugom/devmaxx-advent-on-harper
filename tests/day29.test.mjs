@@ -215,6 +215,7 @@ test("bank holds prevent reuse, fill credits seller, cancellation releases only 
   await call("bob", cancel);
   assert.equal(wallet("bob").balance, 5750);
   assert.equal(done.shares.SNTA, 1);
+  assert.equal(done.average.SNTA, 4250);
   assert.equal(done.history[0].price, 4250);
   assert.equal((await call("bob")).history.length, 1);
   assert.deepEqual(
@@ -306,7 +307,9 @@ test("portfolio uses the most recent trade until a newer reference close arrives
 test("Day 29 opens directly, then joins the calendar at Denver midnight", async () => {
   const { readFile } = await import("node:fs/promises");
   const { calendarDays, releaseSchedule } = await import("../hub/calendar.js");
-  const days = JSON.parse(await readFile(new URL("../hub/days.json", import.meta.url)));
+  const days = JSON.parse(
+    await readFile(new URL("../hub/days.json", import.meta.url)),
+  );
   const opens = Date.UTC(2026, 11, 29, 7);
   const early = releaseSchedule(days, false, () => opens - 1);
   assert.equal(early.allows("/day/29/"), true);
@@ -319,42 +322,148 @@ test("Day 29 opens directly, then joins the calendar at Denver midnight", async 
   assert.ok(image.length <= 200000);
   assert.equal(image.readUInt16BE(), 0xffd8);
   for (const tag of ["og:image", "twitter:image"])
-    assert.ok(html.includes(`"${tag}" content="https://2026.devmaxx-advent.harperfabric.com/day/29/social-preview-v1.jpg"`));
+    assert.ok(
+      html.includes(
+        `"${tag}" content="https://2026.devmaxx-advent.harperfabric.com/day/29/social-preview-v1.jpg"`,
+      ),
+    );
 });
 
 test("Only Central owns the Fabric book and West relays only the wallet cookie", async () => {
-  const { routeMarket } = await import("../examples/day-29-exchange/lib/routing.js");
+  const { routeMarket } =
+    await import("../examples/day-29-exchange/lib/routing.js");
   const { primary, secondary } = await import("../shared/session-owner.js");
   const cookie = "christmas_wallet=" + "a".repeat(48);
-  const headers = new Headers({cookie:"unrelated=abc; "+cookie+"; extra=private"});
-  const q = {action:"view"};
-  assert.equal(await routeMarket(primary,headers,q),null);
-  assert.equal(await routeMarket("advent-local",headers,q),null);
+  const headers = new Headers({
+    cookie: "unrelated=abc; " + cookie + "; extra=private",
+  });
+  const q = { action: "view" };
+  assert.equal(await routeMarket(primary, headers, q), null);
+  assert.equal(await routeMarket("advent-local", headers, q), null);
   let calls = 0;
-  const relay = async (url,options) => {
+  const relay = async (url, options) => {
     calls++;
-    assert.equal(url,"https://"+primary+"/day/29/api/market");
-    assert.equal(options.headers.cookie,cookie);
-    assert.equal(options.headers.origin,"https://"+primary);
-    assert.equal(options.redirect,"error");
-    assert.deepEqual(JSON.parse(options.body),q);
-    return Response.json({unchanged:true});
+    assert.equal(url, "https://" + primary + "/day/29/api/market");
+    assert.equal(options.headers.cookie, cookie);
+    assert.equal(options.headers.origin, "https://" + primary);
+    assert.equal(options.redirect, "error");
+    assert.deepEqual(JSON.parse(options.body), q);
+    return Response.json({ unchanged: true });
   };
-  const result = await routeMarket(secondary,headers,q,relay);
-  assert.equal(result.headers["x-pulse-peer"],primary);
-  assert.equal(result.data.unchanged,true);
-  await assert.rejects(routeMarket("unknown",headers,q,relay));
-  headers.set("x-advent-relay","1");
-  await assert.rejects(routeMarket(secondary,headers,q,relay));
-  assert.equal(calls,1);
+  const result = await routeMarket(secondary, headers, q, relay);
+  assert.equal(result.headers["x-pulse-peer"], primary);
+  assert.equal(result.data.unchanged, true);
+  await assert.rejects(routeMarket("unknown", headers, q, relay));
+  headers.set("x-advent-relay", "1");
+  await assert.rejects(routeMarket(secondary, headers, q, relay));
+  assert.equal(calls, 1);
 });
 
 test("An unavailable daily refresh lock keeps the cached price series", async () => {
   const store = table();
-  store.lock = (_,options) => {
-    assert.equal(options.scope,"node");
+  store.lock = (_, options) => {
+    assert.equal(options.scope, "node");
     throw Error("busy");
   };
-  const data = await prices(store,(_,f)=>f(),Date.now(),()=>assert.fail("no claim"));
-  assert.deepEqual(data,seed);
+  const data = await prices(
+    store,
+    (_, f) => f(),
+    Date.now(),
+    () => assert.fail("no claim"),
+  );
+  assert.deepEqual(data, seed);
+});
+
+test("multi-level fills, sell reservations and partial sales keep a private weighted cost", async () => {
+  const { call, Exchange } = fixture();
+  const { bankPositions } =
+    await import("../examples/day-29-exchange/lib/market.js");
+  const purchase = {
+    action: "place",
+    symbol: "ELF",
+    side: "buy",
+    qty: 3,
+    price: 1688,
+  };
+  const owned = await call("alice", purchase);
+  assert.deepEqual(
+    owned.receipt.fills.map((t) => t.qty),
+    [1, 2],
+  );
+  assert.equal(owned.shares.ELF, 3);
+  assert.equal(owned.free.shares.ELF, 3);
+  assert.equal(owned.average.ELF, (1683 + 1688 * 2) / 3);
+  assert.deepEqual((await call("alice", purchase)).average, owned.average);
+  const writes = Exchange.writes;
+  assert.deepEqual(await call("bob", { portfolioOnly: true }), {
+    holdings: [],
+  });
+  assert.equal(Exchange.writes, writes);
+  const bank = bankPositions(await call("alice", { portfolioOnly: true }));
+  assert.deepEqual(Object.keys(bank).sort(), ["holdings", "rev"]);
+  assert.equal(bank.holdings.length, 1);
+  assert.equal(bank.holdings[0].owned, 3);
+  assert.equal(bank.holdings[0].average, owned.average.ELF);
+  const waiting = await call("alice", {
+    ...purchase,
+    side: "sell",
+    price: 1800,
+    qty: 2,
+    version: 1,
+  });
+  assert.equal(waiting.shares.ELF, 3);
+  assert.equal(waiting.free.shares.ELF, 1);
+  await call("alice", {
+    action: "cancel",
+    order: waiting.receipt.id,
+    version: 2,
+  });
+  const sold = await call("alice", {
+    ...purchase,
+    side: "sell",
+    price: 1600,
+    qty: 2,
+    version: 3,
+  });
+  assert.equal(sold.shares.ELF, 1);
+  assert.deepEqual(sold.average, owned.average);
+  assert.deepEqual((await call("alice")).average, owned.average);
+  const flat = await call("alice", {
+    ...purchase,
+    side: "sell",
+    price: 1600,
+    qty: 1,
+    version: 4,
+  });
+  assert.deepEqual(flat.average, {});
+  assert.deepEqual(bankPositions(flat).holdings, []);
+});
+test("manual limit fills only one share and cost includes only purchased shares", async () => {
+  const { call } = fixture();
+  const result = await call("alice", {
+    action: "place",
+    side: "buy",
+    symbol: "SNTA",
+    price: 4253,
+    qty: 2,
+  });
+  assert.equal(result.shares.SNTA, 1);
+  assert.equal(result.open[0].qty, 1);
+  assert.equal(result.average.SNTA, 4253);
+});
+test("legacy costs require a complete position and survive history rotation", async () => {
+  const { averageCosts } =
+    await import("../examples/day-29-exchange/lib/basis.js");
+  const buy = { symbol: "ELF", side: "buy", qty: 2, price: 1700 };
+  assert.deepEqual(averageCosts({ ELF: 2 }, { history: [buy] }), { ELF: 1700 });
+  assert.deepEqual(averageCosts({ ELF: 4 }, { history: [buy] }), { ELF: null });
+  const prior = { average: { ELF: null }, history: [] };
+  assert.deepEqual(
+    averageCosts({ ELF: 2 }, prior, [{ ...buy, side: "sell", qty: 4 }, buy]),
+    { ELF: 1700 },
+  );
+  assert.deepEqual(
+    averageCosts({ ELF: 22 }, { average: { ELF: 1800 } }, Array(10).fill(buy)),
+    { ELF: (3600 + 34000) / 22 },
+  );
 });
