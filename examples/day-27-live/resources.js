@@ -13,7 +13,7 @@ async function settle(ctx, q, data) {
     origin(ctx);
     data.reward = await discover(store, audit, owner(ctx), command);
   } catch {
-    // The public action already committed. A repeat is safe even after a lost reply.
+    // The public action already committed. Do not automatically replay it.
     data.reward = { retry: true };
   }
 }

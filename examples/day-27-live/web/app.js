@@ -198,27 +198,55 @@ function refresh() {
     }, 180);
 }
 let joined = false;
-function showPrize({ name, points, total, balance, retry, count }) {
+const destinations = [
+  [23, "🎁 Shop for gifts"],
+  [26, "🛎 Book a lodge stay"],
+  [28, "🏘 Build in the Commons"],
+  [29, "📈 Trade stocks"],
+];
+let nextCheck = 0;
+async function showPlaces() {
+  if (Date.now() < nextCheck) return;
+  nextCheck = Date.now() + 60000;
+  try {
+    const days = await (
+      await fetch("/days.json", { cache: "no-store" })
+    ).json();
+    const links = [];
+    for (const [day, label] of destinations) {
+      const href = "/day/" + day + "/";
+      if (!days.some((d) => d.day === day && d.href === href)) continue;
+      const a = document.createElement("a");
+      a.href = href;
+      a.textContent = label + " ↗";
+      links.push(a);
+    }
+    if (links.length) $("places").replaceChildren(...links);
+  } catch {
+    nextCheck = 0;
+  }
+}
+function showPrize({ name, points, total, balance, retry }) {
   $("prize").hidden = false;
   if (retry) {
     joined = false;
     $("credit").textContent =
-      "Santa’s Bank is offline. Repeat the trick to retry.";
-    $("bank").textContent = "Transactions ↗";
+      "Couldn’t confirm this credit. Check your transactions.";
+    $("bank").textContent = "Santa’s Bank ↗";
     return;
   }
+  showPlaces();
   $("credit").textContent =
     "✦ " +
-    count +
-    "/10 · " +
     name +
     (points
-      ? " · +" + points + " pts · +" + points / 100 + " SB"
-      : points === 0
-        ? " · Already found"
-        : "");
+      ? " · +" + points + " pts · +" + points / 100 + " Santa Bucks"
+      : "");
   $("bank").textContent =
-    total + " pts · " + (balance / 100).toFixed(2) + " SB in bank ↗";
+    total.toLocaleString("en-US") +
+    " pts · " +
+    (balance / 100).toFixed(2) +
+    " SB · Transactions ↗";
 }
 async function join() {
   const response = await fetch("/day/15/api/join", {
@@ -233,8 +261,7 @@ async function join() {
   const found = wallet.ledger.filter((j) => j.kind === "village");
   if (found.length) {
     showPrize({
-      count: found.length,
-      name: "Secrets found",
+      name: "North Pole Live",
       total: found.reduce((s, j) => s + j.amount, 0),
       balance: wallet.balance,
     });
@@ -262,8 +289,7 @@ async function sync(text, key) {
   busy = true;
   dirty = false;
   try {
-    const collect =
-      !preview && /^(throw |window |door |shake$|derail$|drop$)/.test(key);
+    const collect = !preview && Boolean(key);
     if (collect && !joined) {
       await opening;
       if (!joined) await openBank();

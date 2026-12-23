@@ -45,9 +45,9 @@ export async function verifyVillage(req) {
       room({ ...claim, viewer: id }, 200, headers),
     ),
   );
-  assert.deepEqual(results.map((r) => r.reward.points).sort(), [0, 200]);
+  assert.deepEqual(results.map((r) => r.reward.points).sort(), [200, 200]);
   const after = await (await req("/day/15/api/state", { headers })).json();
-  assert.equal(after.balance, before.balance + 200);
+  assert.equal(after.balance, before.balance + 400);
   assert.equal(after.statement[0].label, "North Pole Live · Air mail #2");
   assert.equal(after.statement[0].delta, 200);
   assert.ok(
