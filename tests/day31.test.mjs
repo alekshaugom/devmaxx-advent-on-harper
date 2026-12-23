@@ -122,11 +122,15 @@ test("Gold regions cover every named marker and all 37 replay offsets", () => {
 test("The offset overlay groups simultaneous regions and splits across a civil boundary", () => {
   const mountain = bandFor(midnight("America/Denver"));
   assert.equal(mountain, bandFor(midnight("America/Phoenix")));
-  const contains = (lat, lon) =>
-    mountain.strips.some(
+  const contains = (lat, lon, band = mountain) =>
+    band.strips.some(
       ([s, n, w, e]) => lat >= s && lat < n && lon >= w && lon < e,
     );
-  assert.ok(contains(51.05, -114.07));
+  // Alberta and Denver differ at New Year in newer IANA data.
+  const alberta = bandFor(midnight("America/Edmonton"));
+  assert.ok(contains(51.05, -114.07, alberta));
+  assert.equal(contains(51.05, -114.07), alberta === mountain);
+  assert.ok(contains(39.74, -104.99));
   assert.ok(contains(33.45, -112.07));
   assert.ok(!contains(36.17, -115.14));
   assert.ok(!contains(41.88, -87.63));
