@@ -311,7 +311,11 @@
   },
   {
     "day": 31,
+    "example": "day-31-midnight",
+    "summary": "Follow midnight around the world, launch shared fireworks and replay New Year’s Eve in one minute.",
+    "capabilities": ["Clock sync", "Live fan-out", "Event replay"],
     "title": "New Year\u2019s countdown",
-    "status": "planned"
+    "directAccess": true,
+    "status": "scheduled"
   }
 ]

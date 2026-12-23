@@ -34,6 +34,9 @@ if (base === 'http://localhost:10426' && manifest[25].directAccess) {
 if (base === 'http://localhost:10426' && manifest[26].directAccess) {
   await (await import('./day27-integration.mjs')).verifyVillage(req);
 }
+if (base === 'http://localhost:10426' && manifest[30].directAccess) {
+  await (await import('./day31-integration.mjs')).verifyMidnight(req);
+}
 if (base === 'http://localhost:10426' && manifest[28].directAccess) {
   await (await import('./day29-integration.mjs')).verifyExchange(req);
 }

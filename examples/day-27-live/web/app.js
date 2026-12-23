@@ -197,7 +197,64 @@ function refresh() {
       if (dirty) sync();
     }, 180);
 }
-async function sync(text) {
+let joined = false;
+function showPrize({ name, points, total, balance, retry, count }) {
+  $("prize").hidden = false;
+  if (retry) {
+    joined = false;
+    $("credit").textContent =
+      "Santa’s Bank is offline. Repeat the trick to retry.";
+    $("bank").textContent = "Transactions ↗";
+    return;
+  }
+  $("credit").textContent =
+    "✦ " +
+    count +
+    "/10 · " +
+    name +
+    (points
+      ? " · +" + points + " pts · +" + points / 100 + " SB"
+      : points === 0
+        ? " · Already found"
+        : "");
+  $("bank").textContent =
+    total + " pts · " + (balance / 100).toFixed(2) + " SB in bank ↗";
+}
+async function join() {
+  const response = await fetch("/day/15/api/join", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: "{}",
+    signal: AbortSignal.timeout(4500),
+  });
+  if (!response.ok) throw Error();
+  const wallet = await response.json();
+  joined = true;
+  const found = wallet.ledger.filter((j) => j.kind === "village");
+  if (found.length) {
+    showPrize({
+      count: found.length,
+      name: "Secrets found",
+      total: found.reduce((s, j) => s + j.amount, 0),
+      balance: wallet.balance,
+    });
+  }
+}
+async function openBank() {
+  try {
+    if (navigator.locks) await navigator.locks.request("santa-wallet", join);
+    else await join();
+  } catch {
+    joined = false;
+  }
+}
+let opening;
+if (!preview) {
+  try {
+    if (localStorage.getItem("village-discovered")) opening = openBank();
+  } catch {}
+}
+async function sync(text, key) {
   if (busy) {
     dirty = true;
     return false;
@@ -205,8 +262,22 @@ async function sync(text) {
   busy = true;
   dirty = false;
   try {
+    const collect =
+      !preview && /^(throw |window |door |shake$|derail$|drop$)/.test(key);
+    if (collect && !joined) {
+      await opening;
+      if (!joined) await openBank();
+    }
     const start = Date.now();
-    const data = await request({ viewer, text });
+    const data = await request({ viewer, text, collect: collect && joined });
+    if (collect && !joined) showPrize({ retry: true });
+    if (data.reward) {
+      showPrize(data.reward);
+      if (!data.reward.retry)
+        try {
+          localStorage.setItem("village-discovered", "1");
+        } catch {}
+    }
     offset = data.now - (start + Date.now()) / 2;
     if (!connected || text) $("notice").textContent = hint;
     render(data);
@@ -255,7 +326,7 @@ function send(text) {
   pending++;
   queue = queue.then(async () => {
     while (busy) await new Promise((r) => setTimeout(r, 16));
-    const success = await sync(text);
+    const success = await sync(text, key);
     if (!success && key) {
       $("cue").textContent = $("notice").textContent;
       $("cue").hidden = false;

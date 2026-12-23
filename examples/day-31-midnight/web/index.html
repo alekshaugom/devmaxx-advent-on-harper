@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Midnight · Day 31 · Advent on Harper</title>
+    <meta name="description" content="Where’s midnight next? Follow the New Year around the globe, launch fireworks and replay all 37 midnight crossings in 60 seconds." />
+    <link rel="canonical" href="https://2026.devmaxx-advent.harperfabric.com/day/31/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Advent on Harper" />
+    <meta property="og:title" content="Midnight · Day 31 · Advent on Harper" />
+    <meta property="og:description" content="Where’s midnight next? Follow the New Year around the globe, launch fireworks and replay all 37 midnight crossings in 60 seconds." />
+    <meta property="og:url" content="https://2026.devmaxx-advent.harperfabric.com/day/31/" />
+    <meta property="og:image" content="https://2026.devmaxx-advent.harperfabric.com/day/31/social-preview-v1.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Santa and an elf point to an illuminated globe under fireworks. Day 31, New Year’s Countdown. Where’s midnight next?" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Midnight · Day 31 · Advent on Harper" />
+    <meta name="twitter:description" content="Where’s midnight next? Follow the New Year around the globe, launch fireworks and replay all 37 midnight crossings in 60 seconds." />
+    <meta name="twitter:image" content="https://2026.devmaxx-advent.harperfabric.com/day/31/social-preview-v1.jpg" />
+    <meta name="twitter:image:alt" content="Santa and an elf point to an illuminated globe under fireworks. Day 31, New Year’s Countdown. Where’s midnight next?" />
+    <link rel="stylesheet" href="/day/31/code.css" />
+    <link rel="stylesheet" href="/day/31/style.css" />
+    <script type="module" src="/day/31/app.js"></script>
+    <script defer src="/day/31/code.js"></script>
+  </head>
+  <body>
+    <div id="sky">
+      <header>
+        <div>
+          <a class="brand" href="/">Advent on <b>Harper</b></a
+          ><span class="day">DAY 31 / 31</span>
+        </div>
+        <nav>
+          <a href="/">Advent hub</a
+          ><a href="#code-walkthrough">Explore the code</a
+          ><a href="https://www.devmaxx.dev/advent/day/31"
+            >DevMax Challenge ↗</a
+          >
+        </nav>
+      </header>
+      <main>
+        <div class="bar">
+          <div class="modes">
+            <button id="live" aria-pressed="true"><i></i> Live</button
+            ><button id="replay">▷ &nbsp;60s replay</button>
+          </div>
+          <div class="tools">
+            <button id="sound" aria-label="Toggle sound" aria-pressed="false">
+              ♫</button
+            ><button id="full" aria-label="Toggle fullscreen">⛶</button>
+          </div>
+        </div>
+        <section class="stage">
+          <div class="copy">
+            <div class="eyebrow" id="caption">
+              NEW YEAR’S EVE &nbsp; / &nbsp; 2027
+            </div>
+            <h1>Midnight<span>.</span></h1>
+            <div id="next" aria-live="polite">
+              <span id="prefix">Your midnight</span> <strong id="city"></strong>
+            </div>
+            <div id="clock" role="timer"></div>
+            <p id="local"></p>
+            <div class="picker">
+              <input
+                type="search"
+                id="find"
+                aria-label="Find a city"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-controls="places"
+                aria-expanded="false"
+                spellcheck="false"
+                autocomplete="off"
+                placeholder="Find a city…"
+              />
+              <div
+                id="places"
+                role="listbox"
+                aria-label="Cities and UTC offsets"
+                hidden
+              ></div>
+              <button id="home">⌂ &nbsp;My midnight</button>
+            </div>
+            <button id="launch"><span>✳</span> Launch a firework</button>
+            <div id="note" role="status"></div>
+          </div>
+          <div class="earth">
+            <canvas
+              tabindex="0"
+              aria-label="Globe. Click a city or time zone. Drag or use arrow keys to rotate."
+            ></canvas>
+            <div
+              id="band"
+              hidden
+              title="Approximate regions sharing this New Year’s midnight"
+            ></div>
+            <div id="tip" hidden></div>
+            <div class="orbit">
+              <button id="left" aria-label="Rotate west">←</button
+              ><button id="focus">Recenter</button
+              ><button id="right" aria-label="Rotate east">→</button>
+            </div>
+            <div class="hint">Drag to spin · Tap a city or time zone</div>
+          </div>
+        </section>
+        <div class="strip">
+          <div id="network">Connecting…</div>
+          <div><b id="viewers">—</b> watching</div>
+          <div><b id="count">0</b> / 37 midnights</div>
+          <div><b id="total">—</b> fireworks</div>
+        </div>
+        <div class="route">
+          <span>THE MIDNIGHT ROUTE</span><span id="utc"></span>
+        </div>
+        <div id="cities"></div>
+      </main>
+    </div>
+    <footer>
+      <div class="cw" data-code-walkthrough="31" id="code-walkthrough"></div>
+    </footer>
+  </body>
+</html>

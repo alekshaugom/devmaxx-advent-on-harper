@@ -111,7 +111,7 @@ test("room resource commits simultaneous effects with a serialized table double"
  export const server={hostname:'advent-local'}
  let pending=Promise.resolve(),row
  export const transaction=(_,fn)=>{const work=pending.then(fn);pending=work.catch(()=>{});return work}
- export const databases={advent_day27:{VillageState:{
+ export const databases={advent_day15:{},advent_day27:{VillageState:{
  get:()=>row,lock:(key,opts)=>{if(key!=='live'||opts.scope!=='node')throw Error();return {...row,update(data){Object.assign(this,data)},save(){row={payload:this.payload}}}}
  }}}`;
   const hook = registerHooks({
@@ -212,4 +212,57 @@ test("all five moving elves, twelve windows and four doors stay clickable across
     assert.equal(update(room, { viewer, text }, 100).effects[text], 100);
     assert.equal(update(room, { viewer, text }, 200).effects[text], undefined);
   }
+});
+
+import { discover } from "../examples/day-27-live/lib/rewards.js";
+import {
+  audit,
+  newWallet,
+} from "../examples/day-15-christmas-market/lib/domain.js";
+import { trackedWallet } from "../examples/day-15-christmas-market/lib/statement.js";
+import { redeem } from "../examples/day-15-christmas-market/lib/commerce.js";
+
+test("ten village secrets settle once each alongside Chimney Drop", async () => {
+  const batches = [];
+  const row = {
+    payload: JSON.stringify(newWallet(1)),
+    update(data) {
+      Object.assign(this, data);
+    },
+    async save() {},
+  };
+  const store = {
+    transaction: (_, fn) => fn(),
+    Wallet: trackedWallet(
+      { lock: () => row, get: () => row },
+      { put: (_, batch) => batches.push(...JSON.parse(batch.payload)) },
+    ),
+  };
+  const action = (command) => discover(store, audit, "player", command);
+  assert.equal(await action("dance"), undefined);
+  for (const cmd of [
+    "throw 1",
+    "throw 2",
+    "throw 3",
+    "throw 4",
+    "throw 5",
+    "window 11",
+    "door 4",
+    "shake",
+    "derail",
+    "drop",
+  ]) {
+    assert.equal((await action(cmd)).points, 200);
+    assert.equal((await action(cmd)).points, 0);
+  }
+  assert.equal((await action("window 2")).total, 2000);
+  assert.equal((await action("throw 3 55 89 10 -20")).points, 0);
+  assert.equal(batches.length, 10);
+  assert.equal(batches[0].label, "North Pole Live · Air mail #1");
+  await redeem(store, "player", { get: () => ({ payload: "155" }) });
+  const wallet = JSON.parse(row.payload);
+  assert.equal(wallet.balance, 12155);
+  assert.equal(wallet.statement.length, 12);
+  assert.ok(audit(wallet).giftsMatch);
+  assert.equal((await action("shake")).points, 0);
 });

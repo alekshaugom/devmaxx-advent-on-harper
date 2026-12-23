@@ -146,7 +146,7 @@ export function audit(wallet) {
   return {
     balanced,
     walletMatches: walletTotal === wallet.balance,
-    giftsMatch: STARTING_BALANCE + (wallet.earned || 0) + (wallet.exchangeNet || 0) - spent - (wallet.lodgeSpent || 0) - (wallet.commonsSpent || 0) === wallet.balance,
+    giftsMatch: STARTING_BALANCE + wallet.ledger.reduce((sum, j) => sum + (j.kind === "village" ? j.amount : 0), 0) + (wallet.earned || 0) + (wallet.exchangeNet || 0) - spent - (wallet.lodgeSpent || 0) - (wallet.commonsSpent || 0) === wallet.balance,
     walletTotal,
     entries: wallet.ledger.length,
   };

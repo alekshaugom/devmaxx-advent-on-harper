@@ -1,5 +1,22 @@
 import { Resource, databases, server, transaction } from "harper";
 import { initial, update } from "./lib/room.js";
+import { owner, origin, store } from "../day-15-christmas-market/resources.js";
+import { audit } from "../day-15-christmas-market/lib/domain.js";
+import { discover } from "./lib/rewards.js";
+
+// Settle at the browser-facing node. The village relay never receives a cookie.
+async function settle(ctx, q, data) {
+  if (q.collect !== true || q.text === undefined) return;
+  const command = data.messages.at(-1)?.command;
+  if (!command) return;
+  try {
+    origin(ctx);
+    data.reward = await discover(store, audit, owner(ctx), command);
+  } catch {
+    // The public action already committed. A repeat is safe even after a lost reply.
+    data.reward = { retry: true };
+  }
+}
 const primary = "1ir-us-central1-a-1.2026.devmaxx-advent.harperfabric.com";
 const peers = new Map();
 const channel = new BroadcastChannel("advent_day27:presence");
@@ -29,12 +46,14 @@ export class VillageRoom extends Resource {
             "content-type": "application/json",
             "x-village-relay": "1",
           },
-          body: JSON.stringify(q),
+          body: JSON.stringify({ viewer: q.viewer, text: q.text }),
           signal: AbortSignal.timeout(6000),
           redirect: "error",
         });
         headers["x-pulse-peer"] = primary;
-        return { status: r.status, data: await r.json(), headers };
+        const data = await r.json();
+        if (r.ok && q.collect) await settle(this.getContext(), q, data);
+        return { status: r.status, data, headers };
       }
       if (!["advent-local", primary].includes(server.hostname)) throw Error();
       const table = databases.advent_day27.VillageState;
@@ -58,6 +77,7 @@ export class VillageRoom extends Resource {
           await row.save();
           return snapshot;
         });
+      if (q.collect) await settle(this.getContext(), q, data);
       const peer = { viewer: q.viewer, at: data.now };
       seen(peer);
       channel.postMessage(peer);
