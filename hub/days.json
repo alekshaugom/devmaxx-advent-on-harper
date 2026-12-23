@@ -271,7 +271,11 @@
   {
     "day": 26,
     "title": "Hotel booking",
-    "status": "planned"
+    "example": "day-26-lodge",
+    "summary": "Who gets the last room? Book a stay at North Pole Lodge and see how Harper prevents double bookings.",
+    "capabilities": ["Live state", "Transactions", "Shared wallet"],
+    "directAccess": true,
+    "status": "scheduled"
   },
   {
     "day": 27,

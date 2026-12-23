@@ -348,3 +348,13 @@ test("Pulse tracks Day 27 opens and sends without counting subscriptions or poll
   assert.equal(classify("/day/27/api/events/live", "GET"), undefined);
   assert.equal(classify("/day/27/social-preview-v1.jpg", "GET"), undefined);
 });
+
+test("Pulse counts lodge actions without recording guest details or polling", () => {
+  assert.deepEqual(classify("/day/26/", "GET"), [26, "Open page"]);
+  const path = "/day/26/api/lodge";
+  assert.deepEqual(classify(path, "POST", "hold"), [26, "Hold room"]);
+  assert.deepEqual(classify(path, "POST", "pay"), [26, "Confirm stay"]);
+  assert.equal(classify(path, "POST", "arbitrary input"), undefined);
+  assert.equal(classify(path, "GET"), undefined);
+  assert.equal(classify("/day/26/social-preview-v1.jpg", "GET"), undefined);
+});

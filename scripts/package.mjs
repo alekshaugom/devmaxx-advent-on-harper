@@ -35,7 +35,9 @@ export async function assembleHub({ archive = false } = {}) {
     if (!/^day-\d{2}-[a-z0-9-]+$/.test(day.example || '')) throw new Error(`Invalid source directory for day ${day.day}`);
     const source = resolve(root, 'examples', day.example), target = resolve(dest, 'days', String(day.day));
     await mkdir(target, { recursive: true });
-    for (const file of ['schema.graphql','resources.js','README.md']) await copyFile(resolve(source,file), resolve(target,file));
+    // The lodge shares Day 15's wallet and stock tables. No separate schema.
+    const files = day.day === 26 ? ['resources.js','README.md'] : ['schema.graphql','resources.js','README.md'];
+    for (const file of files) await copyFile(resolve(source,file), resolve(target,file));
     if (day.day === 4) {
       await copyFile(resolve(source,'lib/input.js'),resolve(dest,'day04-input.js'));
     }
@@ -53,7 +55,7 @@ export async function assembleHub({ archive = false } = {}) {
       const defs=market.slice(market.indexOf('<symbol id="art-house"'),market.lastIndexOf('</defs>'));
       await writeFile(page,(await readFile(page,'utf8')).replace('<!--market-art-->','<svg class="symbol-library" aria-hidden="true"><defs>'+defs+'</defs></svg>'));
     }
-    if(day.day===23 || day.day===24){
+    if([23,24,26].includes(day.day)){
       const route=resolve(target,'resources.js');
       await writeFile(route,(await readFile(route,'utf8')).replaceAll('../day-15-christmas-market/', '../15/'));
     }

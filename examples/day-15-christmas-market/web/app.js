@@ -142,7 +142,7 @@ function render(data) {
         .reduce((total, j) => total + j.amount, 0),
     ) + " SB";
   $("spent").textContent =
-    money(active.reduce((sum, o) => sum + o.price, 0)) + " SB";
+    money(active.reduce((sum, o) => sum + o.price, 0) + data.ledger.reduce((sum,j)=>sum+(j.kind==='lodge'?j.amount:j.kind==='lodgeRefund'?-j.amount:0),0)) + " SB";
   $("sack-count").textContent = active.length;
   if (!$("target").options.length)
     $("target").innerHTML = data.products
@@ -176,7 +176,7 @@ function render(data) {
         const detail = gift
           ? `<small>${esc(gift.name)} · #${esc(order.id.slice(0, 8))}</small>`
           : "";
-        return `<tr><td>${new Date(j.at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}<small>${new Date(j.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</small></td><td>${{ game: "Chimney Drop · all rounds", welcome: "Santa’s welcome gift", purchased: "Gift purchased", refunded: "Gift returned" }[j.kind]}${detail}</td><td>${wallet.delta > 0 ? "+" : "−"}${money(Math.abs(wallet.delta))} SB</td><td>${other.delta > 0 ? "+" : "−"}${money(Math.abs(other.delta))} SB · ${esc(other.account)}</td><td>${j.entries.reduce((sum, e) => sum + e.delta, 0) === 0 ? "Balanced" : "MISMATCH"}</td></tr>`;
+        return `<tr><td>${new Date(j.at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}<small>${new Date(j.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</small></td><td>${{ lodge: "North Pole Lodge", lodgeRefund: "Lodge refund", game: "Chimney Drop · all rounds", welcome: "Santa’s welcome gift", purchased: "Gift purchased", refunded: "Gift returned" }[j.kind]}${detail}</td><td>${wallet.delta > 0 ? "+" : "−"}${money(Math.abs(wallet.delta))} SB</td><td>${other.delta > 0 ? "+" : "−"}${money(Math.abs(other.delta))} SB · ${esc(other.account)}</td><td>${j.entries.reduce((sum, e) => sum + e.delta, 0) === 0 ? "Balanced" : "MISMATCH"}</td></tr>`;
       })
       .join("");
   }

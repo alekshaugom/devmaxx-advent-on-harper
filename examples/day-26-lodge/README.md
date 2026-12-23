@@ -1,0 +1,14 @@
+# North Pole Lodge
+One shared 61-room hotel. Dates use the browser’s time zone at booking, checkout exclusive. The private ChristmasStock key lodge-v1 and ChristmasWallet share advent_day15 so payments, refunds and inventory changes commit together. All mutations lock wallet then hotel. This small demo serializes hotel writes. No global guarantee across failover has been tested.
+
+The desk can move or evict projected guests and the current wallet’s own guests. It cannot change other visitors’ reservations. Moves preserve the rate, validate the entire remaining stay and queue occupied rooms for cleaning. Eviction ends an occupied stay without a refund. Each browser has its own daily housekeeping shift. Room 309 is an opening assignment when not in use by a real guest. Fifteen taps complete a room. Progress stays in local storage across reloads, and later departures can create new tasks. The game does not release shared inventory. Checkout expires after five minutes. Departure day triggers automatic turnover, and after 90 seconds a room is automatically cleaned. Deadlines are evaluated on reads and before every mutation, without a background worker. Public projections hide ownership. Browsers refresh every two seconds. The guest name and arrival window are visible only to the booking wallet.
+
+## Shared activity
+
+Harper projects the simulation from server time on every snapshot and checks it again under the inventory lock before a hold. The 69-character row for each room starts on the previous UTC date and covers the full local booking horizon. Each character represents an open night (-), a reservation (R), or a stay in progress (O). The three calendar dates that can be today around the world share the live turnover cycle. Clients display future nights as reservations.
+
+Twelve rooms rotate through booking, arrival, departure and cleaning. Their transitions are staggered ten seconds apart. The other 49 follow a slower calendar. The schedule targets 30–70% booked, with real bookings taking priority even above that range. Real holds, stays and housekeeping overrides take precedence. Only guest transactions change the Day 15 ledger. Management shows booked room value at the original nightly rate, excluding holds. The separate ledger reflects actual net payments. The next 30 nights chart starts tomorrow in the browser time zone. Shift completion counts completed jobs, including repeated turnovers, divided by completed plus outstanding jobs.
+
+Run node scripts/day26-integration.mjs against the combined draft server to verify concurrent guest bookings and refunds.
+
+The guest map distinguishes availability and capacity only. The staff tabs are demonstration views, not authentication boundaries. The front desk uses fictional names and projected dates from consecutive occupied nights for generated stays. Only the booking wallet receives a visitor’s name and arrival preference. Other visitors see “Private guest”.

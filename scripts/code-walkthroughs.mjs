@@ -2,9 +2,19 @@ import { readFile, writeFile, copyFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { format } from 'prettier';
 const root=resolve(import.meta.dirname,'..');
-const examples={27:'day-27-live',25:'day-25-blackbox',1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard',8:'day-08-dispatch',9:'day-09-front-row',10:'day-10-river-atlas',11:'day-11-snowflake-factory',12:'day-12-premiere',13:'day-13-night-shift',14:'day-14-web-garden',15:'day-15-christmas-market',16:'day-16-workshop',17:'day-17-commonroom',18:'day-18-folio',19:'day-19-chimney-drop',20:'day-20-pulse',21:'day-21-north-pole',22:'day-22-drive',23:'day-23-store',24:'day-24-tracking'};
+const examples={26:'day-26-lodge',27:'day-27-live',25:'day-25-blackbox',1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard',8:'day-08-dispatch',9:'day-09-front-row',10:'day-10-river-atlas',11:'day-11-snowflake-factory',12:'day-12-premiere',13:'day-13-night-shift',14:'day-14-web-garden',15:'day-15-christmas-market',16:'day-16-workshop',17:'day-17-commonroom',18:'day-18-folio',19:'day-19-chimney-drop',20:'day-20-pulse',21:'day-21-north-pole',22:'day-22-drive',23:'day-23-store',24:'day-24-tracking'};
 // Excerpts are extracted from the deployed source, never maintained as parallel implementations.
 const specs={
+26:[
+ ['record','resources.js','One lodge record','const key =','async post(','Every browser asks Harper for the same lodge-v1 record. The server reads the visitor’s wallet separately and returns a view tailored to that visitor.','The guest map, front desk, housekeeping queue and management charts all start with the same room inventory.'],
+ ['lock','resources.js','Lock the lodge','async post(',null,'Harper locks the wallet, then the lodge, inside one transaction. The second request waits for the first writer before reading the lodge.','Even if both guests saw the same open room, the second request checks the first guest’s saved hold. A failed transaction rolls back both records.'],
+ ['hold','lib/lodge.js','Check every night','if (\n      (start === today &&','if (!s) reject(\'Checkout expired','The server checks cleaning, availability and every existing stay for that room. An unpaid hold also blocks overlapping dates.','A Friday-to-Sunday stay blocks Saturday night. A second stay can start on Sunday because checkout day is excluded.'],
+ ['race','scripts/day26-integration.mjs','Two guests, one room','const results = await Promise.all','const paid =','The integration test sends two requests for the same room and dates at once, using separate wallets.','Exactly one request must succeed. The other must receive a conflict and see the held room without getting the winner’s booking key.'],
+ ['payment','lib/lodge.js','Pay for the stay','function post(amount)',"if (action === 'pay'",'The server checks the wallet balance before charging for the held nights. Guests can earn Santa Bucks in Chimney Drop and spend them here.','The wallet debit and lodge credit must balance. A room hold alone never spends Santa Bucks.'],
+ ['expire','lib/lodge.js','Release a hold','h.stays = (h.stays','for (const n in h.dirty)','Harper checks the deadline when reading the lodge and before each change. An unpaid hold expires after five minutes, even if the guest closes the tab.','A browser countdown helps the guest. Server time decides when someone else can book.'],
+ ['desk','lib/lodge.js','Move a guest','const first = Math.max(today, s.start)','if (action === \'clean\')','The desk checks the destination against the remaining nights and party size before moving the guest. An occupied room goes to housekeeping when vacated.','The move uses the same lock as checkout, so a new booking and a room transfer cannot claim the same nights.'],
+ ['forecast','web/app.js','Forecast occupancy','function dashboard(today','const short = (n)','Management counts booked rooms for each of the next 30 nights using the current snapshot. Pending holds do not count as earnings or booked nights.','The room forecast is shared. Cleaning progress comes from the daily shift saved in this browser.']
+],
 27:[
  ['action','lib/room.js','Turn chat into action','export function update',null,'Each accepted command changes the shared scene immediately.','Text and controls use the same ordered message log.'],
  ['motion','lib/motion.js','Stack effects without moving the sleigh off course',null,null,'Each effect keeps its own start time. Turning preserves the current position.','A viewer joining mid-storm sees the remaining seconds of the same blizzard.'],
@@ -207,7 +217,8 @@ export async function walkthroughData(day,variant){
  const example=examples[day];if(!example)return null;
  const sections=[];
  for(const [id,file,title,start,end,summary,why] of (variant==='booth'&&day===12?boothSpecs:specs[day])){
-  const raw=await readFile(resolve(root,'examples',example,file),'utf8');
+  const source=file==='scripts/day26-integration.mjs'?resolve(root,file):resolve(root,'examples',example,file);
+  const raw=await readFile(source,'utf8');
   const formatted=await format(raw,{parser:file.endsWith('graphql')?'graphql':'babel',printWidth:68,singleQuote:true});
   let a=start?formatted.indexOf(start):0;if(a<0)throw Error(`Missing walkthrough start: ${day} ${id} ${start}`);
   let b=end?formatted.indexOf(end,a+1):formatted.length;if(b<0)throw Error(`Missing walkthrough end: ${day} ${id} ${end}`);

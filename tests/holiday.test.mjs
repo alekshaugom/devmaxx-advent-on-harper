@@ -139,6 +139,7 @@ test("one non-preview deployment opens all commerce pages, assets and APIs witho
     selected,
   );
   const entries = structuredClone(manifest);
+  entries[25] = { day: 26, status: "planned", example: "day-26-test" };
   entries[24] = { day: 25, status: "scheduled", example: "day-25-test" };
   for (const now of [
     releaseTime(22),

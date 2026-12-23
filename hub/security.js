@@ -66,6 +66,8 @@ for(const file of ['', '/', '/index.html', '/app.js', '/style.css', '/frame.css'
 for(const file of ['', '/', '/index.html', '/app.js', '/model.js', '/scene.js', '/floor-controls.js', '/style.css', '/frame.css', '/code.js', '/code.css', '/code.json'])staticPaths.add('/day/16'+file);
 for(const file of ['', '/', '/index.html', '/app.js', '/game.js', '/assets/social-preview-v1.png', '/frame.css', '/code.js', '/code.css', '/code.json', '/scene.js', '/style.css', '/press-start-2p-latin-400-normal.woff2', '/space-grotesk-latin-400-normal.woff2', '/space-grotesk-latin-700-normal.woff2'])staticPaths.add('/day/19'+file);
 export function requestClass(request) {
+  if(request.pathname==='/day/26/api/lodge')return request.method==='POST'?'marketWrite':'marketRead';
+  if(request.pathname.startsWith('/day/26/'))return 'static';
   if(request.pathname.startsWith('/day/27/api/'))return 'village';
   if(request.pathname.startsWith('/day/27/'))return 'static';
   if (['GET','HEAD'].includes(request.method) && request.pathname.startsWith('/day/25/'))
@@ -198,7 +200,7 @@ export function installSecurity(server, observe, schedule) {
           const bytes=await boundedBody(original,maxBody,booth?20000:5000);
           let parsed;try {parsed=JSON.parse(bytes.toString('utf8'));}catch{return reply(400,'Provide valid JSON.');}
           let clean;
-          if(path==='/day/27/api/room' || path==='/day/24/api/parcels' || path==='/day/23/api/checkout' || path==='/day/22/api/sync' || path==='/day/19/api/play' || path==='/day/18/api/sync' || path==='/day/17/api/partitions' || path.startsWith('/day/21/api/') || path.startsWith('/day/20/api/') || path.startsWith('/day/16/api/') || path.startsWith('/day/15/api/') || path.startsWith('/day/14/api/') || path.startsWith('/day/13/api/') || path.startsWith('/day/12/api/booth/') || path==='/day/12/api/measurements' || path==='/day/11/api/generate' || path==='/day/10/api/search' || /^\/day\/[56789]\/api\/[a-z]+$/.test(path)) {
+          if(path==='/day/27/api/room' || path==='/day/26/api/lodge' || path==='/day/24/api/parcels' || path==='/day/23/api/checkout' || path==='/day/22/api/sync' || path==='/day/19/api/play' || path==='/day/18/api/sync' || path==='/day/17/api/partitions' || path.startsWith('/day/21/api/') || path.startsWith('/day/20/api/') || path.startsWith('/day/16/api/') || path.startsWith('/day/15/api/') || path.startsWith('/day/14/api/') || path.startsWith('/day/13/api/') || path.startsWith('/day/12/api/booth/') || path==='/day/12/api/measurements' || path==='/day/11/api/generate' || path==='/day/10/api/search' || /^\/day\/[56789]\/api\/[a-z]+$/.test(path)) {
             if(!parsed || typeof parsed!=='object' || Array.isArray(parsed))return reply(400,'Send a JSON object.');
             clean=parsed; // Each weekend resource validates and allowlists its own fields.
           } else if(/^\/day\/4\/api\/(create|sample|delete|list)$/.test(path)) {

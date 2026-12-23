@@ -52,6 +52,14 @@ const routes = new Map(
 );
 const actions = new Map(
   Object.entries({
+    "26/hold": "Hold room",
+    "26/pay": "Confirm stay",
+    "26/cancel": "Cancel booking",
+    "26/arrive": "Check in",
+    "26/leave": "Check out",
+    "26/move": "Move guest",
+    "26/evict": "End stay",
+    "26/clean": "Prepare room",
     "22/folder": "Create folder",
     "22/doc": "Create document",
     "22/save": "Save file",
@@ -112,6 +120,10 @@ export function classify(path, method, action, sourceDay) {
   }
   if (method !== "POST" || !tail.startsWith("api/") || action === "heartbeat")
     return;
+  if (day === 26 && tail === "api/lodge") {
+    const label = actions.get("26/" + action);
+    return label ? [26, label] : undefined;
+  }
   if (day === 27 && tail === "api/room")
     return action === "send" ? [27, "Send village message or action"] : undefined;
   // Ignore Folio polling and intermediate score updates.

@@ -203,7 +203,8 @@ test("Day 25 direct links work before the calendar opens at Denver midnight", ()
   assert.equal(release.snapshot().refreshAfter, 1);
   assert.equal(release.snapshot().calendar[24].directAccess, undefined);
   assert.equal(release.snapshot().calendar[24].preview, undefined);
-  assert.equal(release.allows("/day/26/"), false);
+  assert.equal(release.snapshot().calendar[25].href, null);
+  assert.equal(release.allows("/day/26/"), true);
   for (const path of paths) assert.equal(release.allows("/day/25/" + path), true);
   now++;
   assert.equal(release.snapshot().calendar[24].href, "/day/25/");

@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>North Pole Lodge · Day 26 · Advent on Harper</title>
+    <meta name="description" content="Who gets the last room? Book a stay at North Pole Lodge, run the front desk and see how Harper prevents double bookings." />
+    <link rel="canonical" href="https://2026.devmaxx-advent.harperfabric.com/day/26/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Advent on Harper" />
+    <meta property="og:title" content="Hotel Booking · Day 26 · Advent on Harper" />
+    <meta property="og:description" content="Who gets the last room? Book a stay at North Pole Lodge, run the front desk and see how Harper prevents double bookings." />
+    <meta property="og:url" content="https://2026.devmaxx-advent.harperfabric.com/day/26/" />
+    <meta property="og:image" content="https://2026.devmaxx-advent.harperfabric.com/day/26/social-preview-v1.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1732" />
+    <meta property="og:image:height" content="908" />
+    <meta property="og:image:alt" content="Santa and an elf reach for the same brass key to Room 309 at North Pole Lodge. Who gets the last room?" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Hotel Booking · Day 26 · Advent on Harper" />
+    <meta name="twitter:description" content="Who gets the last room? Book a stay at North Pole Lodge, run the front desk and see how Harper prevents double bookings." />
+    <meta name="twitter:image" content="https://2026.devmaxx-advent.harperfabric.com/day/26/social-preview-v1.jpg" />
+    <meta name="twitter:image:alt" content="Santa and an elf reach for the same brass key to Room 309 at North Pole Lodge. Who gets the last room?" />
+    <link rel="stylesheet" href="frame.css" />
+    <link rel="stylesheet" href="/day/26/code.css" />
+    <link rel="stylesheet" href="style.css?v=lodge15" />
+    <script defer src="/day/26/code.js?v=lodge15"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="top" aria-label="Main navigation">
+        <div class="brand">
+          Advent on <a href="https://www.harper.fast/">Harper</a>
+        </div>
+        <div class="page-links">
+          <a href="/">Advent hub</a
+          ><a href="#code-walkthrough">Explore the code</a
+          ><a href="https://www.devmaxx.dev/advent/day/26"
+            >DevMax Challenge ↗</a
+          >
+        </div>
+      </nav>
+    </header>
+    <main>
+      <div class="mast">
+        <div>
+          <small>DAY 26 &nbsp; / &nbsp; LIVE STATE ON HARPER</small>
+          <h1>North Pole Lodge</h1>
+        </div>
+        <a id="cash" href="/day/15/">Wallet</a>
+      </div>
+      <nav id="tabs" aria-label="Choose your role"></nav>
+      <section id="filters" aria-label="Stay details">
+        <button id="start" aria-haspopup="dialog">
+          <span>Arrival</span><b></b>
+        </button>
+        <button id="end" aria-haspopup="dialog">
+          <span>Departure</span><b></b>
+        </button>
+        <label id="party"
+          >Guests<select id="guests" aria-label="Guests"></select
+        ></label>
+        <div id="quote"></div>
+        <button id="back-today" data-action="forecast" hidden>
+          Back to today
+        </button>
+      </section>
+      <dialog id="calendar" aria-labelledby="when">
+        <div class="heading">
+          <h2 id="when">Choose dates</h2>
+          <button class="close" aria-label="Close calendar">×</button>
+        </div>
+        <div class="spread">
+          <button id="prev" aria-label="Previous month">‹</button>
+          <div id="months"></div>
+          <button id="next" aria-label="Next month">›</button>
+        </div>
+        <div id="period" aria-live="polite"></div>
+        <div class="actions">
+          <button id="today">Tonight</button
+          ><button id="apply" class="primary">Apply dates</button>
+        </div>
+        <p class="muted" id="zone"></p>
+      </dialog>
+      <dialog id="checkout" aria-labelledby="review">
+        <form id="reservation">
+          <div class="heading">
+            <small>YOUR STAY</small
+            ><button type="button" class="close" aria-label="Close checkout">
+              ×
+            </button>
+          </div>
+          <h2 id="review">Complete your booking</h2>
+          <div class="countdown">
+            Time left to book <strong id="timer" role="timer">5:00</strong>
+          </div>
+          <div id="summary"></div>
+          <label
+            >Guest name<input
+              id="name"
+              required
+              maxlength="60"
+              placeholder="Name for check-in"
+              autocomplete="off"
+          /></label>
+          <label
+            >Expected arrival<select id="arrival" required>
+              <option value="">Choose a time</option>
+              <option>Afternoon</option>
+              <option>Evening</option>
+              <option>Late arrival</option>
+              <option>Unsure</option>
+            </select></label
+          >
+          <p class="muted">
+            A nickname is fine. Your details stay private. If time runs out, the
+            room becomes available again.
+          </p>
+          <div class="line">
+            <span>Santa Bucks balance</span><b id="funds"></b>
+          </div>
+          <p id="shortfall" hidden>
+            <span id="missing-funds"></span> Choose another room or
+            <a href="/day/19/" target="_blank" rel="noopener"
+              >earn more in Chimney Drop ↗</a
+            >.
+          </p>
+          <div id="pay-error" role="alert"></div>
+          <button type="submit" class="primary" id="pay"></button>
+          <button type="button" id="release">Cancel checkout</button>
+        </form>
+        <div id="outcome" hidden>
+          <small>NORTH POLE LODGE</small>
+          <h2 id="outcome-title"></h2>
+          <p id="receipt"></p>
+          <button class="primary close">Done</button>
+        </div>
+      </dialog>
+      <div id="notice" role="status">Opening the lodge…</div>
+      <div id="bookings"></div>
+      <section id="activity" aria-label="Lodge activity" hidden>
+        <div class="pulse"><b id="capacity"></b><span id="latest"></span></div>
+        <div class="level">
+          <span id="booked"></span
+          ><meter id="load" min="0" max="61" aria-label="Rooms booked"></meter>
+        </div>
+      </section>
+      <section id="dashboard" aria-label="Management overview" hidden></section>
+      <dialog id="desk-dialog" aria-labelledby="desk-heading">
+        <form id="desk-form">
+          <div class="desk-heading">
+            <small>FRONT DESK</small
+            ><button type="button" class="close" aria-label="Close">×</button>
+          </div>
+          <h2 id="desk-heading"></h2>
+          <strong id="desk-name"></strong>
+          <p id="desk-copy"></p>
+          <label id="destination-label"
+            >New room<select id="destination" required></select
+          ></label>
+          <p role="alert" id="desk-error"></p>
+          <div class="desk-actions">
+            <button type="button" id="desk-back">Cancel</button
+            ><button id="desk-confirm" class="primary">Confirm move</button>
+          </div>
+        </form>
+      </dialog>
+      <article>
+        <div>
+          <div id="scene">
+            <canvas id="snow" aria-hidden="true"></canvas>
+            <div id="hotel"></div>
+          </div>
+          <div id="legend"></div>
+          <label class="room-picker"
+            >Select a room<select id="room-number"></select
+          ></label>
+        </div>
+        <aside id="panel">
+          <div id="detail" tabindex="-1"></div>
+          <div id="list"></div>
+        </aside>
+      </article>
+      <section id="earn" aria-labelledby="earn-title" hidden>
+        <svg viewBox="0 0 116 104" aria-hidden="true">
+          <circle cx="56" cy="54" r="48" fill="#ffdc8a" />
+          <path fill="#b8432d" d="M31 63h51v35H31z" />
+          <path
+            stroke="#f0a16a"
+            stroke-width="2"
+            d="M31 78h51M31 89h51M56 67v11M44 78v11M69 78v11M56 89v9"
+          />
+          <rect x="25" y="55" width="63" height="14" rx="3" fill="#91342a" />
+          <ellipse cx="56" cy="56" rx="30" ry="6" fill="#522d30" />
+          <path
+            d="M24 57q5-9 14-5t20 4q14 0 24-4 10 0 7 9-5 5-12 1-8-2-11 5-5 6-9-1-3-6-13-3-16 5-20-6"
+            fill="#fffdf8"
+          />
+          <g transform="rotate(-14 56 29)">
+            <path
+              d="M54 19Q31 5 47 4q7 0 9 15Q62 0 70 6q7 8-13 13"
+              fill="none"
+              stroke="#c6452c"
+              stroke-width="4"
+            />
+            <rect x="37" y="20" width="38" height="25" rx="3" fill="#1c705b" />
+            <rect x="34" y="16" width="44" height="10" rx="2" fill="#11493f" />
+            <path fill="#d84d30" d="M52 16h8v29h-8z" />
+          </g>
+          <path
+            fill="#fffdf8"
+            d="m19 24 2 7 7 2-7 2-2 7-2-7-7-2 7-2zm73 2 2 5 5 2-5 2-2 6-2-6-5-2 5-2z"
+          />
+        </svg>
+        <div>
+          <h2 id="earn-title">Earn your keep</h2>
+          <p id="earn-copy"></p>
+        </div>
+        <a href="/day/19/" target="_blank" rel="noopener"
+          >Play Chimney Drop ↗</a
+        >
+      </section>
+      <div id="code-walkthrough" data-code-walkthrough="26"></div>
+    </main>
+    <script type="module" src="app.js?v=lodge15"></script>
+  </body>
+</html>
