@@ -70,7 +70,9 @@ export function requestClass(request) {
   if(request.pathname.startsWith('/day/29/'))return 'static';
   if(request.pathname==='/day/26/api/lodge')return request.method==='POST'?'marketWrite':'marketRead';
   if(request.pathname.startsWith('/day/26/'))return 'static';
+  if(request.pathname.startsWith('/day/31/api/'))return 'midnight';
   if(request.pathname.startsWith('/day/27/api/'))return 'village';
+  if(request.pathname.startsWith('/day/31/'))return 'static';
   if(request.pathname.startsWith('/day/27/'))return 'static';
   if (['GET','HEAD'].includes(request.method) && request.pathname.startsWith('/day/25/'))
     return request.pathname.startsWith('/day/25/api/') ? 'read' : 'static';
@@ -124,6 +126,7 @@ export function installSecurity(server, observe, schedule) {
   // Separate counters and concurrency pools: browsing cannot consume write capacity.
   const policies = {
     exchange:{admit:createLimiter({clientLimit:120,totalLimit:1800}),active:0,concurrent:32,label:'exchange requests'},
+    midnight:{admit:createLimiter({clientLimit:240,totalLimit:1800}),active:0,concurrent:32,label:'midnight requests'},
     village:{admit:createLimiter({clientLimit:240,totalLimit:1800}),active:0,concurrent:32,label:'village requests'},
     driveSync:{admit:createLimiter({clientLimit:180,totalLimit:1200}),active:0,concurrent:24,label:'drive requests'},
     chimneyWrite:{admit:createLimiter({clientLimit:600,totalLimit:4800}),active:0,concurrent:32,label:'Chimney Drop actions'},
@@ -203,7 +206,7 @@ export function installSecurity(server, observe, schedule) {
           const bytes=await boundedBody(original,maxBody,booth?20000:5000);
           let parsed;try {parsed=JSON.parse(bytes.toString('utf8'));}catch{return reply(400,'Provide valid JSON.');}
           let clean;
-          if(path==='/day/29/api/market' || path==='/day/27/api/room' || path==='/day/26/api/lodge' || path==='/day/24/api/parcels' || path==='/day/23/api/checkout' || path==='/day/22/api/sync' || path==='/day/19/api/play' || path==='/day/18/api/sync' || path==='/day/17/api/partitions' || path.startsWith('/day/21/api/') || path.startsWith('/day/20/api/') || path.startsWith('/day/16/api/') || path.startsWith('/day/15/api/') || path.startsWith('/day/14/api/') || path.startsWith('/day/13/api/') || path.startsWith('/day/12/api/booth/') || path==='/day/12/api/measurements' || path==='/day/11/api/generate' || path==='/day/10/api/search' || /^\/day\/[56789]\/api\/[a-z]+$/.test(path)) {
+          if(path==='/day/31/api/room' || path==='/day/29/api/market' || path==='/day/27/api/room' || path==='/day/26/api/lodge' || path==='/day/24/api/parcels' || path==='/day/23/api/checkout' || path==='/day/22/api/sync' || path==='/day/19/api/play' || path==='/day/18/api/sync' || path==='/day/17/api/partitions' || path.startsWith('/day/21/api/') || path.startsWith('/day/20/api/') || path.startsWith('/day/16/api/') || path.startsWith('/day/15/api/') || path.startsWith('/day/14/api/') || path.startsWith('/day/13/api/') || path.startsWith('/day/12/api/booth/') || path==='/day/12/api/measurements' || path==='/day/11/api/generate' || path==='/day/10/api/search' || /^\/day\/[56789]\/api\/[a-z]+$/.test(path)) {
             if(!parsed || typeof parsed!=='object' || Array.isArray(parsed))return reply(400,'Send a JSON object.');
             clean=parsed; // Each weekend resource validates and allowlists its own fields.
           } else if(/^\/day\/4\/api\/(create|sample|delete|list)$/.test(path)) {

@@ -3,7 +3,12 @@
  const day=Number(host.dataset.codeWalkthrough),el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
  const booth=day===12 && host.dataset.codeVariant==='booth';
  const modes={ttl:['Read-through','Wait for the source when a copy is missing or expired.','source'],direct:['Direct Harper origin','Read ProductOrigin directly; PageCache is bypassed.','origin'],swr:['Stale-while-revalidate','Return an expired copy while Harper refreshes it in the background.','source'],'push-update':['Push updates','Origin changes deliver a new value to the cache before the next request.','push'],'push-invalidate':['Push invalidation','Origin changes invalidate the copy. The next request reloads it.','push']};
- const rules=day===29?[
+ const rules=day===31?[
+ [/rtt/,'Estimate network delay','A short round trip reduces the effect of queues. Half the trip estimates the return journey.'],
+ [/recent/,'Limit the launch history','Keep a short window for deduplication. Only the newest flashes are animated.'],
+ [/lock\(/,'Serialize launches','A node-scoped lock protects the counter on the designated writer.'],
+ [/subscribe|yield/,'Signal a change','Subscribers refresh their snapshots when the launch log changes.']
+ ]:day===29?[
  [/a.id - b.id/,'Resolve a tie','Earlier orders have lower sequence numbers.'],
  [/maker.price/,'Use the resting price','The waiting order sets the price for these shares.'],
  [/Math.min/,'Bound the fill','Only the smaller of the two remaining quantities can trade at once.'],
@@ -149,14 +154,14 @@
  ];
  let data;try{const r=await fetch(`/day/${day}/${booth?'code-booth':'code'}.json`);if(!r.ok)throw Error();data=await r.json();}catch{host.append(el('p','The code walkthrough could not load. Refresh to try again.'));return;}
  host.className='cw';host.setAttribute('aria-labelledby','cw-heading');
- const heading=el('div',undefined,'cw-heading');heading.append(el('span',day===29?'29':day===26?'26':day===24?'24':day===23?'23':day===20?'20':[7,8,11,13].includes(day)?'03':[3,4,6,10].includes(day)?'05':'04','cw-number'),el('h2',"What’s in the code"));heading.lastChild.id='cw-heading';host.append(heading,el('p',day===26?'Follow a booking through Harper. Pick a step, then select a line to see what it does.':'The Harper implementation, alongside the experiment. Choose a file, then hover, focus, or tap a line to explore it.','cw-intro'));
+ const heading=el('div',undefined,'cw-heading');heading.append(el('span',day===31?'31':day===29?'29':day===26?'26':day===24?'24':day===23?'23':day===20?'20':[7,8,11,13].includes(day)?'03':[3,4,6,10].includes(day)?'05':'04','cw-number'),el('h2',"What’s in the code"));heading.lastChild.id='cw-heading';host.append(heading,el('p',day===26?'Follow a booking through Harper. Pick a step, then select a line to see what it does.':'The Harper implementation, alongside the experiment. Choose a file, then hover, focus, or tap a line to explore it.','cw-intro'));
  const controls=el('div',undefined,'cw-controls');host.append(controls);const mirrors=[];
  const configs=day===2?[['key','Client','change'],['capacity','Token capacity','input'],['rate','Refill / second','input']]:day===3?[['mode','Cache strategy','change'],['ttl','TTL / seconds','change'],['delay','Added origin delay','change']]:[];
  for(const [id,label,event] of configs){const source=document.getElementById(id),wrap=el('label',label),input=source.cloneNode(true);input.id='cw-'+id;input.removeAttribute('aria-label');wrap.htmlFor=input.id;wrap.append(input);controls.append(wrap);mirrors.push({source,input,wrap,id});input.addEventListener(event,()=>{if(source.disabled)return;source.value=input.value;source.dispatchEvent(new Event(event,{bubbles:true}));sync();});}
  const context=el('div',undefined,'cw-context');host.append(context);
  const tabs=el('div',undefined,'cw-tabs');tabs.setAttribute('role','group');tabs.setAttribute('aria-label',[11,14,16,17,18,19,22,26].includes(day)?'Implementation excerpts':'Backend code excerpts');host.append(tabs);
  const columns=el('div',undefined,'cw-columns'),editor=el('div',undefined,'cw-editor'),aside=el('aside',undefined,'cw-explanation');
- const filebar=el('div',undefined,'cw-filebar'),filename=el('span'),badge=el('span',[11,14,16,17,18,19,22,26].includes(day)?'IMPLEMENTATION EXCERPT':'BACKEND EXCERPT');filebar.append(filename,badge);
+ const filebar=el('div',undefined,'cw-filebar'),filename=el('span'),badge=el('span',[11,14,16,17,18,19,22,26].includes(day)?'IMPLEMENTATION EXCERPT':day===31?'SOURCE EXCERPT':'BACKEND EXCERPT');filebar.append(filename,badge);
  const code=el('div',undefined,'cw-code');code.setAttribute('role','group');code.setAttribute('aria-label','Code lines');editor.append(filebar,code);
  const noteLabel=el('p','LINE EXPLAINED','cw-kicker'),noteTitle=el('h3'),noteText=el('p'),whyLabel=el('p','WHY IT MATTERS','cw-kicker'),why=el('p'),selection=el('p',undefined,'cw-selection');aside.append(noteLabel,noteTitle,noteText,whyLabel,why,selection);columns.append(editor,aside);host.append(columns,el('p',day===26?'Excerpts from the lodge, its dashboard and the two-guest integration test. Line numbers restart at each step.':[18,22].includes(day)?'Selected client and Harper excerpts. Line numbers refer to each excerpt.':day===17?'Harper stores the grouped likes. The browser calculates the viral workload and the seven-shard comparison.':day===16?'Actual Harper pipeline and browser simulation source, kept visibly separate. Line numbers refer to each excerpt.':day===14?'Selected excerpts from the actual crawler, Harper coordinator, schema, resource routes, and browser 3D renderer. Line numbers refer to each excerpt.':day===11?'Selected excerpts from the actual generator, Harper persistence, SVG rendering and isolated experiments. Line numbers refer to each excerpt.':'Selected excerpts from the backend source, formatted for reading. Imports and surrounding helpers may be omitted. Line numbers refer to this excerpt. No frontend rendering code is included.','cw-footnote'));
  let current,selectedId,signature='',selectedLine;

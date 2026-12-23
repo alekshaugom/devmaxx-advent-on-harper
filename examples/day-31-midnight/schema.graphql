@@ -1,0 +1,4 @@
+type MidnightState @table(database: "advent_day31") {
+  id: ID @primaryKey
+  payload: String
+}
