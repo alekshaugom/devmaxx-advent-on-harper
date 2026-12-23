@@ -44,7 +44,7 @@ export async function assembleHub({ archive = false } = {}) {
     if (![23,24].includes(day.day)) await cp(resolve(source,'lib'), resolve(target,'lib'), { recursive: true });
     await cp(resolve(source,'web'), resolve(dest,'web/day',String(day.day)), { recursive: true });
     if(day.day===4)await copyFile(resolve(source,'lib/input.js'),resolve(dest,'web/day/4/input.js'));
-    if([5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,27].includes(day.day))await copyFile(resolve(root,'shared/daily-frame.css'),resolve(dest,'web/day',String(day.day),'frame.css'));
+    if([5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,27,29].includes(day.day))await copyFile(resolve(root,'shared/daily-frame.css'),resolve(dest,'web/day',String(day.day),'frame.css'));
     if (day.day === 18) {
       const route = resolve(target, 'lib/routing.js');
       await writeFile(route, (await readFile(route, 'utf8')).replace('../../day-20-pulse/lib/model.js','../../20/lib/model.js'));
@@ -55,7 +55,7 @@ export async function assembleHub({ archive = false } = {}) {
       const defs=market.slice(market.indexOf('<symbol id="art-house"'),market.lastIndexOf('</defs>'));
       await writeFile(page,(await readFile(page,'utf8')).replace('<!--market-art-->','<svg class="symbol-library" aria-hidden="true"><defs>'+defs+'</defs></svg>'));
     }
-    if([23,24,26].includes(day.day)){
+    if([23,24,26,29].includes(day.day)){
       const route=resolve(target,'resources.js');
       await writeFile(route,(await readFile(route,'utf8')).replaceAll('../day-15-christmas-market/', '../15/'));
     }

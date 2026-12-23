@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>North Pole Stock Exchange · Day 29 · Advent on Harper</title>
+    <meta name="description" content="Trade six holiday stocks with Santa Bucks. See which orders fill first, track your portfolio and follow each trade to Santa’s Bank." />
+    <link rel="canonical" href="https://2026.devmaxx-advent.harperfabric.com/day/29/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Advent on Harper" />
+    <meta property="og:title" content="North Pole Stock Exchange · Day 29 · Advent on Harper" />
+    <meta property="og:description" content="Trade six holiday stocks with Santa Bucks. See which orders fill first, track your portfolio and follow each trade to Santa’s Bank." />
+    <meta property="og:url" content="https://2026.devmaxx-advent.harperfabric.com/day/29/" />
+    <meta property="og:image" content="https://2026.devmaxx-advent.harperfabric.com/day/29/social-preview-v1.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="An elf and Santa swap trade tickets beneath a glowing stock chart. Day 29, Order Matching. Will my order fill?" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="North Pole Stock Exchange · Day 29 · Advent on Harper" />
+    <meta name="twitter:description" content="Trade six holiday stocks with Santa Bucks. See which orders fill first, track your portfolio and follow each trade to Santa’s Bank." />
+    <meta name="twitter:image" content="https://2026.devmaxx-advent.harperfabric.com/day/29/social-preview-v1.jpg" />
+    <meta name="twitter:image:alt" content="An elf and Santa swap trade tickets beneath a glowing stock chart. Day 29, Order Matching. Will my order fill?" />
+    <link rel="stylesheet" href="/day/29/frame.css" />
+    <link rel="stylesheet" href="/day/29/code.css" />
+    <link rel="stylesheet" href="/day/29/style.css" />
+    <script defer src="/day/29/code.js"></script>
+    <script type="module" src="/day/29/app.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="top" aria-label="Main navigation">
+        <div class="brand">
+          Advent on <a href="https://www.harper.fast/">Harper</a>
+        </div>
+        <div class="page-links">
+          <a href="/">Advent hub</a
+          ><a href="#code-walkthrough">Explore the code</a
+          ><a
+            href="https://www.devmaxx.dev/advent/day/29"
+            target="_blank"
+            rel="noreferrer"
+            >DevMax Challenge ↗</a
+          >
+        </div>
+      </nav>
+    </header>
+    <main>
+      <header class="mast">
+        <svg viewBox="0 0 64 64" width="58" aria-hidden="true">
+          <path fill="#6befbc" d="M32 1 51 26H41L59 48H5L23 26H13Z" />
+          <path
+            stroke="#0b191f"
+            stroke-width="4"
+            d="M20 48V36m11 12V26m11 22V32"
+          />
+          <path stroke="#6befbc" stroke-width="4" d="M7 55H57" />
+        </svg>
+        <div>
+          <small class="day-label">DAY 29 &nbsp; / &nbsp; ORDER MATCHING</small>
+          <h1>North Pole Stock Exchange</h1>
+          <span
+            ><a href="/day/15/">Santa’s Bank ↗</a> ·
+            <a href="/day/19/">Earn Santa Bucks ↗</a> · Fictional exchange</span
+          >
+        </div>
+        <button id="help">How trading works</button>
+      </header>
+      <div id="status" role="status">Connecting to the exchange…</div>
+      <section id="terminal" hidden>
+        <div class="panel portfolio" id="portfolio">
+          <div class="account-head">
+            <h2>My portfolio</h2>
+            <div class="row" id="summary"></div>
+            <a class="to-bank" href="/day/15/#books">Bank transactions ↗</a>
+          </div>
+          <div id="valuation">Checking market…</div>
+          <div id="tabs"></div>
+          <div id="details"></div>
+          <form id="holding-ticket" hidden aria-labelledby="holding-title">
+            <div>
+              <strong id="holding-title"></strong
+              ><small id="holding-available"></small>
+            </div>
+            <label
+              >Shares
+              <input
+                id="holding-qty"
+                required
+                type="number"
+                min="1"
+                max="100"
+                step="1"
+                value="1"
+            /></label>
+            <label
+              >Limit price (SB)
+              <input
+                id="holding-price"
+                required
+                type="number"
+                min="0.01"
+                max="1000"
+                step="0.01"
+            /></label>
+            <div>
+              <small id="holding-total-label"></small
+              ><strong id="holding-total"></strong>
+            </div>
+            <button id="holding-confirm" type="submit"></button>
+            <button type="button" id="holding-close">Cancel</button>
+          </form>
+          <div id="holding-result"></div>
+        </div>
+        <div id="quotes"></div>
+        <div class="grid">
+          <div class="panel chart">
+            <div class="row">
+              <div id="issue"></div>
+              <div class="switch" id="range">
+                <button data-count="7">7 days</button
+                ><button data-count="30" aria-pressed="true">30 days</button>
+              </div>
+            </div>
+            <div id="plot"></div>
+            <div id="news"></div>
+          </div>
+          <form class="panel ticket" id="ticket">
+            <div class="row">
+              <h2 id="trade"></h2>
+              <small>LIMIT ORDER</small>
+            </div>
+            <div class="switch" id="sides">
+              <button type="button" data-side="buy" aria-pressed="true">
+                Buy</button
+              ><button type="button" data-side="sell">Sell</button>
+            </div>
+            <label
+              >Shares<input
+                required
+                type="number"
+                id="qty"
+                value="1"
+                min="1"
+                max="100"
+                step="1"
+            /></label>
+            <label
+              >Limit price (SB)<input
+                required
+                type="number"
+                id="price"
+                min=".01"
+                max="1000"
+                step=".01"
+            /></label>
+            <div class="row"><span id="costLabel"></span><b id="cost"></b></div>
+            <div id="funds"></div>
+            <div id="position"></div>
+            <button id="submit"></button>
+            <div id="notice" role="status" aria-live="polite"></div>
+          </form>
+          <div class="panel depth">
+            <div class="row">
+              <h2>Order book</h2>
+              <span id="spread"></span>
+            </div>
+            <div id="book"></div>
+            <small
+              >Choose a price to trade · E = elf trader · # = arrival
+              order</small
+            >
+          </div>
+          <div class="panel">
+            <div class="row">
+              <h2>All traders</h2>
+              <small>UTC</small>
+            </div>
+            <div id="tape"></div>
+          </div>
+        </div>
+      </section>
+      <div id="code-walkthrough">
+        <div class="cw" data-code-walkthrough="29"></div>
+      </div>
+      <footer>
+        <p>
+          Adapted from
+          <a href="https://data.gov.tw/en/datasets/11549"
+            >Taiwan Stock Exchange daily data</a
+          >
+          · Securities and Futures Bureau, Taiwan ·
+          <a href="https://data.gov.tw/en/license"
+            >Open Government Data License 1.0</a
+          >
+          ·
+          <a href="https://github.com/u159753123-G/codex-taiwan-market-data"
+            >Snapshot archive</a
+          >
+        </p>
+        Built on Harper · Independent companion to
+        <a href="https://www.devmaxx.dev/advent/day/29">Devmaxx Day 29 ↗</a>
+      </footer>
+    </main>
+    <dialog>
+      <form method="dialog"><button>Close ✕</button></form>
+      <h2>How trading works</h2>
+      <p>
+        Trade with the same Santa Bucks you earn in Chimney Drop and spend at
+        Santa &amp; Co. You start with no shares. Positions persist with your
+        bank cookie.
+      </p>
+      <h3>Try a partial fill</h3>
+      <p>
+        Pick the cheapest ask. Buy one more share than that seller offers,
+        leaving the limit unchanged. If no other seller meets your price, the
+        extra share waits under Open orders.
+      </p>
+      <p>
+        The best price wins. At the same price the earliest order wins. Each
+        trade uses the waiting order’s price. A buy limit is the most you’ll pay
+        per share. A sell limit is the least you’ll accept.
+      </p>
+      <h3>Follow your money</h3>
+      <p>
+        Pending buys reserve cash and pending sells reserve shares. Cancel the
+        unfilled part to release them. The leaderboard values shares at the
+        latest game trade since the latest daily reference update, falling back
+        to the scaled close until someone trades. Only share values count toward
+        rank.
+      </p>
+      <p>
+        Elf bids and asks follow real closing prices scaled to Santa Bucks using
+        a fixed December 22, 2026 baseline. Charts show observed trading
+        sessions over 7 or 30 calendar days ending at the latest close. Gaps are
+        skipped. All traders never change this reference. These fictional shares
+        have no real value or affiliation with the companies.
+      </p>
+    </dialog>
+  </body>
+</html>

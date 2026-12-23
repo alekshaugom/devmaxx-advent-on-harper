@@ -648,3 +648,5 @@ footer {
     overflow-wrap: anywhere;
   }
 }
+
+#market-checks{border-top:1px solid #ffffff24;margin-top:10px;padding-top:8px;font-size:12px;line-height:1.6;color:#bfcadb}#market-checks a{color:#62efc3}

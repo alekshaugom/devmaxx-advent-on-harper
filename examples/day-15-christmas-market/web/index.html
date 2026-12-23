@@ -25,9 +25,9 @@
     <meta name="twitter:image" content="https://2026.devmaxx-advent.harperfabric.com/day/15/assets/social-preview-v2.jpg" />
     <meta name="twitter:image:alt" content="Mrs. Claus guards the receipts at a snowy Christmas Market, with gifts, Santa Bucks, and a golden sleigh." />
     <link rel="stylesheet" href="/day/15/frame.css" />
-    <link rel="stylesheet" href="/day/15/style.css?v=bank3" />
+    <link rel="stylesheet" href="/day/15/style.css?v=bank29c" />
     <link rel="stylesheet" href="/day/15/code.css" />
-    <script type="module" src="/day/15/app.js?v=bank3"></script>
+    <script type="module" src="/day/15/app.js?v=bank29c"></script>
     <script type="module" src="/day/15/code.js"></script>
   </head>
   <body>
@@ -53,7 +53,7 @@
 <div><p class="eyebrow">DAY 15 &nbsp; / &nbsp; PAYMENTS</p>
 <h1>Santa’s <em>Bank</em></h1>
 <p class="subtitle">Earn Santa Bucks in Chimney Drop. Spend them at Santa &amp; Co. Your receipts stay here.</p>
-<div class="actions"><a id="shop" href="/day/23/">Spend at Santa &amp; Co. →</a><a href="/day/19/">Earn Santa Bucks ↗</a></div></div>
+<div class="actions"><a id="exchangeLink" hidden href="/day/29/">Trade stocks ↗</a><a id="shop" href="/day/23/">Spend at Santa &amp; Co. →</a><a href="/day/19/">Earn Santa Bucks ↗</a></div></div>
 <div class="pass"><small>✦ &nbsp; NORTH POLE &nbsp; / &nbsp; SAVINGS</small>
 <p>Available balance</p><strong id="balance" aria-live="polite">— SB</strong>
 <p id="latestCredit" hidden></p><div class="metrics"><div>Lifetime earnings<b id="earned">—</b></div><div>Net spent<b id="spent">—</b></div></div></div>
@@ -68,21 +68,20 @@
           </div>
           <span id="audit" class="audit">Checking the books…</span>
         </div>
-        <div class="ledger-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Activity</th>
-                <th>Your wallet</th>
-                <th>Other account</th>
-                <th>Balance check</th>
-              </tr>
-            </thead>
-            <tbody id="ledger"></tbody>
-          </table>
-        </div>
-        <p class="fineprint">Chimney Drop earnings combine all credited rounds. Each point earns 0.01 SB. Your 100 SB welcome gift is separate. Times are local to this browser.</p>
+        <div class="bank-switch" aria-label="Transaction views">
+<button id="personal-tab" aria-pressed="true">My transactions</button>
+<button id="operator-tab" aria-pressed="false">Bank operator</button>
+</div>
+<section id="personal">
+<div class="ledger-wrap"><table><thead><tr><th>Local time</th><th>Activity</th><th>Wallet change</th></tr></thead><tbody id="ledger"></tbody></table></div>
+<p class="fineprint">Latest 64 wallet movements. Open bids reserve cash immediately. A purchase paid from that hold won’t deduct it again.</p>
+</section>
+<section id="operator" hidden>
+<p class="fineprint">Across all wallets · Latest 100 movements in 24 hours · Account identities are hidden.</p>
+<form id="operator-login" hidden><label>Operator key <input id="operator-key" type="password" autocomplete="off" required></label><button>Unlock</button></form>
+<div id="operator-status" role="status"></div>
+<div class="ledger-wrap"><table><thead><tr><th>Local time</th><th>Activity</th><th>Wallet</th><th>Other account</th></tr></thead><tbody id="all-transactions"></tbody></table></div>
+</section>
 </section>      <section id="sack" class="sack-section">
         <div class="section-top">
           <div>

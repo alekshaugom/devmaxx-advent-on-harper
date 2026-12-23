@@ -11,3 +11,15 @@ type ChristmasRegistry @table(database: "advent_day15") {
   id: ID @primaryKey
   count: Int
 }
+
+# The bank holds collateral and its matching obligations in the same transaction.
+type ChristmasExchange @table(database: "advent_day15") {
+  id: ID @primaryKey
+  payload: String
+}
+
+type ChristmasMovement @table(database: "advent_day15", expiration: 86400) {
+  id: ID @primaryKey
+  at: Float @indexed
+  payload: String
+}

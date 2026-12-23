@@ -31,6 +31,9 @@ if (base === 'http://localhost:10426' && manifest[25].directAccess) {
 if (base === 'http://localhost:10426' && manifest[26].directAccess) {
   await (await import('./day27-integration.mjs')).verifyVillage(req);
 }
+if (base === 'http://localhost:10426' && manifest[28].directAccess) {
+  await (await import('./day29-integration.mjs')).verifyExchange(req);
+}
 if (manifest[24].directAccess) {
   const { readRecordings } = await import('../examples/day-25-blackbox/web/cases.js');
   const recordings = await req('/day/25/api/recordings');

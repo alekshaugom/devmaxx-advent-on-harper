@@ -358,3 +358,14 @@ test("Pulse counts lodge actions without recording guest details or polling", ()
   assert.equal(classify(path, "GET"), undefined);
   assert.equal(classify("/day/26/social-preview-v1.jpg", "GET"), undefined);
 });
+test("Exchange commands reach Pulse and automatic checks stay out of the feed",()=>{
+ const path="/day/29/api/market"
+ assert.deepEqual(classify(path,"POST","place"),[29,"Place stock order"])
+ assert.deepEqual(classify(path,"POST","cancel"),[29,"Cancel stock order"])
+ assert.equal(classify(path,"POST","view"),undefined)
+ assert.equal(classify("/day/15/api/operations","GET"),undefined)
+ const data=summarize([{region:"west",count:0,total:0,samples:[],polls:16,pollMs:48,pollErrors:1}],[],Date.now())
+ assert.equal(data.regions.west.checks,16)
+ assert.equal(data.regions.west.count,0)
+ assert.deepEqual(data.events,[])
+})

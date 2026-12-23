@@ -268,6 +268,13 @@ function update(data) {
   let count = 0,
     total = 0,
     sampled = 0;
+  const checks=$("market-checks")
+  const activeRegions=list.filter(key=>data.regions[key]?.checks)
+  checks.hidden=!activeRegions.length
+  checks.replaceChildren(link("/day/29/","D29 · Background checks ↗"),...activeRegions.map(key=>{
+    const r=data.regions[key]
+    return el("div",labels[key]+" · "+r.checks+" checks · "+number(r.checkMs/r.checks)+" ms avg · "+r.checkErrors+" errors")
+  }))
   $("regions").replaceChildren(
     ...list.map((key) => {
       const r = data.regions[key] || { count: 0, total: 0, sampled: 0 };

@@ -86,6 +86,7 @@ export async function snapshot(
       balance: wallet.balance,
       revision: wallet.revision,
       orders: wallet.orders,
+      statement:wallet.statement?.map(({at,label,delta})=>({at,label,delta})),
       ledger: wallet.ledger,
       audit: audit(wallet),
       products,

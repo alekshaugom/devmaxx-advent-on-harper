@@ -1,0 +1,4 @@
+type ExchangePrices @table(database: "advent_day29") {
+  id: ID @primaryKey
+  payload: String
+}

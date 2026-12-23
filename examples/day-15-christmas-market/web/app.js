@@ -131,6 +131,7 @@ function render(data) {
   if (state && data.revision < state.revision) return;
   state = data;
   showCredit(data);
+
   clockOffset = data.serverTime - Date.now();
   $("error").hidden = true;
   $("balance").innerHTML = `${money(data.balance)} <small>SB</small>`;
@@ -142,7 +143,7 @@ function render(data) {
         .reduce((total, j) => total + j.amount, 0),
     ) + " SB";
   $("spent").textContent =
-    money(active.reduce((sum, o) => sum + o.price, 0) + data.ledger.reduce((sum,j)=>sum+(j.kind==='lodge'?j.amount:j.kind==='lodgeRefund'?-j.amount:0),0)) + " SB";
+    money(active.reduce((sum, o) => sum + o.price, 0) + data.ledger.reduce((sum,j)=>sum+((j.kind==='lodge'||j.kind==='commons')?j.amount:j.kind==='lodgeRefund'?-j.amount:0),0)) + " SB";
   $("sack-count").textContent = active.length;
   if (!$("target").options.length)
     $("target").innerHTML = data.products
@@ -166,19 +167,11 @@ function render(data) {
   }
   if (data.revision !== ledgerRevision) {
     ledgerRevision = data.revision;
-    $("ledger").innerHTML = [...data.ledger]
-      .reverse()
-      .map((j) => {
-        const wallet = j.entries.find((e) => e.account === "wallet");
-        const other = j.entries.find((e) => e.account !== "wallet");
-        const order = data.orders.find((o) => o.id === j.order);
-        const gift = order && data.products.find((p) => p.id === order.product);
-        const detail = gift
-          ? `<small>${esc(gift.name)} · #${esc(order.id.slice(0, 8))}</small>`
-          : "";
-        return `<tr><td>${new Date(j.at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}<small>${new Date(j.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</small></td><td>${{ lodge: "North Pole Lodge", lodgeRefund: "Lodge refund", game: "Chimney Drop · all rounds", welcome: "Santa’s welcome gift", purchased: "Gift purchased", refunded: "Gift returned" }[j.kind]}${detail}</td><td>${wallet.delta > 0 ? "+" : "−"}${money(Math.abs(wallet.delta))} SB</td><td>${other.delta > 0 ? "+" : "−"}${money(Math.abs(other.delta))} SB · ${esc(other.account)}</td><td>${j.entries.reduce((sum, e) => sum + e.delta, 0) === 0 ? "Balanced" : "MISMATCH"}</td></tr>`;
-      })
-      .join("");
+    const rows=data.statement??[...data.ledger].reverse().map(j=>{
+      const labels={exchange:"Exchange · prior net balance",commons:"North Pole Commons",lodge:"North Pole Lodge",lodgeRefund:"Lodge refund",game:"Chimney Drop earnings",welcome:"Santa’s welcome gift",purchased:"Gift purchased",refunded:"Gift returned"}
+      return {at:j.at,label:labels[j.kind]||"Payment",delta:j.entries.find(e=>e.account==="wallet").delta}
+    })
+    $("ledger").innerHTML=rows.slice(0,64).map(r=>movementRow(r,false)).join("")
   }
   const good =
     data.audit.balanced && data.audit.walletMatches && data.audit.giftsMatch;
@@ -373,3 +366,63 @@ setInterval(() => {
   if (!busy && state && document.visibilityState === "visible")
     refresh().catch(showError);
 }, 4000);
+
+function movementRow(r,operator){
+  const at=new Date(r.at)
+  const signed=n=>n===0?"0.00 SB":(n>0?"+":"−")+money(Math.abs(n))+" SB"
+  return `<tr><td>${at.toLocaleDateString("en-US",{month:"short",day:"numeric"})}<small>${at.toLocaleTimeString()}</small></td><td>${esc(r.label)}</td><td class="${r.delta>0?"credit":r.delta<0?"debit":""}">${signed(r.delta)}</td>${operator?"<td>"+signed(-r.delta)+" · "+esc(r.account)+"</td>":""}</tr>`
+}
+let operatorKey="", operatorRequest=0
+async function loadOperations(){
+  if($("operator").hidden||document.hidden)return
+  const request=++operatorRequest
+  try{
+    const response=await fetch('/day/15/api/operations',{headers:operatorKey?{"x-bank-operator":operatorKey}:{},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(7000)})
+    if(request!==operatorRequest)return
+    if(response.status===403){
+      $("operator-login").hidden=false
+      $("operator-status").textContent="Operator access required."
+      operatorKey=""
+      $("all-transactions").replaceChildren()
+      return
+    }
+    if(!response.ok)throw Error()
+    const {rows}=await response.json()
+    if(request!==operatorRequest)return
+    $("operator-login").hidden=true
+    $("all-transactions").innerHTML=rows.map(r=>movementRow(r,true)).join("")
+    $("operator-status").textContent=(rows.length?rows.length+" recent movements":"No recent movements")+" · Updated "+new Date().toLocaleTimeString()
+  }catch{
+    if(request===operatorRequest)$("operator-status").textContent="Bank activity is unavailable. Your wallet is still accessible."
+  }
+}
+function switchView(operator){
+  $("personal").hidden=operator
+  $("operator").hidden=!operator
+  $("audit").hidden=operator
+  $("operator-tab").setAttribute("aria-pressed",String(operator))
+  $("personal-tab").setAttribute("aria-pressed",String(!operator))
+  if(operator)void loadOperations()
+  else{
+    operatorRequest++
+    operatorKey=""
+    $("operator-key").value=""
+    $("all-transactions").replaceChildren()
+  }
+}
+$("personal-tab").onclick=()=>switchView(false)
+$("operator-tab").onclick=()=>switchView(true)
+$("operator-login").onsubmit=e=>{
+  e.preventDefault()
+  operatorKey=$("operator-key").value
+  $("operator-key").value=""
+  void loadOperations()
+}
+setInterval(()=>{if($("operator-login").hidden)void loadOperations()},10000)
+fetch("/days.json").then(r=>r.json()).then(days=>{
+  if(days.some(d=>d.day===29&&d.href))$("exchangeLink").hidden=false
+}).catch(()=>{})
+if(location.hash==="#stock-activity")location.replace("#books")
+document.addEventListener("visibilitychange",()=>{
+  if(!document.hidden&&state&&!busy){refresh().catch(showError);void loadOperations()}
+})

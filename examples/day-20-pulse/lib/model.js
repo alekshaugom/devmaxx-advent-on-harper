@@ -120,6 +120,11 @@ export function classify(path, method, action, sourceDay) {
   }
   if (method !== "POST" || !tail.startsWith("api/") || action === "heartbeat")
     return;
+  if(day===29&&tail==="api/market"){
+    if(action==="place")return [29,"Place stock order"];
+    if(action==="cancel")return [29,"Cancel stock order"];
+    return;
+  }
   if (day === 26 && tail === "api/lodge") {
     const label = actions.get("26/" + action);
     return label ? [26, label] : undefined;
@@ -155,6 +160,11 @@ export function summarize(batches, tabs, now) {
   for (const batch of batches) {
     const { region, count, total, samples } = batch;
     const r = (regions[region] ??= { count: 0, total: 0, sampled: 0 });
+    if(batch.polls){
+      r.checks=(r.checks||0)+batch.polls
+      r.checkMs=(r.checkMs||0)+batch.pollMs
+      r.checkErrors=(r.checkErrors||0)+batch.pollErrors
+    }
     r.count += count;
     r.total += total;
     r.sampled += count - samples.length;

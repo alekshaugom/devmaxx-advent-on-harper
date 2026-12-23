@@ -1101,3 +1101,14 @@ h1 em {
 @media(max-width:840px){.bank{grid-template-columns:1fr;gap:22px;padding:26px 0}.pass{padding:25px}.jump{gap:12px}.jump #track{margin-left:0}.actions a{font-size:13px;padding:12px}.bank h1{font-size:50px}.books table{min-width:0}.books td:nth-child(n+4),.books th:nth-child(n+4){display:none}.books td,.books th{padding:10px 4px}.books td:first-child,.books td small{font-size:11px}.order{flex-wrap:wrap}.order button{margin-left:auto}}
 
 .pass #latestCredit{font:600 14px/1.6 system-ui;color:#fff2cc;margin:9px 0 0}
+
+
+.bank-switch{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+.books .bank-switch button,#operator-login button{background:transparent;color:#315444;border:1px solid #bec4ad;padding:10px 16px;cursor:pointer;border-radius:7px;font:600 14px system-ui}
+.books .bank-switch button[aria-pressed="true"],#operator-login button{background:#174f3e;color:#fff}
+.books td.credit{color:#08613d}.books td.debit{color:#883923}
+#personal :is(td,th):last-child{text-align:right}
+#operator-status{font-size:13px;margin:10px 0}
+#operator-login input{background:white;color:#122f22;padding:9px;border:1px solid #bec4ad}
+.books [hidden]{display:none!important}
+@media(max-width:640px){.books .bank-switch button{padding:9px;font-size:12px}#personal table{min-width:0}#personal :is(td,th){padding:10px 4px;font-size:11px}#personal td small{font-size:10px}}

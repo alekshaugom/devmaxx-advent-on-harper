@@ -31,6 +31,23 @@ async function flush() {
     writing = false;
   }
 }
+// Keep idle market checks out of the event stream. A worker writes at most
+// one small anonymous counter batch per ten seconds of polling.
+let checks
+function countCheck(status,elapsed){
+ if(!checks){
+  checks={region,count:0,total:0,samples:[],polls:0,pollMs:0,pollErrors:0}
+  setTimeout(async()=>{
+   const batch=checks
+   checks=null
+   const id=randomUUID()
+   try{await Batch.put(id,{id,at:Date.now(),payload:JSON.stringify(batch)})}catch{/* optional telemetry */}
+  },10000).unref?.()
+ }
+ checks.polls++
+ checks.pollMs+=Math.round(elapsed*10)/10
+ if(status>=400)checks.pollErrors++
+}
 export function observe(request, action, status, elapsed, peerHost) {
   if (
     !region ||
@@ -40,6 +57,7 @@ export function observe(request, action, status, elapsed, peerHost) {
     request.headers.get("x-folio-relay") === "1"
   )
     return;
+  if(request.pathname==="/day/29/api/market"&&request.method==="POST"&&action==="view")return countCheck(status,elapsed)
   const label = classify(
     request.pathname,
     request.method,

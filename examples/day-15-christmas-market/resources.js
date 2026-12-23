@@ -1,4 +1,5 @@
-import { Resource, databases, transaction } from "harper";
+import { trackedWallet, operatorRows } from "./lib/statement.js";
+import { Resource, databases, transaction, server } from "harper";
 import { createHash, randomBytes } from "node:crypto";
 import { enroll, change, snapshot } from "./lib/store.js";
 import { redeem } from "./lib/commerce.js";
@@ -8,7 +9,36 @@ const {
   ChristmasStock: Stock,
   ChristmasRegistry: Registry,
 } = databases.advent_day15;
-export const store = { transaction, Wallet, Stock, Registry };
+export const store = {
+  transaction,
+  Wallet: trackedWallet(Wallet, databases.advent_day15.ChristmasMovement),
+  Stock,
+  Registry,
+};
+export class BankOperations extends Resource {
+  static path = "/day/15/api/operations";
+  allowRead() {
+    return true;
+  }
+  async get() {
+    const ctx = this.getContext();
+    const local =
+      server.hostname === "advent-local" &&
+      /^(localhost|127\.0\.0\.1):10426$/.test(header(ctx, "host"));
+    if (!local) {
+      const configured = process.env.ADVENT_BANK_OPERATOR_KEY;
+      if (
+        !configured ||
+        configured.length < 32 ||
+        header(ctx, "x-bank-operator") !== configured
+      )
+        fail("Operator access required.", 403);
+    }
+    return json({
+      rows: await operatorRows(databases.advent_day15.ChristmasMovement),
+    });
+  }
+}
 const header = (ctx, name) => ctx.headers?.get?.(name) ?? ctx.headers?.[name];
 function token(ctx) {
   return /(?:^|;\s*)christmas_wallet=([a-f0-9]{48})(?:;|$)/.exec(
@@ -49,7 +79,8 @@ export class ChristmasJoin extends Resource {
     origin(ctx);
     const key = token(ctx) || randomBytes(24).toString("hex");
     await enroll(store, ownerOf(key));
-    await redeem(store, ownerOf(key), databases.advent_day19.ChimneyBoard);
+    if (databases.advent_day19?.ChimneyBoard)
+      await redeem(store, ownerOf(key), databases.advent_day19.ChimneyBoard);
     const secure = !/^(localhost|127\.0\.0\.1)(:|$)/.test(
       header(ctx, "host") || "",
     );
@@ -65,7 +96,8 @@ export class ChristmasState extends Resource {
   }
   async get() {
     const id = owner(this.getContext());
-    await redeem(store, id, databases.advent_day19.ChimneyBoard);
+    if (databases.advent_day19?.ChimneyBoard)
+      await redeem(store, id, databases.advent_day19.ChimneyBoard);
     return json(await snapshot(store, id));
   }
 }

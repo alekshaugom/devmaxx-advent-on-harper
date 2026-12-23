@@ -294,7 +294,11 @@
   {
     "day": 29,
     "title": "Order matching",
-    "status": "planned"
+    "example": "day-29-exchange",
+    "summary": "Trade six holiday stocks on the North Pole Stock Exchange and follow each fill through the order book.",
+    "capabilities": ["Price-time priority", "Partial fills", "Reserved funds"],
+    "directAccess": true,
+    "status": "scheduled"
   },
   {
     "day": 30,
