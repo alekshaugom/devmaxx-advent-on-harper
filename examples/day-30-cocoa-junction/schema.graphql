@@ -1,0 +1,5 @@
+# Reserved for future shared review tickets. The simulation is browser-local.
+type CocoaJunctionReview @table(database: "advent_day30") {
+  id: ID @primaryKey
+  result: String
+}

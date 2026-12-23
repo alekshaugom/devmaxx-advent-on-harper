@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Cocoa Junction · Design review · Day 30 · Advent on Harper</title>
+    <meta
+      name="description"
+      content="Can two bears serve 20 passengers before the train leaves? Test your design with a second kettle, a flask and a sudden snow squall."
+    />
+    <link
+      rel="canonical"
+      href="https://2026.devmaxx-advent.harperfabric.com/day/30/"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Advent on Harper" />
+    <meta
+      property="og:title"
+      content="Cocoa Junction · Design review · Day 30 · Advent on Harper"
+    />
+    <meta
+      property="og:description"
+      content="Can two bears serve 20 passengers before the train leaves? Test your design with a second kettle, a flask and a sudden snow squall."
+    />
+    <meta
+      property="og:url"
+      content="https://2026.devmaxx-advent.harperfabric.com/day/30/"
+    />
+    <meta
+      property="og:image"
+      content="https://2026.devmaxx-advent.harperfabric.com/day/30/social-preview-v1.jpg"
+    />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Day 30, Design Review. Two bears serve hot cocoa beside a snowy steam train. Cocoa for everyone?"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Cocoa Junction · Design review · Day 30 · Advent on Harper"
+    />
+    <meta
+      name="twitter:description"
+      content="Can two bears serve 20 passengers before the train leaves? Test your design with a second kettle, a flask and a sudden snow squall."
+    />
+    <meta
+      name="twitter:image"
+      content="https://2026.devmaxx-advent.harperfabric.com/day/30/social-preview-v1.jpg"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="Day 30, Design Review. Two bears serve hot cocoa beside a snowy steam train. Cocoa for everyone?"
+    />
+    <link rel="stylesheet" href="/day/30/frame.css" />
+    <link rel="stylesheet" href="/day/30/style.css" />
+    <link rel="stylesheet" href="/day/30/code.css" />
+    <script defer src="/day/30/app.js"></script>
+    <script defer src="/day/30/code.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="top" aria-label="Main navigation">
+        <div class="brand">
+          Advent on <a href="https://www.harper.fast/">Harper</a>
+        </div>
+        <div class="page-links">
+          <a href="/">Advent hub</a
+          ><a href="#code-walkthrough">Explore the code</a
+          ><a
+            href="https://www.devmaxx.dev/advent/day/30"
+            target="_blank"
+            rel="noreferrer"
+            >DevMaxx Challenge ↗</a
+          >
+        </div>
+      </nav>
+    </header>
+    <main id="stand">
+      <small>DAY 30 · <a href="#lesson">DESIGN REVIEW ↓</a></small>
+      <h1>Cocoa Junction</h1>
+      <p>
+        20 passengers. <span id="duration">12</span> seconds. Get a hot drink
+        into every paw before the last train of the year leaves. Your job is to
+        review the stand before the New Year’s Eve rush.
+      </p>
+      <svg
+        id="standScene"
+        viewBox="0 0 1100 492"
+        role="img"
+        aria-label="Snow falls on a red steam train at a lantern-lit cocoa stand in the mountains."
+      >
+        <defs>
+          <linearGradient id="sky" x2="0" y2="1">
+            <stop stop-color="#253464" />
+            <stop offset=".65" stop-color="#c0778e" />
+            <stop offset="1" stop-color="#ffbd83" />
+          </linearGradient>
+          <radialGradient id="light">
+            <stop stop-color="#fff7b2" />
+            <stop offset="1" stop-color="#ffbc51" stop-opacity="0" />
+          </radialGradient>
+          <g id="pine">
+            <path
+              fill="#143749"
+              d="M0 0L-22 49H-13L-34 87H-22L-44 125H44L22 87H34L13 49H22Z"
+            />
+            <path
+              fill="#deedf6"
+              d="M0 0L-19 42L-3 35L3 39L18 40ZM-13 49L-31 82L-5 68L25 78L14 53L13 62L-11 64Z"
+            />
+          </g>
+          <g id="wheel">
+            <circle r="35" fill="#132838" stroke="#ffc477" stroke-width="4" />
+            <circle r="25" fill="#a53f36" />
+            <path
+              stroke="#511f35"
+              stroke-width="5"
+              d="M-24 0H24M0-24V24M-17-17L17 17M17-17L-17 17"
+            />
+            <circle r="8" fill="#ffce77" />
+          </g>
+          <g id="bear">
+            <circle cx="-22" cy="-18" r="11" fill="#9b563d" />
+            <circle cx="22" cy="-18" r="11" fill="#9b563d" />
+            <circle r="30" fill="#cc8051" />
+            <ellipse cy="9" rx="15" ry="12" fill="#ffe0a9" />
+            <path d="M-5 5Q0 1 5 5Q0 15-5 5" fill="#382338" />
+            <circle cx="-12" cy="-3" r="3" />
+            <circle cx="12" cy="-3" r="3" />
+            <rect x="-31" y="23" width="62" height="14" rx="7" fill="#de443b" />
+            <path fill="#e74940" d="M-26-16Q-16-60 32-33L23-14Z" />
+            <circle cx="31" cy="-33" r="8" fill="white" />
+            <rect
+              x="-29"
+              y="-23"
+              width="57"
+              height="10"
+              rx="5"
+              fill="#fff5dd"
+            />
+          </g>
+        </defs>
+        <rect width="1100" height="492" fill="url(#sky)" />
+        <circle cx="695" cy="69" r="80" fill="url(#light)" opacity=".5" />
+        <circle cx="695" cy="69" r="38" fill="#fff1c2" />
+        <path
+          fill="#565379"
+          d="M0 130L143 27L246 126L380 51L495 146L592 85L734 164L905 44L1100 120V300H0Z"
+        />
+        <path
+          fill="#b8bdd9"
+          d="M66 83L143 27L207 88L147 61L124 78L125 61ZM302 95L380 51L448 107L380 78L352 94L359 75ZM845 86L905 44L990 77L915 68L896 79L898 63Z"
+        />
+        <g id="forest"></g>
+        <path fill="#e1f3ff" d="M0 251Q209 217 508 262T1100 230V360H0Z" />
+        <defs>
+          <g id="cup">
+            <path
+              d="M6 -8Q19 -10 11 -1H6"
+              fill="none"
+              stroke="#fff7db"
+              stroke-width="3"
+            />
+            <path
+              d="M-10-12H9L7 2Q0 6-7 2Z"
+              fill="#dc4432"
+              stroke="#fff2ce"
+              stroke-width="2"
+            />
+            <ellipse
+              cy="-12"
+              rx="9"
+              ry="3"
+              fill="#6f372d"
+              stroke="#fff6d7"
+              stroke-width="2"
+            />
+            <path stroke="#fff" stroke-width="2" d="M-1-9V0M-5-5H3" />
+          </g>
+          <g id="guest">
+            <ellipse cy="16" rx="13" ry="4" fill="#717e9b" opacity=".36" />
+            <rect
+              x="-10"
+              y="-3"
+              width="20"
+              height="19"
+              rx="6"
+              fill="currentColor"
+            />
+            <circle
+              r="13"
+              cy="-10"
+              fill="#f5bd83"
+              stroke="#563343"
+              stroke-width="1.6"
+            />
+            <path d="M-14-14Q-12-37 10-24L14-14Z" fill="currentColor" />
+            <rect x="-15" y="-18" width="30" height="6" rx="3" fill="#ffefd4" />
+            <circle cy="-27" r="4" fill="#fff" />
+            <circle cx="-3" cy="-7" r="1.8" />
+            <circle cx="7" cy="-7" r="1.8" />
+            <path
+              d="M0-3Q2 0 6-3"
+              fill="none"
+              stroke="#512834"
+              stroke-width="1.5"
+            />
+            <rect x="-12" y="0" rx="3" width="24" height="5" fill="#ffbc4a" />
+          </g>
+          <g id="pot">
+            <path
+              d="M-16 0Q-60-60 0-50H15"
+              fill="none"
+              stroke="#452b31"
+              stroke-width="8"
+            />
+            <path d="M-20 12L-51-15H-37L-17-4" fill="#227576" />
+            <rect
+              x="-26"
+              y="-30"
+              width="55"
+              height="51"
+              rx="17"
+              fill="#237c7d"
+              stroke="#154553"
+              stroke-width="3"
+            />
+            <path d="M-24-28H25L15-38H-16Z" fill="#fab653" />
+            <circle cy="-41" r="6" fill="#552f30" />
+            <path d="M-25 9H27" stroke="#ffdc8d" stroke-width="6" />
+          </g>
+        </defs>
+        <rect y="266" width="1100" height="226" fill="#e2f2fa" />
+        <path d="M0 264H1100M0 279H1100" stroke="#7a677a" stroke-width="7" />
+        <g id="train">
+          <rect
+            x="10"
+            y="116"
+            width="440"
+            height="128"
+            fill="#b3363b"
+            rx="10"
+          />
+          <rect x="4" y="108" width="452" height="18" rx="9" fill="#25374c" />
+          <rect x="4" y="102" width="452" height="11" rx="6" fill="#fffaf1" />
+          <path d="M12 177H450M12 228H450" stroke="#ffc65e" stroke-width="5" />
+          <g id="windows"></g>
+          <g transform="translate(193 20) scale(.75)">
+            <rect
+              x="357"
+              y="145"
+              width="126"
+              height="142"
+              rx="10"
+              fill="#ba3940"
+            />
+            <rect
+              x="374"
+              y="162"
+              width="86"
+              height="70"
+              rx="8"
+              fill="#ffbe65"
+            />
+            <use href="#bear" transform="translate(417 202) scale(.82)" />
+            <rect
+              x="344"
+              y="131"
+              width="149"
+              height="22"
+              rx="9"
+              fill="#202b40"
+            />
+            <rect x="344" y="125" width="149" height="10" rx="6" fill="white" />
+            <path d="M554 204L545 130H595L585 204" fill="#243448" />
+            <rect
+              x="539"
+              y="124"
+              width="62"
+              height="15"
+              rx="4"
+              fill="#eea952"
+            />
+            <g fill="#fff7e9" opacity=".55" id="cloud"></g>
+            <rect
+              x="474"
+              y="184"
+              width="174"
+              height="102"
+              rx="38"
+              fill="#217074"
+            />
+            <path
+              stroke="#f4ae5b"
+              stroke-width="8"
+              d="M505 185V283M570 185V283"
+            />
+            <rect
+              x="604"
+              y="182"
+              width="42"
+              height="102"
+              rx="19"
+              fill="#28374a"
+            />
+            <circle cx="647" cy="220" r="48" fill="url(#light)" />
+            <circle cx="647" cy="220" r="13" fill="#fff5b7" />
+          </g>
+          <g id="wheels"></g>
+        </g>
+        <g id="snow"></g>
+        <g id="blizzard" visibility="hidden">
+          <rect width="1100" height="287" fill="#4774a4" opacity=".44" />
+          <g id="gusts"></g>
+          <rect
+            x="18"
+            y="25"
+            width="470"
+            height="49"
+            rx="24"
+            fill="#102949"
+            stroke="#bef3ff"
+            stroke-width="2"
+          />
+          <text
+            id="forecast"
+            x="253"
+            y="57"
+            text-anchor="middle"
+            font-weight="bold"
+            fill="#e2faff"
+            font-size="22"
+          >
+            ❄ Snow squall · Pipes freeze at 5s
+          </text>
+        </g>
+        <g id="fast" visibility="hidden">
+          <rect x="750" y="26" width="304" height="46" rx="23" fill="#ffce69" />
+          <text
+            x="902"
+            y="56"
+            font-weight="bold"
+            font-size="22"
+            fill="#512932"
+            text-anchor="middle"
+          >
+            ⚡ EXPRESS · 10s STOP
+          </text>
+        </g>
+        <rect x="695" y="169" width="390" height="286" fill="#743843" rx="9" />
+        <rect x="710" y="193" width="360" height="112" fill="#ffc877" />
+        <path d="M666 195L752 100H1026L1100 195Z" fill="#ac343f" />
+        <path
+          d="M671 186L752 100H1026L1093 186"
+          fill="none"
+          stroke="#fffaf0"
+          stroke-width="16"
+          stroke-linecap="round"
+        />
+        <rect
+          x="755"
+          y="115"
+          width="265"
+          height="57"
+          rx="10"
+          fill="#155053"
+          stroke="#ffd382"
+          stroke-width="4"
+        />
+        <text
+          x="888"
+          y="154"
+          fill="#fff1c9"
+          text-anchor="middle"
+          font-size="30"
+          font-weight="bold"
+          font-family="Georgia"
+        >
+          ✦ COCOA ✦
+        </text>
+        <g id="lights"></g>
+        <g id="maple">
+          <use href="#bear" transform="translate(748 264) scale(1.02)" />
+        </g>
+        <g id="pip">
+          <use href="#bear" transform="translate(938 265) scale(.98)" />
+        </g>
+        <use id="extra" href="#pot" x="1033" y="271" />
+        <g id="mapleKettle"><use id="pot1" href="#pot" x="843" y="271" /></g>
+        <g id="ice">
+          <g id="frost">
+            <rect
+              x="790"
+              y="219"
+              width="84"
+              height="74"
+              fill="#a1e9ff"
+              opacity=".86"
+              rx="9"
+            />
+            <text
+              x="832"
+              y="269"
+              font-size="44"
+              fill="#22608d"
+              text-anchor="middle"
+            >
+              ❄
+            </text>
+          </g>
+          <use href="#frost" id="ice2" x="190" />
+        </g>
+        <g id="flaskStation" visibility="hidden">
+          <g id="flask">
+            <path
+              d="M13 -16 Q39 -18 26 11 L13 12"
+              fill="none"
+              stroke="#86243c"
+              stroke-width="6"
+            />
+            <rect
+              x="-19"
+              y="-28"
+              width="38"
+              height="61"
+              rx="10"
+              fill="#c62d45"
+              stroke="#752439"
+              stroke-width="3"
+            />
+            <rect
+              x="-13"
+              y="-37"
+              width="26"
+              height="12"
+              rx="4"
+              fill="#fff3da"
+            />
+            <path
+              d="M-16 -31h32 M-16 24h32"
+              stroke="#ffd278"
+              stroke-width="5"
+            />
+            <text x="0" y="12" fill="white" text-anchor="middle" font-size="26">
+              ❄
+            </text>
+          </g>
+        </g>
+        <g id="gauge" visibility="hidden">
+          <rect
+            x="742"
+            y="23"
+            width="320"
+            height="58"
+            rx="15"
+            fill="#492038"
+            stroke="#ffdfa2"
+            stroke-width="3"
+          />
+          <text
+            id="gaugeText"
+            x="902"
+            y="49"
+            fill="#fff4cd"
+            font-size="20"
+            font-weight="bold"
+            text-anchor="middle"
+          ></text>
+          <rect x="760" y="59" width="284" height="10" rx="5" fill="#823e51" />
+          <rect
+            id="level"
+            x="760"
+            y="59"
+            width="284"
+            height="10"
+            rx="5"
+            fill="#ffca67"
+          />
+        </g>
+        <rect x="682" y="293" width="413" height="16" fill="#462338" rx="7" />
+        <g fill="#ffefca" font-size="18" font-weight="700" text-anchor="middle">
+          <text id="staff" x="794" y="330"></text>
+          <text id="brew" x="987" y="330"></text>
+        </g>
+        <rect x="710" y="342" width="360" height="78" fill="#482339" rx="10" />
+        <g id="stock"></g>
+        <text
+          id="label"
+          x="890"
+          y="445"
+          fill="#ffdb95"
+          font-weight="bold"
+          font-size="18"
+          text-anchor="middle"
+        ></text>
+        <rect x="20" y="301" width="292" height="43" rx="21" fill="#243951" />
+        <text
+          id="waiting"
+          x="166"
+          y="330"
+          text-anchor="middle"
+          fill="white"
+          font-size="21"
+          font-weight="bold"
+        ></text>
+        <path
+          d="M333 323H642L626 310M642 323L626 336"
+          fill="none"
+          stroke="#7997b0"
+          stroke-width="4"
+        />
+        <g id="people"></g>
+        <g id="motion"></g>
+        <text
+          x="26"
+          y="467"
+          id="caption"
+          font-size="21"
+          font-weight="bold"
+          fill="#283850"
+        ></text>
+      </svg>
+      <nav aria-label="Simulation controls">
+        <div><b>TIME LEFT </b><strong id="time"></strong></div>
+        <div><b>SERVED </b><strong id="served"></strong></div>
+        <button id="pause" hidden>Pause</button>
+        <button id="reset" hidden>Reset</button>
+        <button id="go">Ring the bell →</button>
+      </nav>
+
+      <div id="story" role="status"></div>
+
+      <p id="liveNote" role="status">
+        Change any setting while the train is here. Changes take effect on the
+        next second.
+      </p>
+      <div class="bar">
+        <b>UPGRADES · ONE TOKEN EACH</b><small id="tokens"></small>
+      </div>
+      <div id="options">
+        <button aria-pressed="false">
+          ♨ Second kettle<span
+            >Production capacity · Pip must be here to operate this
+            kettle.</span
+          >
+        </button>
+        <button aria-pressed="false">
+          ✦ Hire Pip<span
+            >Parallel workers · A second bear serves when a mug is ready.</span
+          >
+        </button>
+        <button aria-pressed="false">
+          ▣ Insulated flask<span
+            >Buffer · 12 cups of cocoa made before the train arrives. Pip pours
+            it, or Maple does if she’s alone.</span
+          >
+        </button>
+      </div>
+      <div class="bar">
+        <b>TEST CONDITIONS</b><small>FREE · COMBINE ANY</small>
+      </div>
+      <div id="conditions">
+        <button id="storm" aria-pressed="false">
+          ❄ Snow squall<span
+            >Shared outage · Freeze brewing in seconds 5–8, or for four seconds
+            when switched on mid-run.</span
+          >
+        </button>
+        <button id="batch" aria-pressed="false">
+          ♨ Batch brewing<span
+            >Batching · Each kettle releases two cups every other second. The
+            first batch takes two seconds.</span
+          >
+        </button>
+        <button id="express" aria-pressed="false">
+          ⚡ Express train<span
+            >Deadline · Serve the same 20 passengers in 10 seconds instead of
+            12.</span
+          >
+        </button>
+      </div>
+      <div id="flow">
+        <b>PRODUCERS</b><span id="supply"></span> → <b>QUEUE</b
+        ><span id="depth"></span> → <b>CONSUMERS</b><span id="capacity"></span>
+      </div>
+      <p id="target"></p>
+      <div id="ticket"></div>
+      <section id="lesson">
+        <small>01 &nbsp; / &nbsp; DAY 30 · DESIGN REVIEW</small>
+        <h2>Would you approve this stand for the last train?</h2>
+        <p>
+          For the DevMaxx Design Review challenge, you’re the reviewer. Set a
+          target, find the slowest step and test what happens when something
+          breaks. In the standard run, all 20 passengers must get cocoa in 12
+          seconds. That takes an average of 1.67 cups per second through the
+          <em>whole</em> stand. In an online shop, the same question might be
+          whether every order can be packed before the truck leaves.
+        </p>
+        <div class="steps">
+          <div>
+            <small>01 · PRODUCERS</small>
+            <h3>Kettles brew</h3>
+            <p>
+              Two staffed kettles can make two cups a second. That’s like two
+              checkout servers accepting orders.
+            </p>
+          </div>
+          <div>
+            <small>02 · QUEUE</small>
+            <h3>Mugs wait</h3>
+            <p>
+              Ready mugs are orders waiting to be packed. A growing pile tells
+              you work is arriving faster than it leaves.
+            </p>
+          </div>
+          <div>
+            <small>03 · CONSUMERS</small>
+            <h3>Bears serve</h3>
+            <p>
+              Maple hands out one cup a second. Like a lone packer, she limits
+              how fast work can finish. That’s the bottleneck.
+            </p>
+          </div>
+        </div>
+        <div class="review">
+          <small id="verdictTitle">FIRST REHEARSAL</small>
+          <h3 id="verdict">What will run out first, cocoa or time?</h3>
+          <ol id="changes" hidden></ol>
+          <p id="evidence">
+            Start with two kettles and Maple alone. Watch the idle kettle, then
+            hire Pip. What happens to the number of cups brewed each second?
+          </p>
+          <a href="#stand">Return to the stand ↑</a>
+        </div>
+        <h3>Why can the same average speed miss a deadline?</h3>
+        <p>
+          Try the express train with both kettles and both bears. Then switch on
+          batch brewing. The kettles still make 20 cups in ten seconds, but the
+          first second passes with nothing to serve. The bears can’t recover
+          that lost time. Check the counter when the train leaves.
+        </p>
+        <h3>A second kettle or a flask?</h3>
+        <p>
+          With Pip on duty, you have one token left. A second kettle can keep
+          brewing, but it needs running water. A flask holds 12 cups of hot
+          cocoa made earlier. It works through a freeze, then runs out. That’s a
+          <em>buffer</em> in system design.
+        </p>
+        <p>
+          Maple brews while Pip tops up the order from the flask. When the pipes
+          freeze, Pip fills two mugs one after the other and each bear serves
+          one. On her own, Maple sets her kettle aside, serves from the flask
+          first and returns to brewing when it’s empty.
+        </p>
+        <h3>What if the pipes freeze?</h3>
+        <p>
+          Turn on Snow squall. Both kettles share a water supply, so one frozen
+          pipe stops them both. That’s a shared point of failure. The flask lets
+          you prepare work ahead of time. Its reserve can cover a short outage,
+          but what happens if another train arrives before you refill it?
+        </p>
+      </section>
+      <section id="replay">
+        <small>02 &nbsp; / &nbsp; REPLAY</small>
+        <h2>Follow one second of service</h2>
+        <p>
+          Each second, the stand counts brewed cups and flask pours separately
+          before handing out drinks. Move the slider to check the arithmetic.
+          The numbers come from the same function that drives the train.
+        </p>
+        <div class="review">
+          <label for="second" id="traceTitle"></label>
+          <input type="range" id="second" min="1" max="12" value="1" />
+          <div class="steps" id="numbers"></div>
+          <p id="equation"></p>
+        </div>
+      </section>
+      <div id="code-walkthrough">
+        <div class="cw" data-code-walkthrough="30"></div>
+      </div>
+      <footer><a href="#stand">Try a different design ↑</a></footer>
+    </main>
+  </body>
+</html>

@@ -66,6 +66,7 @@ for(const file of ['', '/', '/index.html', '/app.js', '/offers.css', '/offers.js
 for(const file of ['', '/', '/index.html', '/app.js', '/model.js', '/scene.js', '/floor-controls.js', '/style.css', '/frame.css', '/code.js', '/code.css', '/code.json'])staticPaths.add('/day/16'+file);
 for(const file of ['', '/', '/index.html', '/app.js', '/game.js', '/assets/social-preview-v1.png', '/frame.css', '/code.js', '/code.css', '/code.json', '/scene.js', '/style.css', '/press-start-2p-latin-400-normal.woff2', '/space-grotesk-latin-400-normal.woff2', '/space-grotesk-latin-700-normal.woff2'])staticPaths.add('/day/19'+file);
 export function requestClass(request) {
+  if(request.pathname.startsWith('/day/30/'))return 'static';
   if(request.pathname==='/day/29/api/market')return 'exchange';
   if(request.pathname.startsWith('/day/29/'))return 'static';
   if(request.pathname==='/day/26/api/lodge')return request.method==='POST'?'marketWrite':'marketRead';

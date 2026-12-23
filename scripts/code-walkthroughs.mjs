@@ -2,9 +2,16 @@ import { readFile, writeFile, copyFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { format } from 'prettier';
 const root=resolve(import.meta.dirname,'..');
-const examples={28:'day-28-commons',31:'day-31-midnight',29:'day-29-exchange',26:'day-26-lodge',27:'day-27-live',25:'day-25-blackbox',1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard',8:'day-08-dispatch',9:'day-09-front-row',10:'day-10-river-atlas',11:'day-11-snowflake-factory',12:'day-12-premiere',13:'day-13-night-shift',14:'day-14-web-garden',15:'day-15-christmas-market',16:'day-16-workshop',17:'day-17-commonroom',18:'day-18-folio',19:'day-19-chimney-drop',20:'day-20-pulse',21:'day-21-north-pole',22:'day-22-drive',23:'day-23-store',24:'day-24-tracking'};
+const examples={30:'day-30-cocoa-junction',28:'day-28-commons',31:'day-31-midnight',29:'day-29-exchange',26:'day-26-lodge',27:'day-27-live',25:'day-25-blackbox',1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard',8:'day-08-dispatch',9:'day-09-front-row',10:'day-10-river-atlas',11:'day-11-snowflake-factory',12:'day-12-premiere',13:'day-13-night-shift',14:'day-14-web-garden',15:'day-15-christmas-market',16:'day-16-workshop',17:'day-17-commonroom',18:'day-18-folio',19:'day-19-chimney-drop',20:'day-20-pulse',21:'day-21-north-pole',22:'day-22-drive',23:'day-23-store',24:'day-24-tracking'};
 // Excerpts are extracted from the deployed source, never maintained as parallel implementations.
 const specs={
+30:[
+ ['service','web/app.js','Brew and serve','function service(', 'const tick =','Follow one second from the order queue to the train.','Only staffed kettles brew. The number of bears limits how many mugs can leave the counter.'],
+ ['changes','web/app.js','Change the stand','function applyChanges(', '[...buttons','Apply a new setup between handoffs.','A change cannot take a drink back from a passenger. A live squall starts its own four-second outage.'],
+ ['pour','web/app.js','Pour one mug','function pourPhase(', 'function draw(', 'Split the pouring interval into one turn per mug.','Two stations can work in parallel, but each spout fills just one mug at a time.'],
+ ['commit','web/app.js','Record a second','function commit(', 'function finish(', 'Save the handoffs, reserve and remaining mugs.','Only a completed step changes the totals. Rendering another frame never spends extra cocoa.'],
+ ['clock','web/app.js','Depart on time','function frame(', "$('go').onclick", 'Check the clock, apply changes and decide when to depart.','Pause stops the simulation clock. Service ends when everyone boards or the deadline arrives.']
+],
 31:[
  ['clock','web/time.js','Agree on midnight','export function estimate','export function routeState','The fastest recent round trip anchors a monotonic clock.','A local tick needs no network message. Asymmetric latency still introduces error.'],
  ['sky','lib/sky.js','Keep launches distinct',null,null,'Days 2 and 11 meet in a bounded launch log.','A retry with the same viewer and launch ID counts once within 30 seconds.'],

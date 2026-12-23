@@ -307,7 +307,11 @@
   {
     "day": 30,
     "title": "Design review",
-    "status": "planned"
+    "example": "day-30-cocoa-junction",
+    "summary": "Run the cocoa stand at Cocoa Junction. Can you serve 20 passengers before the train leaves?",
+    "capabilities": ["Throughput", "Buffering", "Failure recovery"],
+    "directAccess": true,
+    "status": "scheduled"
   },
   {
     "day": 31,
