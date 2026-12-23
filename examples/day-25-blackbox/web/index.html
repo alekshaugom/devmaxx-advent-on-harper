@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Who Broke Christmas? • Day 25</title>
+    <meta name="description" content="Replay outages inspired by Visa, Amazon S3 and GitHub. Test how different designs keep payments, orders and inventory on track." />
+    <link rel="canonical" href="https://2026.devmaxx-advent.harperfabric.com/day/25/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Advent on Harper" />
+    <meta property="og:title" content="Who Broke Christmas? · Day 25 · Advent on Harper" />
+    <meta property="og:description" content="Replay outages inspired by Visa, Amazon S3 and GitHub. Test how different designs keep payments, orders and inventory on track." />
+    <meta property="og:url" content="https://2026.devmaxx-advent.harperfabric.com/day/25/" />
+    <meta property="og:image" content="https://2026.devmaxx-advent.harperfabric.com/day/25/social-preview-v1.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1731" />
+    <meta property="og:image:height" content="908" />
+    <meta property="og:image:alt" content="Santa investigates a network outage as a worried elf holds an unplugged cable in front of a server diagram." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Who Broke Christmas? · Day 25 · Advent on Harper" />
+    <meta name="twitter:description" content="Replay outages inspired by Visa, Amazon S3 and GitHub. Test how different designs keep payments, orders and inventory on track." />
+    <meta name="twitter:image" content="https://2026.devmaxx-advent.harperfabric.com/day/25/social-preview-v1.png" />
+    <meta name="twitter:image:alt" content="Santa investigates a network outage as a worried elf holds an unplugged cable in front of a server diagram." />
+    <link rel="stylesheet" href="/day/25/frame.css" />
+    <link rel="stylesheet" href="/day/25/code.css" />
+    <script defer src="/day/25/code.js"></script>
+    <link href="./style.css?v=lab15" rel="stylesheet" />
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="top" aria-label="Main navigation">
+        <div class="brand">
+          Advent on <a href="https://www.harper.fast/">Harper</a>
+        </div>
+        <div class="page-links">
+          <a href="/">Advent hub</a><a href="#logic">Explore the code</a
+          ><a href="https://www.devmaxx.dev/advent/day/25"
+            >DevMax Challenge ↗</a
+          >
+        </div>
+      </nav>
+    </header>
+    <main>
+      <div class="bar intro">
+        <b>Day 25 &nbsp; / &nbsp; Famous outages</b
+        ><a href="/day/23/">← Santa &amp; Co.</a>
+      </div>
+      <h1>Who broke <em>Christmas?</em></h1>
+      <p id="intro">
+        Three real outages. Three fictional experiments at Santa &amp; Co.
+      </p>
+      <nav id="cases" aria-label="Investigations"></nav>
+      <section id="origin" hidden>
+        <div>
+          <b id="source"></b>
+          <p id="incident"></p>
+        </div>
+        <a id="account" target="_blank" rel="noopener">Original report ↗</a>
+      </section>
+      <p id="loading">Loading the incident recordings…</p>
+
+      <section id="desk" hidden>
+        <article>
+          <div class="bar">
+            <b id="phase"></b><strong id="meter"></strong
+            ><span id="clock"></span>
+          </div>
+          <div id="map"></div>
+          <p id="inspect" hidden aria-live="polite"></p>
+          <div class="timeline">
+            <input
+              id="time"
+              type="range"
+              min="0"
+              max="90"
+              aria-label="Recording time"
+            />
+            <div id="jumps" class="bar"></div>
+          </div>
+          <div class="cue">
+            <div id="response">
+              <strong id="change"></strong>
+              <p id="impact"></p>
+            </div>
+            <button id="play" class="primary">▶ Play incident</button>
+          </div>
+        </article>
+      </section>
+      <section id="report" hidden>
+        <div class="bar">
+          <b>Postmortem • full 90-second run</b
+          ><button id="next">Next incident →</button>
+        </div>
+        <h2 id="result"></h2>
+        <div id="table"></div>
+        <p id="lesson"></p>
+        <div id="history"></div>
+      </section>
+      <section id="architecture">
+        <b>How we’d build it on Harper</b>
+        <h3 id="design"></h3>
+        <p id="harper"></p>
+        <p id="operator"></p>
+        <section id="scale" hidden aria-label="Explore payment sharding">
+          <div class="scaleTop">
+            <b>Capacity model • simulated</b>
+            <label
+              >Example
+              <select id="plan">
+                <option value="0">3 nodes · 10 payments/s</option>
+                <option selected value="1">12 nodes · 1,000 payments/s</option>
+                <option value="2">192 nodes · 64,000 payments/s</option>
+              </select></label
+            >
+          </div>
+          <h3 id="fleet"></h3>
+          <div class="keyrow">
+            <strong id="paymentKey"></strong><span id="placement"></span
+            ><button id="samplePayment"></button>
+          </div>
+          <p id="slot"></p>
+          <div id="groups" aria-label="Merchant’s assigned cluster"></div>
+          <div id="grid"></div>
+          <div class="scaleNote">
+            <strong id="load"></strong>
+            <p id="reserve"></p>
+          </div>
+          <div class="scenario">
+            <div aria-live="polite">
+              <strong id="eventTitle"></strong>
+              <p id="eventText"></p>
+            </div>
+            <button id="scaleAction" class="primary"></button>
+          </div>
+          <p class="assume">
+            These are example traffic targets, not measured Harper limits. The
+            averages assume even traffic and count incoming payments only. A
+            busy merchant, replication, locks and retries can change the result.
+          </p>
+          <details>
+            <summary>
+              What Harper handles and what the application decides
+            </summary>
+            <p>
+              <strong>Place the data.</strong> Our router assigns each merchant
+              to one cluster. Within it, Harper’s <code>@sharded</code> payment
+              table maps the payment ID to a shard. Each square represents one
+              node in the selected cluster. “Other” nodes hold other shards.
+              Each example is a separate deployment.
+            </p>
+            <p>
+              <strong>Protect the decision.</strong> All checkout writers must
+              use the same payment ID and acquire the cluster record lock before
+              changing its state. The app records a pending attempt, uses that
+              ID as the processor’s idempotency key and reconciles uncertain
+              results before retrying. A database lock alone can’t guarantee a
+              single external charge.
+            </p>
+            <p>
+              <strong>Coordinate between clusters.</strong> Send payment
+              commands to the assigned cluster. Other clusters can receive
+              status updates and deduplicate them by payment and event ID. If
+              the assigned cluster is unreachable, keep the payment pending.
+              Separate clusters don’t share this record lock.
+            </p>
+            <p>
+              <strong>Size the deployment.</strong> Measure peak payments per
+              second, skew by merchant, replication lag, lock waits and checkout
+              latency with one site offline. A health check should remove a
+              failed route only when an independent path works. A shared
+              processor failure can affect every site.
+            </p>
+            <a
+              href="https://docs.harperdb.io/reference/v5/replication/residency"
+              target="_blank"
+              rel="noopener"
+              >Shard placement ↗</a
+            >
+            ·
+            <a
+              href="https://docs.harperdb.io/reference/v5/replication/overview#cluster-record-locks"
+              target="_blank"
+              rel="noopener"
+              >Cluster record locks ↗</a
+            >
+          </details>
+        </section>
+        <a id="docs" target="_blank" rel="noopener">Harper documentation ↗</a>
+      </section>
+
+      <details id="evidence">
+        <summary>Look closer at this moment</summary>
+        <h2 id="title"></h2>
+        <p id="story"></p>
+        <div id="batch" hidden>
+          <div class="bar">
+            <b id="batchTitle"></b><span>✓ Paid &nbsp; × Failed</span>
+          </div>
+          <div id="tickets"></div>
+          <p id="receipt"></p>
+        </div>
+        <div id="stats"></div>
+        <div id="decision">
+          <strong id="balance"></strong>
+          <div id="reason"></div>
+        </div>
+
+        <div id="proof"></div>
+        <section id="recovery" hidden>
+          <b>After the failure • shopper #2650</b>
+          <h2>What happens to a failed payment?</h2>
+          <p>
+            At 15 seconds, checkout #2650 fails before any money moves. The
+            shopper sees “Payment failed. You haven’t been charged.” The cart
+            stays open. No package goes to the workshop.
+          </p>
+          <p id="follow"></p>
+          <button id="retry">
+            Simulate this shopper trying again after recovery
+          </button>
+          <p id="retryResult" role="status"></p>
+          <details>
+            <summary>
+              What if the bank charged them but the reply got lost?
+            </summary>
+            <p>
+              That’s a different failure. The store needs to check the original
+              payment status. Retrying with the same payment key lets a
+              processor that supports idempotency return an existing receipt
+              without charging twice.
+              <a href="/day/15/">Explore Santa’s Bank ↗</a>
+            </p>
+          </details>
+        </section>
+      </details>
+      <details id="controls">
+        <summary>Experiment with other designs</summary>
+        <div class="bar player">
+          <button id="step" hidden>Next second →</button
+          ><button id="reset">Rewind</button
+          ><button id="speed" aria-label="Playback speed">2×</button>
+        </div>
+        <h3 id="settingsTitle">Test a different design</h3>
+        <div id="settings"></div>
+        <div id="guide" hidden>
+          <b>Why use a heartbeat?</b>
+          <p>
+            A ping is cheap and spots a server that goes offline. It can miss a
+            broken payment service on a machine that still replies.
+          </p>
+          <button id="contrast"></button>
+        </div>
+        <p id="hint"></p>
+        <button id="run" class="primary">Replay from start</button>
+        <button id="original">Restore original</button>
+        <p id="outcome"></p>
+      </details>
+      <details id="logic">
+        <summary>Explore the code</summary>
+        <b>Engineering decisions • executable JavaScript</b>
+        <h2 id="codeTitle"></h2>
+        <p id="why"></p>
+        <div class="compare">
+          <div>
+            <b>Original settings</b>
+            <pre id="before"></pre>
+          </div>
+          <div>
+            <b>Your settings</b>
+            <pre id="after"></pre>
+          </div>
+        </div>
+        <pre id="policyCode"></pre>
+        <p id="readout"></p>
+        <a href="#code-walkthrough">How the demo works ↓</a>
+      </details>
+      <footer>
+        Simulated failures and inventory • No wallet changes<br />Harper stores
+        the recorded checkout workload. Your browser simulates each design.<br /><a
+          href="/day/15/"
+          >Santa’s Bank</a
+        >
+        · <a href="/day/21/">Workshop</a> · <a href="/day/24/">Tracking</a>
+      </footer>
+      <details>
+        <summary>How the demo works</summary>
+        <section id="code-walkthrough" data-code-walkthrough="25"></section>
+        <p>
+          Brand icons adapted from
+          <a href="https://fontawesome.com/">Font Awesome Free 5.6</a> under
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+        </p>
+      </details>
+    </main>
+    <script type="module" src="./app.js?v=lab15"></script>
+  </body>
+</html>

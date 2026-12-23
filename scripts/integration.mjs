@@ -12,7 +12,11 @@ const manifest = JSON.parse(await readFile(new URL('../hub/days.json', import.me
 const expected = calendarDays(manifest);
 for (const day of days) {
   assert.equal(day.status, expected[day.day-1].status);
-  if (day.opensAt && !day.preview) {
+  if (manifest[day.day - 1].directAccess === true) {
+    const page = await req('/day/' + day.day + '/');
+    assert.equal(page.status, 200);
+    assert.match(await page.text(), /day\/20\/presence.js/);
+  } else if (day.opensAt && !day.preview) {
     for (const path of [`/day/${day.day}/`, `/day/${day.day}/app.js`]) {
       const locked = await req(path);
       assert.equal(locked.status,404,path);
@@ -20,6 +24,17 @@ for (const day of days) {
     }
   }
   assert.equal(day.href, day.status === 'published' || day.preview === true ? `/day/${day.day}/` : null);
+}
+if (manifest[24].directAccess) {
+  const { readRecordings } = await import('../examples/day-25-blackbox/web/cases.js');
+  const recordings = await req('/day/25/api/recordings');
+  assert.equal(recordings.status, 200);
+  readRecordings(await recordings.json());
+  for (const file of ['scale.js', 'app.js', 'social-preview-v1.png']) {
+    const asset = await req('/day/25/' + file);
+    assert.equal(asset.status, 200, file);
+    assert.ok((await asset.arrayBuffer()).byteLength);
+  }
 }
 for (const day of days.filter(day => day.preview === true)) assert.equal((await req(day.href)).status,200);
 for (const path of ['/day/1/', '/day/1/style.css', '/day/1/app.js', '/assets/harper-white.svg', '/assets/harper-black.svg']) assert.equal((await req(path)).status,200);

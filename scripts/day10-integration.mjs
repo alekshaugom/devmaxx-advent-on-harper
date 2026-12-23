@@ -6,13 +6,31 @@ if (!/^http:\/\/(localhost|127\.0\.0\.1):10426$/.test(base))
   throw Error(
     "Run the pilot verification on this project’s isolated local instance.",
   );
-async function search(body) {
+// Direct local runs need the same import readiness gate as CI.
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+execFileSync(process.execPath, [
+  fileURLToPath(new URL("./day10-wait-ready.mjs", import.meta.url)), base,
+], { stdio: "inherit" });
+async function search(body, retried = false) {
   const r = await fetch(base + "/day/10/api/search", {
     method: "POST",
+    signal: AbortSignal.timeout(15000),
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
-  const data = await r.json();
+  const raw = await r.text();
+  // Concurrent local runs share a minute quota. Retry a read once, only
+  // when the server provides an explicit, bounded delay.
+  const delay = Number(r.headers.get("retry-after"));
+  if (!retried && r.status === 429 && delay > 0 && delay <= 60) {
+    console.log("River search rate limited. Retrying in " + delay + " seconds.");
+    await new Promise(resolve => setTimeout(resolve, delay * 1000));
+    return search(body, true);
+  }
+  assert.ok(r.ok || r.status === 400, "River search HTTP " + r.status + " " + raw.slice(0, 300));
+  const data = JSON.parse(raw);
+  if (r.ok) assert.ok(Array.isArray(data.items), "Missing river search items: " + raw.slice(0, 300));
   return { status: r.status, data };
 }
 // Single-field UI, scoped map permission, and grouped native-search pagination.
@@ -23,7 +41,9 @@ assert.match(
 );
 assert.match(documentResponse.headers.get("content-security-policy"), /img-src[^;]+https:\/\/tile\.openstreetmap\.org/);
 for (const asset of ["endpoint-map.js", "vendor/leaflet/leaflet.js", "vendor/leaflet/leaflet.css"]) {
-  assert.equal((await fetch(base + "/day/10/" + asset)).status, 200, asset);
+  const response = await fetch(base + "/day/10/" + asset);
+  assert.equal(response.status, 200, asset);
+  await response.arrayBuffer();
 }
 const documentHtml = await documentResponse.text();
 assert.ok(!documentHtml.includes('id="country-query"'));
@@ -34,7 +54,11 @@ assert.ok(
   !otherDay.headers.get("content-security-policy").includes("frame-src"),
 );
 assert.ok(!otherDay.headers.get("content-security-policy").includes("tile.openstreetmap.org"));
-const rio = (await search({ q: "Rio Grande", group: true })).data;
+await otherDay.arrayBuffer();
+const firstSearch = await search({ q: "Rio Grande", group: true });
+assert.equal(firstSearch.status, 200, JSON.stringify(firstSearch.data).slice(0, 300));
+const rio = firstSearch.data;
+assert.ok(rio.items.length, "Rio Grande returned no matches");
 assert.equal(rio.items[0].id, "3532104");
 assert.equal(rio.items[0].displayName, "Rio Grande / Río Bravo");
 assert.ok(rio.items.some((r) => r.id !== "3532104" && /Grande/.test(r.name)));

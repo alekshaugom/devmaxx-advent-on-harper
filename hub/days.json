@@ -262,7 +262,11 @@
   {
     "day": 25,
     "title": "Famous outages",
-    "status": "planned"
+    "example": "day-25-blackbox",
+    "directAccess": true,
+    "summary": "Who broke Christmas? Replay three outages inspired by Visa, Amazon S3 and GitHub, then test a different design.",
+    "capabilities": ["Payment failover", "Capacity safeguards", "Replication"],
+    "status": "scheduled"
   },
   {
     "day": 26,

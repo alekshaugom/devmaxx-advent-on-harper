@@ -2,9 +2,15 @@ import { readFile, writeFile, copyFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { format } from 'prettier';
 const root=resolve(import.meta.dirname,'..');
-const examples={1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard',8:'day-08-dispatch',9:'day-09-front-row',10:'day-10-river-atlas',11:'day-11-snowflake-factory',12:'day-12-premiere',13:'day-13-night-shift',14:'day-14-web-garden',15:'day-15-christmas-market',16:'day-16-workshop',17:'day-17-commonroom',18:'day-18-folio',19:'day-19-chimney-drop',20:'day-20-pulse',21:'day-21-north-pole',22:'day-22-drive',23:'day-23-store',24:'day-24-tracking'};
+const examples={25:'day-25-blackbox',1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard',8:'day-08-dispatch',9:'day-09-front-row',10:'day-10-river-atlas',11:'day-11-snowflake-factory',12:'day-12-premiere',13:'day-13-night-shift',14:'day-14-web-garden',15:'day-15-christmas-market',16:'day-16-workshop',17:'day-17-commonroom',18:'day-18-folio',19:'day-19-chimney-drop',20:'day-20-pulse',21:'day-21-north-pole',22:'day-22-drive',23:'day-23-store',24:'day-24-tracking'};
 // Excerpts are extracted from the deployed source, never maintained as parallel implementations.
 const specs={
+25:[
+ ['payment','web/cases.js','Detect failed purchases','export function routePayment','export function lanesAfterChange','Compare device health with successful purchases.','A backup only helps if traffic reaches it.'],
+ ['capacity','web/cases.js','Protect capacity','export function lanesAfterChange','export function acceptSale','Check the size of a maintenance request before taking lanes offline.','A single change can affect every waiting shopper.'],
+ ['stock','web/cases.js','Authorize a sale','export function acceptSale','export function simulate','Decide who can sell the final unit when replication stops.','Local stock can be stale even when both shops are online.'],
+ ['store','resources.js','Load the workload',null,null,'Harper stores fictional checkout attempts. The browser replays them under each policy.','The simulation never changes a customer wallet.']
+],
 23:[
  ['checkout','resources.js','Accept an order',null,null,'Use the browser wallet to check out. Record how long payment took once the transaction succeeds.','A timing error cannot undo a completed order.'],
  ['retry','../day-15-christmas-market/lib/commerce.js','Prevent duplicate charges','export async function checkout','const locked','Compare the contents of the bag with the receipt already saved for this key.','Retrying the same checkout returns its original receipt. A different bag needs a new key.'],

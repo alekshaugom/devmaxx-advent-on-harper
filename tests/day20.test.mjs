@@ -329,3 +329,14 @@ test("Drive records user actions without polling or staging noise", () => {
   for (const action of ["list","read","need","stage","unknown"])
     assert.equal(classify("/day/22/api/sync","POST",action),undefined);
 });
+
+test("Pulse tracks checkout and incident reads without reporting polling or simulations", () => {
+  for (const n of [23, 24, 25])
+    assert.deepEqual(classify('/day/' + n + '/', 'GET'), [n, 'Open page']);
+  assert.deepEqual(classify('/day/23/api/checkout', 'POST'), [23, 'Submit checkout']);
+  assert.deepEqual(classify('/day/25/api/recordings', 'GET'), [25, 'Load incident recordings']);
+  assert.equal(classify('/day/24/api/parcels', 'POST'), undefined);
+  assert.equal(classify('/day/25/api/recordings', 'POST'), undefined);
+  assert.equal(classify('/day/25/scale.js', 'GET'), undefined);
+  assert.equal(classify('/day/25/api/recordings', 'HEAD'), undefined);
+});

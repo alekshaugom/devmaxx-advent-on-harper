@@ -32,6 +32,7 @@ const routes = new Map(
     "8/start": "Start delivery",
     "8/action": "Delivery action",
     "9/action": "Ticket action",
+    "23/checkout": "Submit checkout",
     "10/search": "Search rivers",
     "11/generate": "Generate IDs",
     "12/booth/publish": "Publish clip",
@@ -103,6 +104,8 @@ export function classify(path, method, action, sourceDay) {
     ((day === 16 && /^(?:live|sandbox)\/(?:index\.html)?$/.test(tail)) || /^(?:(?:booth|premiere)\/)?(?:index\.html)?$/.test(tail))
   )
     return [day, "Open page"];
+  if (method === "GET" && day === 25 && tail === "api/recordings")
+    return [25, "Load incident recordings"];
   if (day === 21 && method === "POST" && tail === "api/command") {
     const label = actions.get("21/" + action);
     return label ? [sourceDay === "16" ? 16 : 21, label] : undefined;

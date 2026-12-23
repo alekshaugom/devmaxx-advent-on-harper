@@ -16,7 +16,7 @@ export function includedDay(day, preview = false) {
 }
 
 export function calendarDays(days, includeDrafts = false, now = Date.now()) {
-  return days.map(({ example, unlisted, releaseOnDeploy, ...day }) => {
+  return days.map(({ example, unlisted, releaseOnDeploy, directAccess, ...day }) => {
     const ready = ["scheduled", "published"].includes(day.status);
     const live = ready && now >= opensAt({ day: day.day, releaseOnDeploy });
     const preview = includeDrafts && !live && !unlisted && Boolean(example);
@@ -34,7 +34,11 @@ export function releaseSchedule(days, preview = false, clock = Date.now) {
   const routes = new Map(
     days
       .filter((day) => includedDay(day, preview))
-      .map((day) => [day.day, opensAt(day)]),
+      // Scheduled builds can accept direct links before their calendar tile opens.
+      .map((day) => [
+        day.day,
+        day.status === "scheduled" && day.directAccess === true ? 0 : opensAt(day),
+      ]),
   );
   return {
     snapshot() {

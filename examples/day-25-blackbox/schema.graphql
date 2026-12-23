@@ -1,0 +1,4 @@
+type ChristmasRecording @table(database: "advent_day25") {
+  id: ID @primaryKey
+  payload: String
+}
