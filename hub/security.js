@@ -62,7 +62,7 @@ for (const file of ['', '/', '/index.html']) staticPaths.add('/day/12/premiere' 
 for (const file of ['', '/', '/index.html', '/booth.css', '/booth.js', '/prompts.js', '/draft.js', '/availability.js']) staticPaths.add('/day/12/booth' + file);
 for(const file of ['', '/', '/index.html', '/app.js', '/style.css', '/frame.css', '/code.css', '/code.js', '/code.json', '/vendor/maplibre-gl.mjs', '/vendor/maplibre-gl-shared.mjs', '/vendor/maplibre-gl-worker.mjs', '/vendor/maplibre-gl.css', '/vendor/LICENSE.txt'])staticPaths.add('/day/13'+file);
 for(const file of ['', '/', '/index.html', '/app.js', '/style.css', '/graph3d.js', '/frame.css', '/theme.css', '/code.css', '/code.js', '/code.json'])staticPaths.add('/day/14'+file);
-for(const file of ['', '/', '/index.html', '/app.js', '/style.css', '/frame.css', '/code.js', '/code.css', '/code.json'])staticPaths.add('/day/15'+file);
+for(const file of ['', '/', '/index.html', '/app.js', '/offers.css', '/offers.js', '/style.css', '/frame.css', '/code.js', '/code.css', '/code.json'])staticPaths.add('/day/15'+file);
 for(const file of ['', '/', '/index.html', '/app.js', '/model.js', '/scene.js', '/floor-controls.js', '/style.css', '/frame.css', '/code.js', '/code.css', '/code.json'])staticPaths.add('/day/16'+file);
 for(const file of ['', '/', '/index.html', '/app.js', '/game.js', '/assets/social-preview-v1.png', '/frame.css', '/code.js', '/code.css', '/code.json', '/scene.js', '/style.css', '/press-start-2p-latin-400-normal.woff2', '/space-grotesk-latin-400-normal.woff2', '/space-grotesk-latin-700-normal.woff2'])staticPaths.add('/day/19'+file);
 export function requestClass(request) {

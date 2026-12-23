@@ -1,0 +1,651 @@
+.bank-home {
+  color-scheme: light;
+  --paper: #f8f6ef;
+  --card: #fffefa;
+  --text: #153d34;
+  --sub: #53665e;
+  --line: #dcded2;
+  --red: #a63236;
+  --green: #104b3d;
+  --gold: #ffda95;
+  --serif: Georgia, "Times New Roman", serif;
+  font:
+    15px/1.45 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  background: var(--paper);
+  color: var(--text);
+  h1,
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+  h1,
+  h2,
+  h3,
+  .bank-brand,
+  #balance.amount {
+    font-family: var(--serif);
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    line-height: 1.12;
+  }
+  h2 {
+    font-size: 35px;
+  }
+  h3 {
+    font-size: 25px;
+  }
+  button,
+  a {
+    cursor: pointer;
+    color: inherit;
+    border: 0;
+    background: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    padding: 0;
+  }
+  button:focus-visible,
+  a:focus-visible {
+    outline: 3px solid #ed9a32;
+    outline-offset: 3px;
+  }
+  button:hover,
+  a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .icon {
+    width: 18px;
+    height: 18px;
+    flex: none;
+  }
+  .row,
+  nav,
+  .bank-brand,
+  .offer-label,
+  .kicker,
+  .rate,
+  .ledger span,
+  .filters {
+    display: flex;
+    align-items: center;
+  }
+  .row,
+  .rate {
+    justify-content: space-between;
+  }
+  .wrap {
+    max-width: 1224px;
+    margin: auto;
+    padding-inline: 42px;
+  }
+  .bank-header {
+    background: #103d32;
+    color: #fffaeb;
+  }
+  .bank-header .row {
+    min-height: 84px;
+    gap: 14px;
+  }
+  .coin {
+    width: 40px;
+    margin-right: 11px;
+  }
+  .bank-brand {
+    font-size: 32px;
+    white-space: nowrap;
+  }
+  .bank-brand em {
+    margin-left: 7px;
+    color: var(--gold);
+  }
+  nav {
+    gap: 30px;
+    font-size: 14px;
+  }
+  nav .icon {
+    color: var(--gold);
+  }
+  .saved b {
+    background: #ffffff20;
+    border-radius: 30px;
+    padding: 2px 7px;
+    font-size: 12px;
+  }
+  .overview {
+    padding-top: 28px;
+  }
+  .banner {
+    display: grid;
+    grid-template-columns: 1.75fr 1fr;
+    gap: 20px;
+  }
+  .wallet,
+  .goal,
+  .recent,
+  .offer {
+    border-radius: 19px;
+    overflow: hidden;
+    position: relative;
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+  .wallet {
+    background: linear-gradient(100deg, #104737, #245d4d);
+    color: white;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    padding: 30px 36px;
+    border: 0;
+  }
+  .wallet:after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      #103f34 0%,
+      #103f34dc 26%,
+      transparent 75%
+    );
+    z-index: -1;
+  }
+  .land {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 108%;
+    min-width: 690px;
+    z-index: -2;
+  }
+  .kicker,
+  .offer-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.7px;
+    gap: 7px;
+    font-weight: 700;
+  }
+  .wallet .kicker {
+    color: var(--gold);
+  }
+  #balance.amount {
+    font-size: 65px;
+    line-height: 1;
+    margin: 12px 0 21px;
+    font-variant-numeric: lining-nums;
+  }
+  #balance small {
+    font: 500 24px system-ui;
+    color: #f8d698;
+    letter-spacing: 0;
+  }
+  .wallet a,
+  .goal button,
+  .recent a {
+    font-size: 14px;
+  }
+  .goal {
+    padding: 24px 28px;
+    background: #f4e7cf;
+    border: 1px solid #ead8b9;
+  }
+  .goal .kicker,
+  .goal button {
+    color: #923538;
+  }
+  .goal h2 {
+    font-size: 28px;
+    margin: 11px 0 13px;
+  }
+  .goal .row > button {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    font-size: 13px;
+  }
+  .progress {
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .bar {
+    height: 8px;
+    border-radius: 10px;
+    background: #1e3d301c;
+    margin: 8px 0 18px;
+    overflow: hidden;
+  }
+  .bar i {
+    height: 100%;
+    display: block;
+    background: #a83736;
+    border-radius: 10px;
+  }
+  .shelf {
+    margin-top: 34px;
+  }
+  .shelf-head {
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .filters {
+    gap: 5px;
+  }
+  .filters button {
+    padding: 8px 18px;
+    border-radius: 34px;
+    color: var(--sub);
+    font-size: 14px;
+  }
+  .filters button[aria-pressed="true"] {
+    background: var(--green);
+    color: #fff;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 21px;
+  }
+  .offer {
+    box-shadow: 0 3px 6px #33271408;
+    transition:
+      box-shadow 0.16s,
+      transform 0.16s;
+  }
+  .offer:hover {
+    box-shadow: 0 6px 20px #33271418;
+    transform: translateY(-2px);
+  }
+  .art {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 2.32;
+    background: #254035;
+    isolation: isolate;
+  }
+  .art img {
+    position: absolute;
+    width: 159%;
+    max-width: none;
+    right: -4.7%;
+    top: 50%;
+    transform: translateY(-57%);
+    pointer-events: none;
+  }
+  .copy {
+    padding: 18px 21px 15px;
+  }
+  .offer h3 {
+    margin: 8px 0 7px;
+  }
+  .offer h3 a {
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+  }
+  .offer h3 a:after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .mark {
+    position: absolute;
+    right: 14px;
+    top: 14px;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    color: #183f34;
+    background: var(--card);
+    box-shadow: 0 2px 6px #17161122;
+  }
+  .mark[aria-pressed="true"] {
+    background: #ffda92;
+  }
+  .mark:hover {
+    background: #ffe8b9;
+  }
+  .offer-label {
+    letter-spacing: 1.2px;
+    gap: 4px;
+    color: var(--red);
+  }
+  .offer-label svg {
+    width: 14px;
+    height: 14px;
+  }
+  .earn .offer-label,
+  .plus {
+    color: #097250;
+  }
+  .invest .offer-label {
+    color: #4854a3;
+  }
+  .copy p,
+  .sheet-copy p {
+    font-size: 14px;
+    color: var(--sub);
+    line-height: 1.52;
+  }
+  .copy p {
+    min-height: 3.04em;
+  }
+  .rate {
+    font-size: 14px;
+    font-weight: 700;
+    border-top: 1px solid var(--line);
+    padding-top: 13px;
+    margin-top: 15px;
+  }
+  .recent {
+    margin-top: 28px;
+    padding: 25px 28px;
+  }
+  .ledger .row {
+    padding: 14px 0;
+    font-size: 14px;
+    border-bottom: 1px solid var(--line);
+    gap: 10px;
+  }
+  .ledger span {
+    gap: 8px;
+  }
+  .ledger .row:last-child {
+    border-bottom: 0;
+  }
+  .ledger b {
+    white-space: nowrap;
+  }
+  .recent .ledger {
+    margin-top: 12px;
+  }
+  dialog {
+    width: min(94vw, 490px);
+    max-height: 90dvh;
+    border: 0;
+    border-radius: 20px;
+    background: var(--card);
+    color: var(--text);
+    padding: 0;
+    box-shadow: 0 24px 90px #020f2080;
+  }
+  dialog::backdrop {
+    background: #041b23a6;
+    backdrop-filter: blur(5px);
+  }
+  .close-sheet {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    font-size: 24px;
+    position: absolute;
+    right: 14px;
+    top: 14px;
+    z-index: 2;
+  }
+  .sheet-copy {
+    padding: 28px;
+  }
+  .sheet-copy h2 {
+    margin: 0 24px 14px 0;
+    font-size: 30px;
+  }
+  .sheet-copy p {
+    margin-bottom: 18px;
+    font-size: 15px;
+  }
+  .menu {
+    display: flex;
+    justify-content: space-between;
+    text-align: left;
+    padding: 16px 0;
+    border-top: 1px solid var(--line);
+    width: 100%;
+    font-size: 15px;
+  }
+  .menu small {
+    margin-top: 4px;
+  }
+  @media (max-width: 1060px) {
+    .shelf-head {
+      align-items: start;
+      flex-wrap: wrap;
+    }
+    #balance.amount {
+      font-size: 54px;
+    }
+    .banner {
+      grid-template-columns: 1.3fr 1fr;
+    }
+    .wallet {
+      padding: 26px;
+    }
+    .goal {
+      padding: 21px;
+    }
+    .wrap {
+      padding-inline: 24px;
+    }
+    .grid {
+      gap: 15px;
+    }
+    .copy {
+      padding: 15px;
+    }
+    .copy p {
+      min-height: 4.56em;
+    }
+    .copy h3 {
+      font-size: 22px;
+    }
+    .wallet .land {
+      right: -93px;
+    }
+  }
+  @media (max-width: 840px) {
+    .bank-brand {
+      font-size: 27px;
+    }
+    .coin {
+      width: 32px;
+    }
+    nav {
+      gap: 15px;
+      font-size: 13px;
+    }
+    .grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .banner {
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    #balance.amount {
+      font-size: 46px;
+    }
+    h2 {
+      font-size: 29px;
+    }
+  }
+  @media (max-width: 640px) {
+    .bank-brand {
+      width: 100%;
+    }
+    .bank-header .row {
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-block: 14px;
+    }
+    nav {
+      width: 100%;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    nav .icon {
+      width: 15px;
+    }
+    nav button {
+      gap: 5px;
+    }
+    .wrap {
+      padding-inline: 16px;
+    }
+    .overview {
+      padding-top: 16px;
+    }
+    .banner {
+      grid-template-columns: 1fr;
+    }
+    .wallet {
+      min-height: 164px;
+      padding: 19px 22px;
+    }
+    #balance.amount {
+      font-size: 48px;
+      margin: 10px 0 14px;
+    }
+    .wallet .land {
+      min-width: 550px;
+      right: -66px;
+    }
+    .goal {
+      padding: 16px 20px;
+    }
+    .goal h2 {
+      font-size: 23px;
+      margin: 8px 0;
+    }
+    .goal .bar {
+      margin-bottom: 10px;
+    }
+    .shelf {
+      margin-top: 23px;
+    }
+    .shelf-head {
+      gap: 11px;
+      margin-bottom: 14px;
+    }
+    .filters {
+      width: 100%;
+      justify-content: space-between;
+      gap: 1px;
+      background: #1738310b;
+      border-radius: 34px;
+    }
+    .filters button {
+      flex: 1;
+      padding: 8px 12px;
+    }
+    .grid {
+      grid-template-columns: 1fr;
+    }
+    .copy p {
+      min-height: 0;
+    }
+    .recent,
+    .sheet-copy {
+      padding: 20px;
+    }
+    .recent h2 {
+      font-size: 21px;
+    }
+    .recent a,
+    .ledger .row {
+      font-size: 13px;
+    }
+  }
+
+  .overview {
+    padding-bottom: 38px;
+  }
+  .coin {
+    height: auto;
+    box-shadow: none;
+    border: 0;
+    background: none;
+  }
+  .bank-brand em {
+    font-style: italic;
+  }
+  #balance.amount {
+    font-family: var(--serif);
+    line-height: 1;
+    font-weight: 500;
+    letter-spacing: -0.04em;
+  }
+  .wallet,
+  .goal {
+    min-width: 0;
+  }
+  .wallet > div {
+    min-width: 0;
+  }
+  .recent h2 {
+    font-size: clamp(21px, 3vw, 25px);
+  }
+  #recent-rows {
+    overflow-wrap: anywhere;
+  }
+  .recent .row {
+    gap: 10px;
+  }
+  .recent a {
+    white-space: nowrap;
+  }
+  .offer .art img {
+    transform: translateY(-55%);
+  }
+  .offer .art.d28 img {
+    transform: translateY(-58%);
+  }
+  .mark[aria-pressed="true"] svg {
+    fill: currentColor;
+  }
+  .menu small {
+    display: block;
+    font-size: 13px;
+    color: var(--sub);
+    font-weight: 400;
+  }
+  .menu[aria-pressed="true"] {
+    color: var(--red);
+  }
+  .menu[aria-pressed="true"] strong:before {
+    content: "✓ ";
+  }
+  .menu {
+    white-space: nowrap;
+  }
+  .menu span {
+    white-space: normal;
+  }
+  [hidden] {
+    display: none;
+  }
+  #error {
+    background: #fff1ef;
+    color: #932424;
+  }
+}
+.bank-tools {
+  padding: 18px 0;
+}
+.bank-tools .metrics {
+  border: 0;
+  margin: 0;
+}
+.bank-tools #latestCredit {
+  margin: 12px 0 0;
+  color: #ffe2a1;
+}

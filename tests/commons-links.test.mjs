@@ -14,11 +14,11 @@ test("Bank and Chimney Drop offer Commons before its calendar tile opens", async
   assert.equal(schedule.snapshot().calendar[27].href, null);
   assert.ok(schedule.allows("/day/28/"));
   for (const [day, selector] of [
-    ["15-christmas-market", "actions"],
+    ["15-christmas-market", "shelf"],
     ["19-chimney-drop", "places"],
   ]) {
     const page = await read("examples/day-" + day + "/web/index.html");
-    const spend = page.split('class="' + selector + '"')[1].split("</div>")[0];
+    const spend = page.split('class="' + selector + '"')[1].split("</section>")[0];
     const link = spend.match(/<a [^>]*href="\/day\/28\/".*?<\/a>/s)?.[0];
     assert.match(link, /North Pole Commons/);
     assert.doesNotMatch(link.split(">")[0], /\bhidden\b/);

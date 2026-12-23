@@ -1,3 +1,4 @@
+import { setupOffers } from "./offers.js?v=1";
 function showCredit(w) {
   const el = document.getElementById("latestCredit");
   if (!el) return;
@@ -173,10 +174,11 @@ function render(data) {
   if (data.revision !== ledgerRevision) {
     ledgerRevision = data.revision;
     const rows=data.statement??[...data.ledger].reverse().map(j=>{
-      const labels={exchange:"Exchange · prior net balance",commons:"North Pole Commons",lodge:"North Pole Lodge",lodgeRefund:"Lodge refund",game:"Chimney Drop earnings",welcome:"Santa’s welcome gift",purchased:"Gift purchased",refunded:"Gift returned"}
+      const labels={village:"North Pole Live",exchange:"Exchange · prior net balance",commons:"North Pole Commons",lodge:"North Pole Lodge",lodgeRefund:"Lodge refund",game:"Chimney Drop earnings",welcome:"Santa’s welcome gift",purchased:"Gift purchased",refunded:"Gift returned"}
       return {at:j.at,stock:j.kind==="exchange",label:labels[j.kind]||"Payment",delta:j.entries.find(e=>e.account==="wallet").delta}
     })
     statementRows = rows.slice(0,64);
+    updateOffers(data,statementRows);
     showStatement();
     if (view === "owned") void loadPositions();
   }
@@ -364,6 +366,7 @@ async function start() {
       '<p class="loading">Reload to reconnect to Santa’s Bank.</p>';
   }
 }
+const updateOffers = setupOffers({money,esc,toast,switchView});
 savePending();
 controls();
 if (navigator.locks) navigator.locks.request("santa-wallet", start);

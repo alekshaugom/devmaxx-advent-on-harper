@@ -6,7 +6,7 @@
     <title>Santa’s Bank · Payments · Day 15</title>
     <meta
       name="description"
-      content="Check your balance, review purchases and refunds, and test six payment challenges."
+      content="Earn and spend Santa Bucks, track a wish, review transactions and try six payment challenges."
     />
     <link rel="canonical" href="https://2026.devmaxx-advent.harperfabric.com/day/15/" />
     <meta property="og:type" content="website" />
@@ -25,9 +25,10 @@
     <meta name="twitter:image" content="https://2026.devmaxx-advent.harperfabric.com/day/15/assets/social-preview-v2.jpg" />
     <meta name="twitter:image:alt" content="Mrs. Claus guards the receipts at a snowy Christmas Market, with gifts, Santa Bucks, and a golden sleigh." />
     <link rel="stylesheet" href="/day/15/frame.css" />
-    <link rel="stylesheet" href="/day/15/style.css?v=bank29f" />
+    <link rel="stylesheet" href="/day/15/style.css?v=offers1" />
     <link rel="stylesheet" href="/day/15/code.css" />
-    <script type="module" src="/day/15/app.js?v=bank29f"></script>
+    <link rel="stylesheet" href="/day/15/offers.css?v=1" />
+    <script type="module" src="/day/15/app.js?v=offers1"></script>
     <script type="module" src="/day/15/code.js"></script>
   </head>
   <body>
@@ -48,17 +49,85 @@
         </div>
       </nav>
     </header>
-    <main>
-<section class="bank">
-<div><p class="eyebrow">DAY 15 &nbsp; / &nbsp; PAYMENTS</p>
-<h1>Santa’s <em>Bank</em></h1>
-<p class="subtitle">Earn Santa Bucks in Chimney Drop. Spend them on gifts or build in North Pole Commons from 1 SB.</p>
-<div class="actions"><a id="exchangeLink" href="/day/29/#portfolio">My portfolio ↗</a><a id="shop" href="/day/23/">Spend at Santa &amp; Co. →</a><a href="/day/28/">Build in North Pole Commons →</a><a href="/day/19/">Earn Santa Bucks ↗</a></div></div>
-<div class="pass"><small>✦ &nbsp; NORTH POLE &nbsp; / &nbsp; SAVINGS</small>
-<p>Available balance</p><strong id="balance" aria-live="polite">— SB</strong>
-<p id="latestCredit" hidden></p><div class="metrics"><div>Lifetime earnings<b id="earned">—</b></div><div>Net spent<b id="spent">—</b></div></div></div>
-</section>
-<p id="error" role="alert" hidden></p>
+
+<div class="bank-home">
+ <div class="bank-header"><div class="wrap row">
+ <h1 class="bank-brand"><svg class="coin" aria-hidden="true" viewBox="0 0 54 54"><circle cx="27" cy="27" r="26" fill="#f3c777"/><circle cx="27" cy="27" r="21.5" stroke="#805327" fill="none"/><path fill="#164c3e" d="m27 8 8 11h-4l7 8h-5l8 10H13l8-10h-5l7-8h-4zM25 37h4v5h-4z"/></svg>Santa’s <em>Bank</em></h1>
+ <nav aria-label="Wallet">
+ <a href="#books" data-view="personal"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0m9-5v5l3 2"/></svg>Activity</a>
+ <button id="account-menu"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m2 8 10-5 10 5H2Zm3 3v6m5-6v6m4-6v6m5-6v6M2 21h20"/></svg>My account</button>
+ <button class="saved" id="saved-menu"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4Z"/></svg>Saved <b>0</b></button>
+ </nav></div></div>
+ <div class="wrap overview">
+ <div class="banner">
+ <section class="wallet" aria-label="Santa Bucks">
+ <div>
+ <div class="kicker">Available balance</div>
+ <div id="balance" class="amount" aria-live="polite">— <small>SB</small></div>
+ <a href="#books" data-view="personal">View transactions <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+ </div></section>
+ <section class="goal" aria-label="Savings goal">
+ <div class="row"><span class="kicker"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 3 6.5 7 .8-5.2 5 1.3 7-6.1-3.4-6.1 3.4 1.3-7-5.2-5 7-.8Z"/></svg> My wish</span><button id="change-wish" disabled>Change</button></div>
+ <h2 id="wish-name">Midnight express</h2>
+ <div class="progress"><div class="row"><b id="wish-cost">Checking wallet…</b><span id="remaining"></span></div>
+ <div class="bar"><i></i></div></div>
+ <button id="wish-plan" disabled><span>See how to get there</span> <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button></section>
+ </div>
+ <p id="error" role="alert" hidden></p>
+ <section class="recent"><div class="row"><h2>Recent activity</h2><a href="#books" data-view="personal">View all <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
+ <div class="ledger" id="recent-rows">Loading activity…</div></section>
+ <section class="shelf" id="explore">
+ <div class="row shelf-head"><h2>Explore the North Pole</h2>
+ <div class="filters" role="group" aria-label="Filter destinations">
+ <button data-filter="All" aria-pressed="true">All</button><button data-filter="Earn" aria-pressed="false">Earn</button><button data-filter="Spend" aria-pressed="false">Spend</button><button data-filter="Invest" aria-pressed="false">Invest</button></div></div>
+ <div class="grid">
+ <article data-day="19" data-type="Earn" class="offer earn">
+  <div class="art d19"><img src="/day/19/assets/social-preview-v2.jpg" loading="lazy" alt=""></div>
+  <div class="copy"><div class="offer-label"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18"/></svg>Earn</div>
+  <h3><a href="/day/19/">Chimney Drop</a></h3>
+  <p>Drop gifts down chimneys. Keep your streak going to earn more.</p><div class="rate">1 SB per 100 points <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></div></div>
+  <button class="mark" aria-pressed="false" aria-label="Save Chimney Drop"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4Z"/></svg></button>
+ </article><article data-day="27" data-type="Earn" class="offer earn">
+  <div class="art d27"><img src="/day/27/social-preview-v1.jpg" loading="lazy" alt=""></div>
+  <div class="copy"><div class="offer-label"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18"/></svg>Earn</div>
+  <h3><a href="/day/27/">North Pole Live</a></h3>
+  <p>Toss an elf, start a blizzard or light up the village.</p><div class="rate">2 SB per qualifying action <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></div></div>
+  <button class="mark" aria-pressed="false" aria-label="Save North Pole Live"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4Z"/></svg></button>
+ </article><article data-day="28" data-type="Spend" class="offer spend">
+  <div class="art d28"><img src="/day/28/social-preview-v1.jpg" loading="lazy" alt=""></div>
+  <div class="copy"><div class="offer-label"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16l1 13H3L4 8Zm4 1V6a4 4 0 0 1 8 0v3"/></svg>Spend</div>
+  <h3><a href="/day/28/">North Pole Commons</a></h3>
+  <p>Lay a path, plant a pine or build a cabin in the shared village.</p><div class="rate">Build from 1 SB <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></div></div>
+  <button class="mark" aria-pressed="false" aria-label="Save North Pole Commons"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4Z"/></svg></button>
+ </article><article data-day="23" data-type="Spend" class="offer spend">
+  <div class="art d23"><img src="/day/23/social-preview-v2.jpg" loading="lazy" alt=""></div>
+  <div class="copy"><div class="offer-label"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16l1 13H3L4 8Zm4 1V6a4 4 0 0 1 8 0v3"/></svg>Spend</div>
+  <h3><a id="shop" href="/day/23/">Santa &amp; Co.</a></h3>
+  <p>Pick out a gingerbread townhouse or a pocket reindeer.</p><div class="rate">Gifts from 12 SB <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></div></div>
+  <button class="mark" aria-pressed="false" aria-label="Save Santa &amp; Co."><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4Z"/></svg></button>
+ </article><article data-day="26" data-type="Spend" class="offer spend">
+  <div class="art d26"><img src="/day/26/social-preview-v1.jpg" loading="lazy" alt=""></div>
+  <div class="copy"><div class="offer-label"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16l1 13H3L4 8Zm4 1V6a4 4 0 0 1 8 0v3"/></svg>Spend</div>
+  <h3><a href="/day/26/">North Pole Lodge</a></h3>
+  <p>Check into Elf Economy or splurge on the Aurora Suite.</p><div class="rate">From 15 SB a night <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></div></div>
+  <button class="mark" aria-pressed="false" aria-label="Save North Pole Lodge"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4Z"/></svg></button>
+ </article><article data-day="29" data-type="Invest" class="offer invest">
+  <div class="art d29"><img src="/day/29/social-preview-v1.jpg" loading="lazy" alt=""></div>
+  <div class="copy"><div class="offer-label"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l7-7 4 4 7-9M15 5h6v6"/></svg>Invest</div>
+  <h3><a href="/day/29/">Stock Exchange</a></h3>
+  <p>Trade shares and see how your portfolio is doing.</p><div class="rate">6 holiday stocks <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></div></div>
+  <button class="mark" aria-pressed="false" aria-label="Save Stock Exchange"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4Z"/></svg></button>
+ </article>
+ </div></section>
+ </div>
+ <dialog id="bank-dialog" aria-labelledby="sheet-title"><form method="dialog"><button aria-label="Close" class="close-sheet">×</button></form>
+ <div class="sheet-copy"><h2 id="sheet-title"></h2><div id="sheet"></div></div></dialog>
+</div>
+<main>
+ <div class="bank-tools">
+ <div class="metrics"><div>Lifetime earnings<b id="earned">—</b></div><div>Net spent<b id="spent">—</b></div></div>
+ <p id="latestCredit" hidden></p>
+ </div>
 <nav aria-label="Bank sections" class="jump"><a href="#books">Transactions</a><a href="#sack">Purchases <span id="sack-count">0</span></a><a href="#mischief">Payment challenges</a><a href="/day/24/" id="track">Track packages ↗</a></nav>
       <section id="books" class="books">
         <div class="section-top">
