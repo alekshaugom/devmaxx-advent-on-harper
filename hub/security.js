@@ -44,6 +44,8 @@ export async function boundedBody(body, maxBytes=8192, timeoutMs=5000) {
   } finally {clearTimeout(timer);}
 }
 const staticPaths = new Set(['/', '/day/1', '/day/1/', '/assets/social-preview-v1.png', '/hub.css', '/hub.js', '/days.json', '/assets/harper-white.svg', '/assets/harper-black.svg', '/day/1/style.css', '/day/1/app.js', '/day/1/assets/harper-white.svg', '/day/2', '/day/2/', '/day/2/style.css', '/day/2/app.js', '/day/3', '/day/3/', '/day/3/style.css', '/day/3/app.js']);
+staticPaths.add('/assets/social-preview-v2.jpg');
+for (let day = 1; day <= 21; day++) staticPaths.add(`/day/${day}/assets/social-preview-v2.jpg`);
 for(const file of ['', '/', '/style.css','/app.js','/input.js'])staticPaths.add('/day/4'+file);
 for(const day of [1,2,3,4,5,6,7,8,9,10,11])for(const file of ['code.js','code.css','code.json','assets/social-preview-v1.png'])staticPaths.add(`/day/${day}/${file}`);
 staticPaths.add('/day/9/booklet.js');

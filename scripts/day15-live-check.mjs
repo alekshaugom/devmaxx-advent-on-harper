@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID, createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 const hosts = ['2026.devmaxx-advent.harperfabric.com', '1ir-us-central1-a-1.2026.devmaxx-advent.harperfabric.com', '4hw-us-west4-a-1.2026.devmaxx-advent.harperfabric.com'];
-const expected = createHash('sha256').update(await readFile(new URL('../examples/day-15-christmas-market/web/assets/social-preview-v1.png', import.meta.url))).digest('hex');
+const expected = createHash('sha256').update(await readFile(new URL('../examples/day-15-christmas-market/web/assets/social-preview-v2.jpg', import.meta.url))).digest('hex');
 const pause = () => new Promise(resolve => setTimeout(resolve, 1000));
 async function request(host, path, body, cookie) {
   for (let attempt=0; attempt<5; attempt++) {
@@ -14,8 +14,8 @@ async function request(host, path, body, cookie) {
 }
 for (const host of hosts) {
   const html=await(await request(host,'')).text();
-  assert.match(html,/Christmas Market/);assert.match(html,/property="og:image"/);assert.match(html,/day\/15\/assets\/social-preview-v1.png/);
-  const image=await request(host,'assets/social-preview-v1.png');assert.match(image.headers.get('content-type'),/image\/png/);
+  assert.match(html,/Christmas Market/);assert.match(html,/property="og:image"/);assert.match(html,/day\/15\/assets\/social-preview-v2.jpg/);
+  const image=await request(host,'assets/social-preview-v2.jpg');assert.match(image.headers.get('content-type'),/image\/jpeg/);
   assert.equal(createHash('sha256').update(Buffer.from(await image.arrayBuffer())).digest('hex'),expected);
   const days=await(await fetch(`https://${host}/days.json`)).json();assert.equal(days.find(d=>d.day===15)?.status,'published');
 }

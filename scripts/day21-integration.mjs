@@ -46,7 +46,7 @@ console.log(
 for (const day of [16, 21]) {
   const page = await (await fetch(base + "/day/" + day + "/")).text();
   assert(page.includes("/day/20/presence.js"));
-  assert(page.includes("/day/" + day + "/assets/social-preview-v1.png"));
+  assert(page.includes("/day/" + day + "/assets/social-preview-v2.jpg"));
   await call("/day/20/api/presence", {
     day,
     tab: crypto.randomUUID().replaceAll("-", ""),
