@@ -40,7 +40,7 @@ try {
   const preview = new URL($('meta[property="og:image"]').attr("content"));
   assert.equal(
     preview.href,
-    "https://2026.devmaxx-advent.harperfabric.com/day/19/assets/social-preview-v1.png",
+    "https://2026.devmaxx-advent.harperfabric.com/day/19/assets/social-preview-v2.jpg",
   );
   assert.equal($('meta[name="twitter:image"]').attr("content"), preview.href);
   assert.equal(
@@ -49,16 +49,18 @@ try {
   );
   const image = await fetch(base + preview.pathname);
   assert.equal(image.status, 200);
-  assert.match(image.headers.get("content-type"), /^image\/png/);
-  const png = Buffer.from(await image.arrayBuffer());
-  assert.equal(
-    png.readUInt32BE(16),
-    Number($('meta[property="og:image:width"]').attr("content")),
-  );
-  assert.equal(
-    png.readUInt32BE(20),
-    Number($('meta[property="og:image:height"]').attr("content")),
-  );
+  assert.match(image.headers.get("content-type"), /^image\/jpeg/);
+  const jpeg = Buffer.from(await image.arrayBuffer());
+  assert.ok(jpeg.length < 200_000);
+  assert.equal(jpeg.readUInt16BE(0), 0xffd8);
+  // Walk JPEG segments to the baseline or progressive start-of-frame marker.
+  let offset = 2;
+  while (![0xffc0, 0xffc2].includes(jpeg.readUInt16BE(offset))) {
+    assert.equal(jpeg[offset], 0xff);
+    offset += 2 + jpeg.readUInt16BE(offset + 2);
+  }
+  assert.equal(jpeg.readUInt16BE(offset + 7), Number($('meta[property="og:image:width"]').attr("content")));
+  assert.equal(jpeg.readUInt16BE(offset + 5), Number($('meta[property="og:image:height"]').attr("content")));
   const code = await (await fetch(base + "/day/19/code.json")).json();
   assert.equal(code.day, 19);
   assert.ok(code.sections.some((s) => s.code.includes("Board.subscribe")));
