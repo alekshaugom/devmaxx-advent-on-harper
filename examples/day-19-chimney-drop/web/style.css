@@ -731,3 +731,128 @@ kbd {
     width: 100%;
   }
 }
+
+/* The wallet stays visible during play. Shopping returns after the round. */
+.purse {
+  background: linear-gradient(110deg, #1b3151, #152642);
+  border-top: 1px solid #465880;
+  padding: 18px 20px;
+  container-type: inline-size;
+}
+.cashline,
+.places a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cashline {
+  flex-wrap: wrap;
+}
+.cashline svg,
+.places svg {
+  flex: none;
+}
+.deposit {
+  display: grid;
+  gap: 3px;
+  flex: 1;
+}
+#funds {
+  font: bold 21px/1.2 Space;
+  color: var(--gold);
+  letter-spacing: -0.4px;
+}
+#earnings,
+#projected,
+#bagGoal {
+  font: 14px/1.35 Space;
+  color: #d2e0f8;
+}
+#projected:empty,
+#bagGoal:empty,
+.purse [hidden],
+.inFlight #spending,
+.inFlight .bankLink {
+  display: none;
+}
+.purse a {
+  font: bold 14px Space;
+  text-decoration: none;
+  color: #fff7df;
+}
+.purse .bankLink {
+  color: var(--mint);
+  padding: 8px 0;
+}
+.bankLink:hover {
+  text-decoration: underline;
+}
+#spending {
+  margin-top: 15px;
+  padding-top: 15px;
+  border-top: 1px solid #ffffff20;
+}
+.spendHeading {
+  font: bold 12px Space;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: #c6d7ef;
+  margin-right: 12px;
+}
+.places {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.places a {
+  background: #101f3a;
+  border: 1px solid #405a82;
+  border-radius: 10px;
+  padding: 12px;
+  gap: 9px;
+  align-items: flex-start;
+}
+.places a:hover,
+.places a:focus-visible {
+  border-color: var(--mint);
+  background: #203c59;
+}
+.places svg {
+  width: 29px;
+  margin-top: 2px;
+}
+.places small {
+  display: block;
+  font: 13px/1.4 Space;
+  color: #b8cae6;
+  margin-top: 4px;
+}
+@container (max-width:550px) {
+  .places {
+    grid-template-columns: 1fr;
+  }
+  .places a {
+    align-items: center;
+    padding: 9px;
+  }
+  .places span {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .places small {
+    margin: 0;
+  }
+}
+@container (max-width:360px) {
+  .purse .bankLink {
+    padding: 0 0 0 48px;
+  }
+  .places span {
+    display: block;
+  }
+}

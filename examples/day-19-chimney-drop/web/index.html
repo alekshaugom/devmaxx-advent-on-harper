@@ -22,10 +22,10 @@
     <meta name="twitter:image" content="https://2026.devmaxx-advent.harperfabric.com/day/19/assets/social-preview-v2.jpg" />
     <meta name="twitter:image:alt" content="Day 19 of Advent on Harper. Santa drops a red gift into a snowy chimney beneath a full moon. Chimney Drop. Live leaderboard. Drop gifts. Climb the ranks." />
     <link rel="stylesheet" href="/day/19/frame.css" />
-    <link rel="stylesheet" href="/day/19/style.css" />
+    <link rel="stylesheet" href="/day/19/style.css?v=spend28" />
     <link rel="stylesheet" href="/day/19/code.css" />
     <script type="module" src="/day/19/code.js"></script>
-    <script type="module" src="/day/19/app.js?v=spend3"></script>
+    <script type="module" src="/day/19/app.js?v=spend28"></script>
   </head>
   <body>
     <a class="skip-link" href="#game">Skip to the game</a>
@@ -158,6 +158,57 @@
               ><button id="go">Play now</button>
             </form>
             <div id="message" role="status"></div>
+            <section class="purse" aria-label="Santa Bucks">
+              <div class="cashline">
+                <svg width="36" height="36" aria-hidden="true" viewBox="0 0 20 20" shape-rendering="crispEdges">
+                  <path fill="#e89530" d="M6 1h8v2h3v3h2v9h-2v2h-3v2H6v-2H3v-2H1V6h2V3h3z"/>
+                  <path fill="#ffdb66" d="M6 1h8v2h3v3h2v6h-2v3h-3v2H6v-2H3v-3H1V6h2V3h3z"/>
+                  <path fill="#cf7029" d="M7 4h7v2H8v2h6v6h-4v1H8v-1H6v-2h6v-2H6V4z"/>
+                  <path fill="#fff6bd" d="M3 5h2v4H3zm2-2h4v2H5z"/>
+                </svg>
+                <div class="deposit" role="status">
+                  <strong id="funds">Opening wallet…</strong>
+                  <span id="earnings">100 points = 1 Santa Buck</span>
+                  <span id="projected"></span>
+                </div>
+                <a class="bankLink" href="/day/15/">See it in the bank ↗</a>
+              </div>
+              <div id="spending">
+                <strong class="spendHeading">Ways to spend</strong>
+                <span id="bagGoal"></span>
+                <div class="places">
+                  <a data-day="23" href="/day/23/">
+                    <svg aria-hidden="true" viewBox="0 0 32 28" shape-rendering="crispEdges">
+                      <path fill="#e65862" d="M4 11h24v16H4zM2 7h28v6H2z"/><path fill="#ae334a" d="M4 13h24v2H4z"/>
+                      <path fill="#ffcf60" d="M14 6h4v21h-4zM6 2h7v2H8v3H6zm7 2h2v3h-2zm4 0h2v3h-2zm2-2h7v5h-2V4h-5z"/>
+                      <path fill="#ff9196" d="M2 7h12v2H2zm4 9h2v8H6z"/>
+                    </svg>
+                    <span><b id="shopTitle">Santa &amp; Co.</b><small>Gifts from 12 SB</small></span>
+                  </a>
+                  <a data-day="26" href="/day/26/">
+                    <svg aria-hidden="true" viewBox="0 0 32 28" shape-rendering="crispEdges">
+                      <path fill="#d28a4d" d="M4 12h24v15H4zM21 2h4v9h-4z"/><path fill="#a84a39" d="M3 14L16 2l13 12zM12 18h8v9h-8z"/>
+                      <path fill="#d9f0ff" d="M1 13h3v-3h3V7h3V4h3V1h6v3h3v3h3v3h3v3h3v3h-5v-3h-3v-3h-4V7h-6v3H9v3H6v3H1zM1 26h30v2H1z"/>
+                      <path fill="#ffdb78" d="M6 18h4v5H6zm16 0h4v5h-4zM14 10h4v4h-4z"/>
+                    </svg>
+                    <span><b>North Pole Lodge</b><small>Stays from 15 SB/night</small></span>
+                  </a>
+                  <a data-day="29" href="/day/29/">
+                    <svg aria-hidden="true" viewBox="0 0 32 28"><path fill="#48c398" d="M2 25V15h6v10zm10 0V9h6v16zm10 0V3h6v22z"/></svg>
+                    <span><b>Stock Exchange</b><small>Trade shares</small></span>
+                  </a>
+                  <a data-day="28" href="/day/28/">
+                    <svg aria-hidden="true" viewBox="0 0 32 28" shape-rendering="crispEdges">
+                      <path fill="#c47c4c" d="M10 19h4v8h-4zm13 2h3v6h-3z"/>
+                      <path fill="#48c398" d="M10 1h4v4h3v4h3v3h-3v3h3v3h3v4H1v-4h3v-3h3v-3H4V9h3V5h3z"/>
+                      <path fill="#269575" d="M22 8h4v4h2v3h2v3h-2v2h3v4H18v-4h2v-2h-2v-3h2v-3h2z"/>
+                      <path fill="#dbf3ff" d="M10 1h4v4h3v3h-4V6h-2v2H7V5h3zm12 7h4v4h2v2h-4v-2h-4zm-19 18h28v2H3z"/>
+                    </svg>
+                    <span><b>North Pole Commons</b><small>Build from 1 SB</small></span>
+                  </a>
+                </div>
+              </div>
+            </section>
           </section>
         </div>
         <section class="board">

@@ -289,14 +289,15 @@ async function sync(run) {
     if (run.finished) go.disabled = false;
   }
 }
-const earnings = document.createElement("p");
-earnings.style.cssText =
-  "font:600 14px/1.5 system-ui;color:#fff3d1;background:#182c48;padding:12px 14px;border:1px solid #577691;border-radius:10px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:8px 0";
-earnings.setAttribute("aria-live", "polite");
-const target = Number(new URLSearchParams(location.search).get("goal"));
+const earnings = $("#earnings");
+const goalParam = Number(new URLSearchParams(location.search).get("goal"));
+const target = Number.isSafeInteger(goalParam) && goalParam > 0 ? goalParam : 0;
 let baseline,
   confirmedTotal = 0;
-$("#message").after(earnings);
+if (target) {
+  $(".places [data-day='23']").href = "/day/23/#bag";
+  $("#shopTitle").textContent = "Back to your bag";
+}
 async function wallet(award) {
   try {
     const r = await fetch("/day/15/api/join", {
@@ -312,30 +313,22 @@ async function wallet(award) {
       Number.isSafeInteger(target) && target > 0
         ? Math.max(0, target - (w.balance - baseline))
         : 0;
-    const left = document.createElement("span");
-    left.textContent =
+    earnings.textContent =
       award !== undefined
         ? "+" + (award / 100).toFixed(2) + " SB earned"
         : "100 points = 1 Santa Buck";
-    left.style.color = "#ffda83";
-    const balance = document.createElement("strong");
-    balance.textContent = "Wallet · " + (w.balance / 100).toFixed(2) + " SB";
-    const link = document.createElement("a");
-    link.href = target ? "/day/23/#bag" : "/day/23/";
-    link.textContent = target ? "Back to bag →" : "Spend at Santa & Co. →";
-    const bank = document.createElement("a");
-    bank.href = "/day/15/";
-    bank.textContent = "View bank";
-    bank.style.color = "#fff3d1";
+    $("#funds").textContent = (w.balance / 100).toFixed(2) + " Santa Bucks";
+    $("#projected").textContent = "";
+    $(".purse").classList.remove("inFlight");
     const credit = w.ledger.find((j) => j.kind === "game");
     const added = (credit?.amount || 0) - confirmedTotal;
     confirmedTotal = credit?.amount || 0;
     if (award > 0 && added < award) {
-      left.textContent =
+      earnings.textContent =
         "Score saved · wallet credit unconfirmed. Check your bank.";
     }
     if (award > 0 && credit && added >= award) {
-      left.textContent =
+      earnings.textContent =
         award.toLocaleString("en-US") +
         " points · +" +
         (award / 100).toFixed(2) +
@@ -351,23 +344,20 @@ async function wallet(award) {
         );
       } catch {}
     }
-    link.style.cssText = "color:#92ffdf;margin-left:auto";
-    const projected = document.createElement("span");
-    projected.id = "projected";
-    earnings.replaceChildren(left, balance, bank, link, projected);
-    if (target > 0) {
-      const note = document.createElement("span");
-      note.textContent = goal
+    $("#bagGoal").textContent = target
+      ? goal
         ? goal.toLocaleString("en-US") + " more points to cover your bag"
-        : "Your bag is covered!";
-      note.style.flexBasis = "100%";
-      earnings.append(note);
-    }
+        : "Your bag is covered!"
+      : "";
   } catch {
-    earnings.textContent =
-      "Wallet unavailable. Open Santa’s Bank to check your balance.";
+    $(".purse").classList.remove("inFlight");
+    $("#funds").textContent = "Wallet unavailable";
+    earnings.textContent = "Check your balance in Santa’s Bank.";
   }
 }
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted && !round) void wallet();
+});
 const ready = navigator.locks
   ? navigator.locks.request("santa-wallet", () => wallet())
   : wallet();
@@ -386,8 +376,8 @@ async function start() {
       localStorage.chimneyName = name.value;
       localStorage.chimneyId = mine;
     } catch {}
-    earnings.querySelectorAll("a").forEach((a) => (a.hidden = true));
-    earnings.firstChild.textContent = "Finish the round to bank these points.";
+    $(".purse").classList.add("inFlight");
+    earnings.textContent = "Finish the round to bank these points.";
     round = {
       start: data.start,
       clock: performance.now(),
@@ -430,7 +420,7 @@ function end(save = true) {
   round.finished = true;
   go.disabled = true;
   if (save) {
-    earnings.firstChild.textContent = "Confirming wallet credit…";
+    earnings.textContent = "Confirming wallet credit…";
     sync(round);
   } else void wallet();
   round = null;
