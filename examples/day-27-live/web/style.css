@@ -467,3 +467,23 @@ canvas {
   color: var(--mint);
   text-underline-offset: 3px;
 }
+
+#places {
+  display: flex;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+  gap: 6px 12px;
+  margin-top: 4px;
+}
+#places a {
+  color: #fff6ff;
+  text-decoration: none;
+  font-size: 13px;
+  padding: 5px 8px;
+  background: #ffffff12;
+  border-radius: 6px;
+}
+#places a:hover, #places a:focus-visible {
+  background: #ffffff26;
+  text-decoration: underline;
+}

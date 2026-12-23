@@ -222,7 +222,7 @@ import {
 import { trackedWallet } from "../examples/day-15-christmas-market/lib/statement.js";
 import { redeem } from "../examples/day-15-christmas-market/lib/commerce.js";
 
-test("ten village secrets settle once each alongside Chimney Drop", async () => {
+test("unlimited repeat earnings keep a bounded journal alongside Chimney Drop", async () => {
   const batches = [];
   const row = {
     payload: JSON.stringify(newWallet(1)),
@@ -239,7 +239,7 @@ test("ten village secrets settle once each alongside Chimney Drop", async () => 
     ),
   };
   const action = (command) => discover(store, audit, "player", command);
-  assert.equal(await action("dance"), undefined);
+  assert.equal(await action("hello"), undefined);
   for (const cmd of [
     "throw 1",
     "throw 2",
@@ -253,16 +253,31 @@ test("ten village secrets settle once each alongside Chimney Drop", async () => 
     "drop",
   ]) {
     assert.equal((await action(cmd)).points, 200);
-    assert.equal((await action(cmd)).points, 0);
+    assert.equal((await action(cmd)).points, 200);
   }
-  assert.equal((await action("window 2")).total, 2000);
-  assert.equal((await action("throw 3 55 89 10 -20")).points, 0);
-  assert.equal(batches.length, 10);
+  for (const cmd of [
+    "dance",
+    "blizzard",
+    "boost",
+    "left",
+    "right",
+    "blackout",
+    "chaos",
+    "fireworks",
+    "repair",
+  ])
+    assert.equal((await action(cmd)).points, 200);
+  for (let i = 0; i < 100; i++)
+    assert.equal((await action("window 2")).points, 200);
+  assert.equal((await action("throw 3 55 89 10 -20")).total, 26000);
+  assert.equal(batches.length, 130);
+  assert.ok(batches.every((b) => b.delta === 200));
   assert.equal(batches[0].label, "North Pole Live · Air mail #1");
   await redeem(store, "player", { get: () => ({ payload: "155" }) });
   const wallet = JSON.parse(row.payload);
-  assert.equal(wallet.balance, 12155);
-  assert.equal(wallet.statement.length, 12);
+  assert.equal(wallet.balance, 36155);
+  assert.equal(wallet.statement.length, 64);
+  assert.equal(wallet.ledger.length, 3);
   assert.ok(audit(wallet).giftsMatch);
-  assert.equal((await action("shake")).points, 0);
+  assert.equal((await action("shake")).total, 26200);
 });

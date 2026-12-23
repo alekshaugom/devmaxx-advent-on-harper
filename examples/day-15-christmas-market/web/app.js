@@ -4,7 +4,7 @@ function showCredit(w) {
   const entry = w.ledger?.findLast((j) => j.kind === "game" || j.kind === "village");
   if (entry?.kind === "village") {
     el.hidden = false;
-    el.textContent = "North Pole Live · " + entry.name + " · +" + money(entry.amount) + " SB";
+    el.textContent = "North Pole Live · " + entry.name + " · +" + money(entry.lastCredit ?? entry.amount) + " SB";
     return;
   }
   let points = entry?.lastCredit;
