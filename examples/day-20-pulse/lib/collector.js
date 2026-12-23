@@ -52,6 +52,7 @@ export function observe(request, action, status, elapsed, peerHost) {
   if (
     !region ||
     request.headers.get("x-advent-relay") === "1" ||
+    request.headers.get("x-commons-relay") === "1" ||
     request.headers.get("x-village-relay") === "1" ||
     request.headers.get("x-drive-relay") === "1" ||
     request.headers.get("x-folio-relay") === "1"

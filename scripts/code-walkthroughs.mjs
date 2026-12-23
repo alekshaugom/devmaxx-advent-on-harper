@@ -2,7 +2,7 @@ import { readFile, writeFile, copyFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { format } from 'prettier';
 const root=resolve(import.meta.dirname,'..');
-const examples={29:'day-29-exchange',26:'day-26-lodge',27:'day-27-live',25:'day-25-blackbox',1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard',8:'day-08-dispatch',9:'day-09-front-row',10:'day-10-river-atlas',11:'day-11-snowflake-factory',12:'day-12-premiere',13:'day-13-night-shift',14:'day-14-web-garden',15:'day-15-christmas-market',16:'day-16-workshop',17:'day-17-commonroom',18:'day-18-folio',19:'day-19-chimney-drop',20:'day-20-pulse',21:'day-21-north-pole',22:'day-22-drive',23:'day-23-store',24:'day-24-tracking'};
+const examples={28:'day-28-commons',29:'day-29-exchange',26:'day-26-lodge',27:'day-27-live',25:'day-25-blackbox',1:'day-01-url-shortener',2:'day-02-rate-limiter',3:'day-03-caching',4:'day-04-papertrail',5:'day-05-launch-lab',6:'day-06-commonroom',7:'day-07-switchboard',8:'day-08-dispatch',9:'day-09-front-row',10:'day-10-river-atlas',11:'day-11-snowflake-factory',12:'day-12-premiere',13:'day-13-night-shift',14:'day-14-web-garden',15:'day-15-christmas-market',16:'day-16-workshop',17:'day-17-commonroom',18:'day-18-folio',19:'day-19-chimney-drop',20:'day-20-pulse',21:'day-21-north-pole',22:'day-22-drive',23:'day-23-store',24:'day-24-tracking'};
 // Excerpts are extracted from the deployed source, never maintained as parallel implementations.
 const specs={
 29:[
@@ -15,6 +15,11 @@ const specs={
  ['cash','lib/settle.js','Read the bank entry','export function postCash','const parse =','New bids reserve Santa Bucks. A fill paid from that reserve has no second debit.','A sale credits the wallet. Canceling an open bid returns the unused reserve to the same wallet.'],
  ['write','lib/settle.js','Settle with Santa’s Bank','const row = await Exchange.lock',null,'Lock the book and bank wallets in the same transaction.','A resting buy holds cash outside the spendable balance. A sale credits the seller directly.'],
  ['prices','lib/prices.js','Cache daily closes','export async function prices',null,'One request obtains six closing prices.','Keep the previous complete date if the feed is unavailable.']
+],
+28:[
+ ['tools','lib/mcp.js','Give the agent a limited tool set','const definitions','export async function rpc','Only the preview tool can write a proposal. The wallet key stays in the browser.','The server maps each name to a fixed action. An agent cannot insert an approval or a reward command.'],
+ ['tiles','lib/town.js','Price the footprint','export function quote','function status','Count source and destination tiles, including moves by an agent.','The server derives prices from the catalog and checks both personal and shared limits.'],
+ ['save','resources.js','Commit on one Harper node','async function execute','async function respond','The village and its latest receipt share a row. A payment updates the shared wallet in the same transaction.','The owner serializes writes with a node lock. Each approval rechecks the village version.'],
 ],
 26:[
  ['record','resources.js','One lodge record','const key =','async post(','Every browser asks Harper for the same lodge-v1 record. The server reads the visitor’s wallet separately and returns a view tailored to that visitor.','The guest map, front desk, housekeeping queue and management charts all start with the same room inventory.'],

@@ -25,6 +25,9 @@ for (const day of days) {
   }
   assert.equal(day.href, day.status === 'published' || day.preview === true ? `/day/${day.day}/` : null);
 }
+if (base === 'http://localhost:10426' && manifest[27].directAccess) {
+  await (await import('./day28-integration.mjs')).verifyCommons(req);
+}
 if (base === 'http://localhost:10426' && manifest[25].directAccess) {
   await import('./day26-integration.mjs');
 }

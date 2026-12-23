@@ -289,7 +289,11 @@
   {
     "day": 28,
     "title": "Serving an AI app",
-    "status": "planned"
+    "example": "day-28-commons",
+    "summary": "Build North Pole Commons together. Design a neighborhood with your AI, spend Santa Bucks and watch elves explore your streets.",
+    "capabilities": ["MCP tools", "Shared editing", "Spending limits"],
+    "directAccess": true,
+    "status": "scheduled"
   },
   {
     "day": 29,

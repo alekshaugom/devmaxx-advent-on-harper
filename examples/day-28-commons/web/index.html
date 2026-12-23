@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>North Pole Commons · Day 28 · Advent on Harper</title>
+    <meta name="description" content="What should we build? Design a snowy village together, spend Santa Bucks and watch elves explore your streets." />
+    <link rel="canonical" href="https://2026.devmaxx-advent.harperfabric.com/day/28/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Advent on Harper" />
+    <meta property="og:title" content="North Pole Commons · Day 28 · Advent on Harper" />
+    <meta property="og:description" content="What should we build? Design a snowy village together, spend Santa Bucks and watch elves explore your streets." />
+    <meta property="og:url" content="https://2026.devmaxx-advent.harperfabric.com/day/28/" />
+    <meta property="og:image" content="https://2026.devmaxx-advent.harperfabric.com/day/28/social-preview-v1.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1735" />
+    <meta property="og:image:height" content="906" />
+    <meta property="og:image:alt" content="Santa and an elf place a tiny cottage in a snowy model village." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="North Pole Commons · Day 28 · Advent on Harper" />
+    <meta name="twitter:description" content="What should we build? Design a snowy village together, spend Santa Bucks and watch elves explore your streets." />
+    <meta name="twitter:image" content="https://2026.devmaxx-advent.harperfabric.com/day/28/social-preview-v1.jpg" />
+    <meta name="twitter:image:alt" content="Santa and an elf place a tiny cottage in a snowy model village." />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header>
+      <a href="/" aria-label="Advent calendar">←</a>
+      <div>
+        <small>ADVENT ON HARPER &nbsp; / &nbsp; DAY 28</small>
+        <h1>North Pole Commons</h1>
+      </div>
+      <div class="right">
+        <button id="bank"><i>✦</i> <b id="balance">—</b></button
+        ><button id="surprise">Surprise me</button
+        ><button id="connect" class="mint">✧ Design with AI</button>
+      </div>
+    </header>
+    <main>
+      <canvas
+        id="world"
+        aria-label="North Pole Commons. Drag to pan, tap to inspect or place a building."
+      ></canvas>
+      <div id="live">Connecting…</div>
+      <div class="zoom">
+        <button id="plus" aria-label="Zoom in">+</button
+        ><button id="reset" aria-label="Center village">⌖</button
+        ><button id="minus" aria-label="Zoom out">−</button>
+      </div>
+      <div id="tip" hidden></div>
+    </main>
+    <footer>
+      <div id="allowance"></div>
+      <nav>
+        <button id="build">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 10L12 3L21 10V21H3ZM9 21V13H15V21" /></svg
+          >Build
+        </button>
+        <button id="history">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 10A9 9 0 1 1 4 17M3 4V10H9M12 7V13L16 15" /></svg
+          >History
+        </button>
+        <button id="about">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 11V17M12 7V8" /></svg
+          >Guide
+        </button>
+      </nav>
+      <div id="notice" role="status"></div>
+    </footer>
+    <dialog id="panel">
+      <button id="close" aria-label="Close">×</button>
+      <div id="content"></div>
+    </dialog>
+    <div id="toast" hidden role="alert"></div>
+  </body>
+</html>

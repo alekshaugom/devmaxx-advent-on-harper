@@ -52,6 +52,23 @@ const routes = new Map(
 );
 const actions = new Map(
   Object.entries({
+    "28/api/town/preview": "Preview construction",
+    "28/api/town/commit": "Build in Commons",
+    "28/api/town/cancel": "Discard construction",
+    "28/api/town/replay": "View village history",
+    "28/api/town/pair": "Pair village assistant",
+    "28/api/town/revoke": "Disconnect village assistant",
+    "28/mcp/initialize": "Connect MCP",
+    "28/mcp/tools/list": "List village tools",
+    "28/mcp/get_design_guide": "Read design guide",
+    "28/mcp/get_building_catalog": "Browse building catalog",
+    "28/mcp/get_earning_options": "Check earning options",
+    "28/mcp/inspect_village": "Inspect village",
+    "28/mcp/get_wallet": "Check village balance",
+    "28/mcp/find_buildable_area": "Find building space",
+    "28/mcp/get_village_history": "Read village history",
+    "28/mcp/quote_construction": "Quote construction",
+    "28/mcp/preview_construction": "Preview MCP design",
     "26/hold": "Hold room",
     "26/pay": "Confirm stay",
     "26/cancel": "Cancel booking",
@@ -117,6 +134,10 @@ export function classify(path, method, action, sourceDay) {
   if (day === 21 && method === "POST" && tail === "api/command") {
     const label = actions.get("21/" + action);
     return label ? [sourceDay === "16" ? 16 : 21, label] : undefined;
+  }
+  if (day === 28 && method === "POST" && (tail === "api/town" || tail === "mcp")) {
+    const label = actions.get("28/" + tail + "/" + action);
+    return label ? [28, label] : undefined;
   }
   if (method !== "POST" || !tail.startsWith("api/") || action === "heartbeat")
     return;
