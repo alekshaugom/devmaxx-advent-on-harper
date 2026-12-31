@@ -1,9 +1,11 @@
 import { primary, secondary, ownsSessions } from "./session-owner.js";
 
 const paths =
-  /^\/day\/(?:2\/api\/(?:session|configure|request|state)|7\/api\/(?:start|pair|action|(?:state|events)\/(?:customer|support))|8\/api\/(?:start|action|(?:state|events)\/[a-f0-9]{24}))$/;
+  /^\/day\/(?:2\/api\/(?:session|configure|request|state)|6\/api\/(?:state|join|post|comment|like|follow|reshare|delete|live|events|thread\/[a-zA-Z0-9_-]+|photo\/(?:tree|table|walk))|7\/api\/(?:start|pair|action|(?:state|events)\/(?:customer|support))|8\/api\/(?:start|action|(?:state|events)\/[a-f0-9]{24}))$/;
 export const sessionPath = (path) => paths.test(path);
 export function sessionMessage(path) {
+  if (path.startsWith("/day/6/"))
+    return "Commonroom is temporarily unavailable. Please try again in a moment.";
   if (path.startsWith("/day/7/"))
     return "Chat is temporarily unavailable. Please try again in a moment.";
   if (path.startsWith("/day/8/"))
@@ -34,7 +36,7 @@ export async function forwardSession(request, host, fetcher = fetch) {
     if (key) headers.set("x-dispatch-key", key);
   }
   const deadline = AbortSignal.timeout(
-    path.includes("/events/") ? 35000 : 8500,
+    path.endsWith("/events") ? 65000 : path.includes("/events/") ? 35000 : 8500,
   );
   const signal =
     request.signal instanceof AbortSignal
