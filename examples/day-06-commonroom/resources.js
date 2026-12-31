@@ -1,4 +1,5 @@
-import { Resource, databases, transaction, createBlob } from "harper";
+import { sessionLock, ownsSessions } from "../../shared/session-owner.js";
+import { Resource, server, databases, transaction, createBlob } from "harper";
 import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import {
@@ -57,7 +58,7 @@ let initializing;
 async function ensure() {
   if (!initializing)
     initializing = transaction({}, async () => {
-      const row = await Control.lock("community", { timeout: 15000 });
+      const row = await Control.lock("community", sessionLock(server.hostname, 15000));
       if (row.payload) return;
       // Establish the locked record's replication version before other writes.
       // This provisional value is only visible if the whole transaction commits.
@@ -140,7 +141,7 @@ async function prune(control) {
 async function mutate(fn, { kind = "action", meter = true } = {}) {
   await ensure();
   return transaction({}, async () => {
-    const row = await Control.lock("community", { timeout: 5000 });
+    const row = await Control.lock("community", sessionLock(server.hostname, 5000));
     const c = unpack(row);
     if (meter) quota(c, Date.now(), kind);
     // Establish the holder's version before the callback writes other records.
@@ -602,8 +603,7 @@ async function tick() {
     ticking = false;
   }
 }
-const timer = setInterval(tick, 3000);
-timer.unref();
+if (ownsSessions(server.hostname)) setInterval(tick, 3000).unref();
 let streams = 0;
 export class CommunityEvents extends Resource {
   static path = "/day/6/api/events";

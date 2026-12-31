@@ -29,6 +29,8 @@ test("West relays only the credentials for the requested demo and keeps chat coo
   });
   for (const path of [
     "/day/2/api/request",
+    "/day/6/api/post",
+    "/day/6/api/state",
     "/day/7/api/action",
     "/day/8/api/action",
   ]) {
@@ -76,6 +78,8 @@ test("West relays only the credentials for the requested demo and keeps chat coo
   for (const pathname of [
     "/status",
     "/day/2/api/alerts",
+    "/day/6/api/thread/../status",
+    "/day/6/api/photo/private",
     "/day/7/api/../../status",
     "/day/8/api/state/bad",
     "/day/9/api/action",
@@ -95,6 +99,7 @@ test("Failed session requests conceal internal errors but retain validation and 
   });
   for (const pathname of [
     "/day/2/api/session",
+    "/day/6/api/state",
     "/day/7/api/start",
     "/day/8/api/start",
   ]) {
