@@ -291,3 +291,16 @@ test("An existing six-elf shift gets both boxers once, preserving subsequent clo
   run(s, 1);
   assert.equal(s.elves[7].hired, false);
 });
+
+import { encodeShift, decodeShift } from "../examples/day-21-north-pole/lib/snapshot.js";
+test("Day 21 · an existing shift keeps its jobs and telemetry in compact snapshots", () => {
+  const s = shift();
+  command(s, { action: "order", line: "wood", count: 2, delay: 3600 });
+  run(s, 90);
+  const legacy = JSON.stringify(s);
+  const compact = encodeShift(decodeShift(legacy));
+  assert.ok(compact.length < legacy.length / 3);
+  assert.equal(JSON.stringify(decodeShift(compact)), legacy);
+  assert.equal(decodeShift(undefined), null);
+  assert.throws(() => decodeShift(compact.slice(0, -50)));
+});

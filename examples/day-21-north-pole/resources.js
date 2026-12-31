@@ -1,4 +1,5 @@
 import { Resource, databases, transaction, server } from "harper";
+import { encodeShift, decodeShift } from "./lib/snapshot.js";
 import { start, command, advance, view } from "./lib/scheduler.js";
 import { fail } from "./lib/shared.js";
 const Shift = databases.advent_day21.NorthPoleShift;
@@ -21,7 +22,7 @@ function workshopFor(resource) {
     fail("Workshop unavailable.", 503);
   return requested || home;
 }
-const decode = (row) => (row?.payload ? JSON.parse(row.payload) : null);
+const decode = (row) => decodeShift(row?.payload);
 const json = (data) => ({ data, headers: { "Cache-Control": "no-store" } });
 function running(s, now) {
   return (
@@ -48,7 +49,7 @@ async function update(region, input, visit = false) {
     }
     const order = input ? command(s, input) : undefined;
     if (input || save) {
-      row.update({ payload: JSON.stringify(s) });
+      row.update({ payload: encodeShift(s) });
       await row.save();
     }
     return { s, order };

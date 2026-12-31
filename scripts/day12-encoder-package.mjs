@@ -6,10 +6,10 @@ import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {resolve} from 'node:path';
 const root=resolve(import.meta.dirname,'..');
-const release='autobuild-2026-12-14-12-45';
-const name='ffmpeg-n8.1.4-24-ge1b5b997de-linux64-gpl-shared-8.1';
+const release='autobuild-2026-12-31-12-43';
+const name='ffmpeg-n8.1.4-54-gc9f829d653-linux64-gpl-shared-8.1';
 const url=`https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/${release}/${name}.tar.xz`;
-const digest='ce8b0f2d99bdc5431675f2786e1d3d22d95d35d7c54f12f95842c686528d05eb';
+const digest='84fa3ffb26670b4a2458e3ca39d766ddd40e57a7228b11a782e12037da399d34';
 export async function packageEncoder(dest){
  const cache=resolve(root,'output/day12/encoder-cache');await mkdir(cache,{recursive:true});
  const archive=resolve(cache,name+'.tar.xz');
@@ -27,7 +27,7 @@ export async function packageEncoder(dest){
  if(names.length!==7)throw Error('Unexpected FFmpeg runtime library set');
  for(const file of names)await copyFile(resolve(cache,name,'lib',file),resolve(libraries,file));
  for(const file of ['LICENSE.txt'])await copyFile(resolve(cache,name,file),resolve(target,file));
- await writeFile(resolve(target,'SOURCE.txt'),`FFmpeg 8.1 GPL build. Release: ${url}\nSHA256: ${digest}\nBuild recipes and dependency source references: https://github.com/FFmpeg-Builds/FFmpeg-Builds/tree/${release}\nFFmpeg source: https://github.com/FFmpeg/FFmpeg/tree/e1b5b997de\n`);
+ await writeFile(resolve(target,'SOURCE.txt'),`FFmpeg 8.1 GPL build. Release: ${url}\nSHA256: ${digest}\nBuild recipes and dependency source references: https://github.com/FFmpeg-Builds/FFmpeg-Builds/tree/${release}\nFFmpeg source: https://github.com/FFmpeg/FFmpeg/tree/c9f829d653\n`);
  for(const entry of await readdir(resolve(target,'../lib'))){const file=resolve(target,'../lib',entry);if(!(await lstat(file)).isFile())throw Error('Encoder runtime library must be a regular file');}
  let runtime = libraries;
  let checkDir;

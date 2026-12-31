@@ -43,8 +43,12 @@ async function control(fn) {
     const now = Date.now();
     for (const clip of prune(state, now)) await Clip.delete(clip.id);
     const result = await fn(state, now);
-    row.update({ payload: JSON.stringify(state) });
-    await row.save();
+    // Polling and the periodic sweep usually leave the booth unchanged.
+    const payload = JSON.stringify(state);
+    if (payload !== row.payload) {
+      row.update({ payload });
+      await row.save();
+    }
     return result;
   });
 }
